@@ -539,6 +539,10 @@ const agora=()=>new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit'
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const usuario=()=>N?N.usuario():'Teste';
 const pode=(k,nv)=>N?N.pode(k,nv):true;
+/* v6.1.3: valor de pedido é dado de faturamento. Só vê quem tem a permissão
+   'Indicadores de faturamento no Início'. Quem separa carga vê o pedido inteiro,
+   menos os números de dinheiro. */
+const VEVAL=()=>{try{return pode('inicio.fin');}catch(e){return true;}};
 function toast(m,erro){const t=document.createElement('div');t.className='toast'+(erro?' erro':'');t.textContent=m;
   document.body.appendChild(t);setTimeout(()=>t.remove(),erro?5200:2800);}
 /* unidade: o que se pesa é kg, o resto é unidade */
@@ -803,7 +807,7 @@ function desenhaLista(){
     SITS.filter(s=>por[s[0]]||['Em aberto','Aprovado','Preparando envio','Pronto para envio','Faturado','Enviado','Entregue','Não Entregue','Cancelado'].includes(s[0]))
       .map(s=>`<button data-aba="${esc(s[0])}" class="${V.aba===s[0]?'on':''}" style="--cor:${s[2]}">${s[1]}<b>${nf(por[s[0]]||0)}</b></button>`).join('');
   a.insertAdjacentHTML('beforeend','<span style="flex:1"></span>'+colsBotao('bCols'));
-  $('bCols').onclick=()=>colsPainel('vendas',COLS_V,COLS_V_PAD,['Nº','Cliente'],desenhaLista);
+  $('bCols').onclick=()=>colsPainel('vendas',VEVAL()?COLS_V:COLS_V.filter(c=>c!=='Total'),COLS_V_PAD,['Nº','Cliente'],desenhaLista);
   a.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{V.aba=b.dataset.aba;V.pagina=0;V.sel.clear();carregar();});
   if(V.erro){l.innerHTML=`<div class="aviso">⚠ <div>${esc(V.erro)}${/tabelas de vendas/.test(V.erro)?'<br>Rode o arquivo <b>supabase-vendas.sql</b> no SQL Editor do Supabase.':''}</div></div>`;return;}
   if(!d){l.innerHTML=`<div class="vazio">${V.carregando?'Carregando…':'—'}</div>`;return;}
@@ -812,15 +816,15 @@ function desenhaLista(){
   const selV=[...V.sel.values()].reduce((s,p)=>s+Number(p.total||0),0);
   /* os três pontinhos e as colunas do Tiny: Vendedor, UF, Faturado e o Nº do pedido da loja */
   l.innerHTML=ps.length?`<div class="rolx"><table class="tv" id="tabV"><thead><tr><th style="width:34px"><span class="ck ${ps.length&&ps.every(p=>V.sel.has(p.id))?'on':''}" id="ckT"></span></th><th style="width:30px"></th>
-    ${col('numero','Nº')}${col('data','Data')}${col('prev','Previsto')}${col('fat','Faturado')}${col('cliente','Cliente')}${col('cidade','Cidade')}${col('uf','UF')}<th>CNPJ / CPF</th>${col('vendedor','Vendedor')}${col('total','Total','text-align:right')}<th>Nº pedido</th><th>Marcadores</th>${col('situacao','Situação')}</tr></thead><tbody>
+    ${col('numero','Nº')}${col('data','Data')}${col('prev','Previsto')}${col('fat','Faturado')}${col('cliente','Cliente')}${col('cidade','Cidade')}${col('uf','UF')}<th>CNPJ / CPF</th>${col('vendedor','Vendedor')}${VEVAL()?col('total','Total','text-align:right'):''}<th>Nº pedido</th><th>Marcadores</th>${col('situacao','Situação')}</tr></thead><tbody>
     ${ps.map(p=>{const s=sitDe(p.situacao);return `<tr data-id="${esc(p.id)}" class="${V.sel.has(p.id)?'sel':''}"><td><span class="ck ${V.sel.has(p.id)?'on':''}" data-ck="${esc(p.id)}"></span></td>
       <td><button type="button" class="dots" data-pm="${esc(p.id)}" title="Ações">⋯</button></td>
       <td class="m"><b>${esc(p.numero)}</b></td><td class="m">${br(p.data_pedido)}</td><td class="m">${p.data_prevista?br(p.data_prevista):''}</td><td class="m">${p.data_faturamento?br(p.data_faturamento):''}</td><td class="cl">${esc(p.cliente)}</td>
-      <td>${esc(p.cidade||'')}</td><td>${esc(p.uf||'')}</td><td class="m">${esc(p.cliente_doc||'')}</td><td>${esc(p.vendedor||'—')}</td><td class="n">${nf(p.total,2)}</td><td class="m">${esc(p.numero_ecommerce||'')}</td>
+      <td>${esc(p.cidade||'')}</td><td>${esc(p.uf||'')}</td><td class="m">${esc(p.cliente_doc||'')}</td><td>${esc(p.vendedor||'—')}</td>${VEVAL()?`<td class="n">${nf(p.total,2)}</td>`:''}<td class="m">${esc(p.numero_ecommerce||'')}</td>
       <td>${(p.marcadores||[]).map(m=>`<span class="mk3" style="--c:${esc(m.cor||'#8B93A1')}"><i></i>${esc(m.nome)}</span>`).join('')}</td>
       <td><span class="dot3" style="background:${s[2]}"></span> ${esc(s[1])}</td></tr>`;}).join('')}</tbody></table></div>
     <div class="totbar">${barraPag(d.total,V.pagina,100)}<div class="acoes">${V.sel.size?`<span class="cnt">↑ ${String(V.sel.size).padStart(2,'0')}</span><button class="btn" id="bDes">Desmarcar</button>`:''}</div>
-      ${V.sel.size?`<div class="sel"><b>${nf(selV,2)}</b><span>selecionados (R$)</span></div>`:''}<div><b>${nf(d.total)}</b><span>quantidade</span></div><div><b>${d.soma!=null?nf(d.soma,2):'—'}</b><span>valor total (R$)</span></div></div>`
+      ${V.sel.size&&VEVAL()?`<div class="sel"><b>${nf(selV,2)}</b><span>selecionados (R$)</span></div>`:''}<div><b>${nf(d.total)}</b><span>quantidade</span></div>${VEVAL()?`<div><b>${d.soma!=null?nf(d.soma,2):'—'}</b><span>valor total (R$)</span></div>`:''}</div>`
     :`<div class="vazio">${d.total===0&&V.aba==='todas'&&!V.q&&V.per.m==='sem'?'Nenhum pedido no ERP ainda. Comece a carga em <a href="#carga">Carga do Tiny</a>.':'Nenhum pedido com esses filtros.'}</div>`;
   l.querySelectorAll('[data-o]').forEach(h=>h.onclick=()=>{const k=h.dataset.o;V.dir=V.ordem===k&&V.dir==='desc'?'asc':'desc';V.ordem=k;V.pagina=0;carregar();});
   l.querySelectorAll('tbody tr').forEach(r=>r.onclick=ev=>{if(ev.target.closest('.ck,.dots'))return;abrirPedido(r.dataset.id);});
@@ -876,10 +880,10 @@ async function abrirPedido(id){
     gaveta(`<div class="gt"><h2>Pedido ${esc(p.numero)}</h2><span class="dot3" style="background:${s[2]};margin-left:10px"></span><span style="font-size:13px;margin-left:6px">${esc(s[1])}</span><button class="btn sm" id="gX" style="margin-left:auto">Fechar ✕</button></div>
     <div class="gc"><div class="kv3"><div><span>Cliente</span><b>${esc(p.cliente)}</b><small>${esc(p.cliente_doc||'')} · ${esc([p.cidade,p.uf].filter(Boolean).join(' · '))}</small></div>
       <div><span>Vendedor</span><b>${esc(p.vendedor||'—')}</b></div><div><span>Data do pedido</span><b>${br(p.data_pedido)}</b></div><div><span>Previsto</span><b>${p.data_prevista?br(p.data_prevista):'—'}</b></div>
-      <div><span>Faturado em</span><b>${p.data_faturamento?br(p.data_faturamento):'—'}</b></div><div><span>Total</span><b>R$ ${nf(p.total,2)}</b></div></div>
+      <div><span>Faturado em</span><b>${p.data_faturamento?br(p.data_faturamento):'—'}</b></div>${VEVAL()?`<div><span>Total</span><b>R$ ${nf(p.total,2)}</b></div>`:''}</div>
     ${(p.marcadores||[]).length?`<div style="margin:10px 0">${p.marcadores.map(m=>`<span class="mk3" style="--c:${esc(m.cor||'#8B93A1')}"><i></i>${esc(m.nome)}</span>`).join('')}</div>`:''}
-    <table class="tv" style="margin-top:12px"><thead><tr><th>Código</th><th>Produto</th><th style="text-align:right">Qtde</th><th>Un</th><th style="text-align:right">Preço</th><th style="text-align:right">Total</th></tr></thead><tbody>
-    ${itens.map(i=>`<tr><td class="m">${esc(i.sku)}</td><td>${esc(i.descricao)}</td><td class="n">${nq(i.quantidade)}</td><td>${esc(i.un)}</td><td class="n">${nf(i.valor_unitario,2)}</td><td class="n">${nf(i.quantidade*i.valor_unitario,2)}</td></tr>`).join('')||'<tr><td colspan="6" class="vazio">Itens ainda não lidos do Tiny; chegam na próxima leitura.</td></tr>'}</tbody></table>
+    <table class="tv" style="margin-top:12px"><thead><tr><th>Código</th><th>Produto</th><th style="text-align:right">Qtde</th><th>Un</th>${VEVAL()?'<th style="text-align:right">Preço</th><th style="text-align:right">Total</th>':''}</tr></thead><tbody>
+    ${itens.map(i=>`<tr><td class="m">${esc(i.sku)}</td><td>${esc(i.descricao)}</td><td class="n">${nq(i.quantidade)}</td><td>${esc(i.un)}</td>${VEVAL()?`<td class="n">${nf(i.valor_unitario,2)}</td><td class="n">${nf(i.quantidade*i.valor_unitario,2)}</td>`:''}</tr>`).join('')||`<tr><td colspan="${VEVAL()?6:4}" class="vazio">Itens ainda não lidos do Tiny; chegam na próxima leitura.</td></tr>`}</tbody></table>
     ${p.obs?`<div class="leg">${esc(p.obs)}</div>`:''}
     <div style="margin-top:14px"><a class="btn" target="_blank" rel="noopener" href="https://erp.tiny.com.br/vendas#edit/${encodeURIComponent(p.id)}">Abrir no Tiny ↗</a></div></div>`);
     $('gX').onclick=()=>gaveta(null);
@@ -1296,8 +1300,27 @@ const pfValido=p=>{const on=pfSitsOn().map(semAc);const st=semAc(p.situacao);ret
    correção mora aqui (Configurações › Vendas) e vale em tudo que a Performance calcula. O nome que
    veio do Tiny fica guardado em vendedor_tiny para a conferência mostrar a troca */
 const pfRepFixo=()=>Array.isArray(pfCfg().repFixo)?pfCfg().repFixo:[];
+/* v6.1.5 — mesmo representante com dois cadastros de vendedor no Tiny.
+   Acontece quando o representante troca de razão social: o Tiny cria um
+   cadastro novo e os pedidos do mês ficam divididos entre os dois nomes.
+   O ranking então mostra metade do que a pessoa vendeu. Aqui os nomes
+   antigos são costurados no nome que vale, antes de qualquer conta. */
+const PF_APELIDOS0=[
+  /* razão social trocada em nov/26: os pedidos antigos continuam com o nome velho no Tiny */
+  {de:'LEONARDO - E. G. MATOS CONSULTORIA', para:'LEONARDO - E G CONSULTORIA DE MARKETING'}
+];
+function pfApelidos(){
+  const c=pfCfg().repApelido;
+  const extra=Array.isArray(c)?c.filter(x=>x&&x.de&&x.para):[];
+  return PF_APELIDOS0.concat(extra);
+}
+function pfMesmoRep(nome){
+  const n=semAc(nome||'');if(!n)return nome;
+  const a=pfApelidos().find(x=>semAc(x.de)===n);
+  return a?a.para:nome;
+}
 function pfAplicaRep(lista){const R=pfRepFixo();if(!lista)return;lista.forEach(p=>{if(p.vendedor_tiny==null)p.vendedor_tiny=p.vendedor||'';const c=semAc(p.cliente),d=String(p.cliente_doc||'').replace(/\D/g,'');
-  const r=R.find(x=>(x.doc&&d&&x.doc.replace(/\D/g,'')===d)||(x.cliente&&c.includes(semAc(x.cliente))));p.vendedor=r?r.rep:p.vendedor_tiny;});}
+  const r=R.find(x=>(x.doc&&d&&x.doc.replace(/\D/g,'')===d)||(x.cliente&&c.includes(semAc(x.cliente))));p.vendedor=pfMesmoRep(r?r.rep:p.vendedor_tiny);});}
 /* dias úteis (segunda a sexta) entre duas datas, inclusive */
 function pfDU(de,ate){let n=0;for(let d=perD(de);perYmd(d)<=ate;d.setDate(d.getDate()+1)){const w=d.getDay();if(w>0&&w<6)n++;}return n;}
 function pfMesDU(ym){const [a,m]=ym.split('-').map(Number);return pfDU(ym+'-01',perYmd(new Date(a,m,0)));}
@@ -2936,9 +2959,9 @@ th .cfsort{font-size:10px;margin-left:3px;color:#1D4ED8}
       <div class="vpk"><div class="vpb"><h4>Cliente</h4><b>${esc(p.cliente)}</b>${c&&c.fantasia&&semAc(c.fantasia)!==semAc(p.cliente)?`<div>${esc(c.fantasia)}</div>`:''}<div>${esc(p.cliente_doc||'')}${c&&c.ie?' · IE '+esc(c.ie):''}</div><div>${esc(end)}</div>${fone?`<div>${esc(fone)}${ct&&ct.nome?' · '+esc(ct.nome):''}</div>`:''}</div>
         <div class="vpb"><h4>Pedido</h4><div class="vpg"><div><span>Número</span><b>${esc(p.numero)}</b></div><div><span>Data</span><b>${dB(p.data_pedido)}</b></div><div><span>Previsto</span><b>${dB(p.data_prevista)}</b></div><div><span>Situação</span><b>${esc(sitDe(p.situacao)[1])}</b></div>
           <div style="grid-column:span 4"><span>Vendedor</span><b>${esc(p.vendedor||'—')}</b></div></div></div></div>
-      <table class="vpt"><thead><tr><th>#</th><th>Código</th><th>Produto</th><th class="n">Qtde</th><th>Un</th><th class="n">Preço</th><th class="n">Total</th></tr></thead><tbody>
-      ${itens.map((i,k)=>`<tr><td>${k+1}</td><td>${esc(i.sku)}</td><td>${esc(i.descricao)}</td><td class="n">${nq(i.quantidade)}</td><td>${esc(i.un||'')}</td><td class="n">${nf(i.valor_unitario,2)}</td><td class="n">${nf((+i.quantidade||0)*(+i.valor_unitario||0),2)}</td></tr>`).join('')||'<tr><td colspan="7">Itens ainda não lidos do Tiny.</td></tr>'}</tbody>
-      <tfoot><tr><td colspan="3">${itens.length} ite${itens.length===1?'m':'ns'}</td><td class="n">${nq(qt)}</td><td></td><td class="n">Total</td><td class="n">R$ ${nf(+p.total||soma,2)}</td></tr></tfoot></table>
+      <table class="vpt"><thead><tr><th>#</th><th>Código</th><th>Produto</th><th class="n">Qtde</th><th>Un</th>${VEVAL()?'<th class="n">Preço</th><th class="n">Total</th>':''}</tr></thead><tbody>
+      ${itens.map((i,k)=>`<tr><td>${k+1}</td><td>${esc(i.sku)}</td><td>${esc(i.descricao)}</td><td class="n">${nq(i.quantidade)}</td><td>${esc(i.un||'')}</td>${VEVAL()?`<td class="n">${nf(i.valor_unitario,2)}</td><td class="n">${nf((+i.quantidade||0)*(+i.valor_unitario||0),2)}</td>`:''}</tr>`).join('')||`<tr><td colspan="${VEVAL()?7:5}">Itens ainda não lidos do Tiny.</td></tr>`}</tbody>
+      <tfoot><tr><td colspan="3">${itens.length} ite${itens.length===1?'m':'ns'}</td><td class="n">${nq(qt)}</td><td></td>${VEVAL()?`<td class="n">Total</td><td class="n">R$ ${nf(+p.total||soma,2)}</td>`:''}</tr></tfoot></table>
       ${p.obs?`<div class="vobs"><b>Observações</b><br>${esc(p.obs)}</div>`:''}`;
     const tit='Pedido de venda nº '+(p.numero||'');
     try{const P=window.parent;P.csFolhaModal({titulo:tit,sub:'Pedido '+p.numero,arquivo:'Pedido '+p.numero+' '+String(p.cliente||'').slice(0,40),html:P.folha(tit,'','',corpo)});}catch(e){toast('Não consegui montar a folha.',true);}

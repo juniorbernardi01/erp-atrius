@@ -5590,7 +5590,7 @@ function faltaNoFrasco(oc){
 const M=id=>document.getElementById(id);
 /* Sem isto não há como saber, olhando a tela, se o que está no ar é o arquivo
    novo ou o cache antigo do navegador. Subiu versão: mude esta linha. */
-const VERSAO_APP='v612';const VERSAO_DATA='22/11/2026';
+const VERSAO_APP='v616';const VERSAO_DATA='30/11/2026';
 /* número que aparece na tela: v438 → v4.3.8 (por dentro continua v438, que é o que as versões comparam) */
 const csRotVer=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=3?'v'+d.slice(0,-2)+'.'+d.slice(-2,-1)+'.'+d.slice(-1):String(v||'');};
 const VERSAO_ROTULO=csRotVer(VERSAO_APP)+' · '+VERSAO_DATA;
@@ -18752,7 +18752,8 @@ const moduloPublicado=id=>!!(MODULOS_ERP[id]&&MODULOS_ERP[id].estado==='ativo');
    cadastro mudou.
    ===================================================================== */
 const PERM_MODS=[
-  {id:'inicio',nome:'Início',itens:[{k:'inicio',n:'Visão do dia'}]},
+  {id:'inicio',nome:'Início',itens:[{k:'inicio',n:'Visão do dia'},
+    {k:'inicio.fin',n:'Indicadores de faturamento no Início (faturamento do mês, previsão, ticket médio, top clientes e vendedores)'}]},
   {id:'pcp',nome:'PCP',itens:[
     {k:'envase',n:'Envase',acoes:true,
       extra:[{k:'telaop',n:'Entrar na tela da máquina com PIN'},
@@ -20196,7 +20197,10 @@ const csPode=p=>{
     if(window.CS_DEMO||csSemAcesso())return true;
     try{return podeVer(p.perm);}catch(e){return false;}
   }
-  if(p.todos)return true;          /* Visão do dia: todo mundo vê */
+  if(p.todos){                     /* v6.1.3: a caixa 'Visão do dia' manda de verdade */
+    if(window.CS_DEMO||csSemAcesso())return true;
+    try{return podeVer('inicio');}catch(e){return true;}
+  }
   if(!p.page)return true;
   if(window.CS_DEMO)return true;      /* na demonstração, tudo à vista */
   if(csSemAcesso())return true;
@@ -43967,6 +43971,39 @@ try{window.__V585={obrig,obrigDe,embLinhas,numKg};}catch(e){}
       }catch(e){}
       return s;
     };
+  }catch(e){}
+})();
+</script>
+<script>
+/* =====================================================================
+   v6.1.3 · o painel do Início respeita permissão
+   O que tinha de errado: a página Início era 'todo mundo vê', então a caixa
+   'Visão do dia' no cadastro de pessoas não fazia nada; e o bloco de Vendas
+   do painel entrava para quem tivesse 'vendas.ped', que é a permissão de
+   pedido de venda. Quem precisa do pedido para separar carga via junto o
+   faturamento do mês, a previsão, o ticket médio e os tops. O bloco de
+   Estoque não tinha checagem nenhuma.
+   ===================================================================== */
+(function(){
+  if(window.CS_INI613) return; window.CS_INI613=true;
+  try{
+    if(typeof hmPode==='object'&&hmPode){
+      hmPode.ven=function(){return moduloPublicado('vendas')&&podeVer('inicio.fin');};
+      hmPode.est=function(){return moduloPublicado('estoque')&&podeVer('estoque');};
+    }
+  }catch(e){}
+  try{
+    if(typeof gradeInicio==='function'){
+      var _gi=gradeInicio;
+      window.gradeInicio=gradeInicio=function(){
+        var pode=true;
+        try{ pode=window.CS_DEMO||csSemAcesso()||souMestreAqui()||podeVer('inicio'); }catch(e){ pode=true; }
+        if(pode) return _gi.apply(this,arguments);
+        var el=M('hmgrid'); if(!el) return;
+        el.innerHTML='<div class="hm"><div class="hm-top"><div><h1>Visão do dia</h1>'+
+          '<div class="hm-d">Você não tem acesso a esta página. Fale com o administrador.</div></div></div></div>';
+      };
+    }
   }catch(e){}
 })();
 </script>
