@@ -1,11 +1,14 @@
 {
- "v": "v616",
- "versao": "6.1.6",
+ "v": "v618",
+ "versao": "6.1.8",
  "data": "30/11/2026",
- "titulo": "Leonardo unificado na razão social nova",
+ "titulo": "Banco mudo não é mais falta de permissão",
  "notas": [
-  "Representante com dois cadastros de vendedor no Tiny passa a somar num só no ranking. Acontece quando troca a razão social: o Tiny cria um cadastro novo e os pedidos do mês ficam divididos entre o nome antigo e o novo, então o ranking mostrava metade do que a pessoa vendeu e o resto caía em 'fora do cadastro ativo'.",
-  "LEONARDO: unificado em E G CONSULTORIA DE MARKETING, que é a razão social que vale. Os 1.104 pedidos do nome antigo passam a contar nele. Cadastro do representante e metas de maio a novembro já foram renomeados no banco.",
-  "Junto vão a 6.1.4 e a 6.1.5: permissão da Visão do dia, permissão própria para os indicadores de faturamento no Início, checagem no bloco de Estoque e os valores do pedido de venda escondidos de quem não tem essa permissão."
+  "Quando o banco demorava a responder, o sistema não conseguia ler o cadastro de acessos e mostrava 'Sem permissão neste sistema' para quem tinha permissão, com o botão de sair da conta. Agora ele diferencia 'não consegui conferir' de 'não está cadastrado': mostra 'Reconectando', tenta de novo sozinho (3s, 6s, 12s, 20s, 30s e 60s) e volta ao normal assim que o banco responde, sem precisar sair e entrar.",
+  "Necessidade de compra e lista de Ordens de compra: a busca passou a filtrar as linhas que já estão na tela. Antes ela redesenhava a página inteira a cada letra, o que fazia a tela pular e piscar e jogava o cursor para o fim do campo.",
+  "Cadastro de insumos: o grupo 'Embalagens' só tinha frasco dentro, por isso filtrar por Embalagens na Necessidade de compra trazia os frascos. Criado o grupo 'Frascos'.",
+  "'Frascos rotulados' e 'Uso e consumo' já existiam nos itens mas não apareciam na lista de grupos do cadastro, então o item perdia o grupo ao ser editado. Agora aparecem.",
+  "Leonardo unificado em E G CONSULTORIA DE MARKETING no ranking, com os pedidos do nome antigo somando nele.",
+  "Permissão da Visão do dia, permissão própria para os indicadores de faturamento no Início, checagem no bloco de Estoque e valores do pedido de venda escondidos de quem não tem essa permissão."
  ]
 }

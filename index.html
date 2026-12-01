@@ -4575,8 +4575,13 @@ const FORMULAS={"ALVEJANTE SEM CLORO":{"mp":[{"nome":"PERÓXIDO DE HIDROGÊNIO",
    caixas. As fórmulas apontam para aqui, e é daqui que sai o vínculo
    com o Tiny quando a integração entrar.
    ===================================================================== */
+/* v6.1.7: 'Frascos', 'Frascos rotulados' e 'Uso e consumo' já existiam nos itens
+   mas não estavam nesta lista, então sumiam do grupo ao editar o insumo.
+   'Embalagens' só tinha frasco dentro, por isso o filtro da Necessidade de compra
+   trazia frasco quando se pedia embalagem. */
 const TIPOS_INSUMO=['Matéria Prima','Corantes','Fragrâncias','Preformas',
-  'Tampas','Rotulos','Caixas','Embalagens','Outros'];
+  'Frascos','Frascos rotulados','Tampas','Rotulos','Caixas','Embalagens',
+  'Uso e consumo','Outros'];
 const INSUMOS=[{"sku":"CX002","nome":"CAIXAS - 1L Detergente","tipo":"Caixas","tiny":"640716858","mat":"","ativo":true},{"sku":"CX001","nome":"CAIXAS - 1L Multiuso Verde -7","tipo":"Caixas","tiny":"640716854","mat":"","ativo":true},{"sku":"CX004","nome":"CAIXAS - 2L Multiuso 06","tipo":"Caixas","tiny":"640716866","mat":"","ativo":true},{"sku":"CX011","nome":"CAIXAS - 2L Roupas (Roxa) 03","tipo":"Caixas","tiny":"690957342","mat":"","ativo":true},{"sku":"CX012","nome":"CAIXAS - 3L","tipo":"Caixas","tiny":"697606635","mat":"","ativo":true},{"sku":"CX007","nome":"CAIXAS - 500ml Gatilho 05","tipo":"Caixas","tiny":"640716878","mat":"","ativo":true},{"sku":"CX008","nome":"CAIXAS - 500ml Refil 04","tipo":"Caixas","tiny":"640716882","mat":"","ativo":true},{"sku":"CX005","nome":"CAIXAS - 5L (Azul) 02","tipo":"Caixas","tiny":"640716870","mat":"","ativo":true},{"sku":"CX010","nome":"CAIXAS - 5L Pet (Preta) 01","tipo":"Caixas","tiny":"663856983","mat":"","ativo":true},{"sku":"CX006","nome":"CAIXAS -Detergente 500ml -10","tipo":"Caixas","tiny":"640716874","mat":"","ativo":true},{"sku":"CX003","nome":"FILME TERMO ENCOLHIVEL","tipo":"Caixas","tiny":"","mat":"","ativo":true},{"sku":"CX-144","nome":"FITA ADESIVA ACRÍLICA INC 48 X 1200","tipo":"Caixas","tiny":"664356032","mat":"","ativo":true},{"sku":"CO001","nome":"CORANTE AMARELO METANIL","tipo":"Corantes","tiny":"","mat":"","ativo":true},{"sku":"COR-004","nome":"CORANTE AMARELO TARTRAZ","tipo":"Corantes","tiny":"454356458","mat":"","ativo":true},{"sku":"COR-005","nome":"CORANTE AZUL IRACOR","tipo":"Corantes","tiny":"454356248","mat":"","ativo":true},{"sku":"COR-002","nome":"CORANTE AZUL TURQUEZA","tipo":"Corantes","tiny":"454404757","mat":"","ativo":true},{"sku":"COR-003","nome":"CORANTE RODAMINA","tipo":"Corantes","tiny":"454644760","mat":"","ativo":true},{"sku":"COR-006","nome":"CORANTE VERDE ALIZARINE","tipo":"Corantes","tiny":"454401616","mat":"","ativo":true},{"sku":"COR-023","nome":"CORANTE VERDE IRACOR","tipo":"Corantes","tiny":"693468312","mat":"","ativo":true},{"sku":"COR-007","nome":"CORANTE VERMELHO IRACOR","tipo":"Corantes","tiny":"454286282","mat":"","ativo":true},{"sku":"COR-001","nome":"CORANTE VERMELHO LIMPOL","tipo":"Corantes","tiny":"454356814","mat":"","ativo":true},{"sku":"COR-022","nome":"CORANTE VIOLETA","tipo":"Corantes","tiny":"659128578","mat":"","ativo":true},{"sku":"COR-024","nome":"CORANTE VIOLETA IRACOR","tipo":"Corantes","tiny":"694363119","mat":"","ativo":true},{"sku":"FR001","nome":"FRASCOS","tipo":"Embalagens","tiny":"640724583","mat":"","ativo":true},{"sku":"FR020","nome":"FRASCOS - 1L AZUL","tipo":"Embalagens","tiny":"684037908","mat":"","ativo":true},{"sku":"FR003","nome":"FRASCOS - 1L BRANCO-07","tipo":"Embalagens","tiny":"697691288","mat":"","ativo":true},{"sku":"FR024","nome":"FRASCOS - 1L PET DETERGENTE","tipo":"Embalagens","tiny":"694328043","mat":"","ativo":true},{"sku":"FR023","nome":"FRASCOS - 2L PET CRISTAL PCO38 QUAD-03","tipo":"Embalagens","tiny":"694327973","mat":"","ativo":true},{"sku":"FR022","nome":"FRASCOS - 2L PET REDONDA 28 -06","tipo":"Embalagens","tiny":"694327967","mat":"","ativo":true},{"sku":"FR004","nome":"FRASCOS - 2L ROSA","tipo":"Embalagens","tiny":"640725730","mat":"","ativo":true},{"sku":"FR005","nome":"FRASCOS - 2L VERDE 06","tipo":"Embalagens","tiny":"640725734","mat":"","ativo":true},{"sku":"FR026","nome":"FRASCOS - 3L PET","tipo":"Embalagens","tiny":"697632346","mat":"","ativo":true},{"sku":"FR002","nome":"FRASCOS - 5L BRANCO -02","tipo":"Embalagens","tiny":"640725714","mat":"","ativo":true},{"sku":"FR025","nome":"FRASCOS - 5L PET 01","tipo":"Embalagens","tiny":"694328049","mat":"","ativo":true},{"sku":"FR006","nome":"FRASCOS - 5L RECICLADO FORTPEL","tipo":"Embalagens","tiny":"640725738","mat":"","ativo":true},{"sku":"FR029","nome":"FRASCOS - 5L ROSA 02","tipo":"Embalagens","tiny":"697633071","mat":"","ativo":true},{"sku":"FR0009","nome":"FRASCOS - 5L VERDE -02","tipo":"Embalagens","tiny":"699559168","mat":"","ativo":true},{"sku":"FR007","nome":"FRASCOS - 5L VIRGEM","tipo":"Embalagens","tiny":"640725742","mat":"","ativo":true},{"sku":"EM001","nome":"FRASCOS - 60ML","tipo":"Embalagens","tiny":"","mat":"","ativo":true},{"sku":"FR010","nome":"FRASCOS - AGUA SANITARIA 1L -07","tipo":"Embalagens","tiny":"640726317","mat":"","ativo":true},{"sku":"FR014","nome":"FRASCOS - ALCOOL 500ML","tipo":"Embalagens","tiny":"645940271","mat":"","ativo":true},{"sku":"FR011","nome":"FRASCOS - ALVEJANTE SEM CLORO 1L","tipo":"Embalagens","tiny":"640726321","mat":"","ativo":true},{"sku":"FR013","nome":"FRASCOS - BOTINHA 500ML 05","tipo":"Embalagens","tiny":"640726329","mat":"","ativo":true},{"sku":"FR021","nome":"FRASCOS - CLORO GEL 5L","tipo":"Embalagens","tiny":"684039585","mat":"","ativo":true},{"sku":"FR028","nome":"FRASCOS - LAVA LOUÇAS 500ML","tipo":"Embalagens","tiny":"697632427","mat":"","ativo":true},{"sku":"MOF001","nome":"FRASCOS TERCEIRIZADOS","tipo":"Embalagens","tiny":"640725262","mat":"","ativo":true},{"sku":"MOF001-5","nome":"FRASCOS TERCEIRIZADOS - 1L PET CRISTAL","tipo":"Embalagens","tiny":"694384474","mat":"","ativo":true},{"sku":"MOF001-4","nome":"FRASCOS TERCEIRIZADOS - 500ML DET INDUST","tipo":"Embalagens","tiny":"697632446","mat":"","ativo":true},{"sku":"MOF002","nome":"FRASCOS TERCEIRIZADOS - LIMPADOR PERFUMADO EUFORIA 1L","tipo":"Embalagens","tiny":"640725340","mat":"","ativo":true},{"sku":"MOF003","nome":"FRASCOS TERCEIRIZADOS - LIMPADOR PERFUMADO FELICIDADE 1L","tipo":"Embalagens","tiny":"640725344","mat":"","ativo":true},{"sku":"ESS-026","nome":"FRAGRÂNCIA  LIMAO","tipo":"Fragrâncias","tiny":"697791607","mat":"","ativo":true},{"sku":"ESS-023","nome":"FRAGRÂNCIA AM AZUL","tipo":"Fragrâncias","tiny":"649642015","mat":"","ativo":true},{"sku":"ESS-031","nome":"FRAGRÂNCIA AM ROSA","tipo":"Fragrâncias","tiny":"691306394","mat":"","ativo":true},{"sku":"FR008","nome":"FRAGRÂNCIA AM ROXO","tipo":"Fragrâncias","tiny":"","mat":"","ativo":true},{"sku":"ESS-030","nome":"FRAGRÂNCIA AM VERDE","tipo":"Fragrâncias","tiny":"691306380","mat":"","ativo":true},{"sku":"FR009","nome":"FRAGRÂNCIA CHÁ BRANCO","tipo":"Fragrâncias","tiny":"","mat":"","ativo":true},{"sku":"ESS-018","nome":"FRAGRÂNCIA CITRONELA","tipo":"Fragrâncias","tiny":"601491326","mat":"","ativo":true},{"sku":"ESS-006","nome":"FRAGRÂNCIA EUCALIPTO","tipo":"Fragrâncias","tiny":"600131033","mat":"","ativo":true},{"sku":"ESS-002","nome":"FRAGRÂNCIA FLORAL","tipo":"Fragrâncias","tiny":"454644769","mat":"","ativo":true},{"sku":"ESS-003","nome":"FRAGRÂNCIA LAVANDA","tipo":"Fragrâncias","tiny":"454760462","mat":"","ativo":true},{"sku":"ESS-012","nome":"FRAGRÂNCIA LP EUFORIA","tipo":"Fragrâncias","tiny":"454962630","mat":"","ativo":true},{"sku":"ESS-013","nome":"FRAGRÂNCIA LP FELICIDADE","tipo":"Fragrâncias","tiny":"696544858","mat":"","ativo":true},{"sku":"ESS-005","nome":"FRAGRÂNCIA MARINE","tipo":"Fragrâncias","tiny":"454405797","mat":"","ativo":true},{"sku":"ESS-011","nome":"FRAGRÂNCIA MAÇÃ","tipo":"Fragrâncias","tiny":"454844950","mat":"","ativo":true},{"sku":"ESS-007","nome":"FRAGRÂNCIA PINHO","tipo":"Fragrâncias","tiny":"454356752","mat":"","ativo":true},{"sku":"ESS-008","nome":"FRAGRÂNCIA UVA","tipo":"Fragrâncias","tiny":"454356461","mat":"","ativo":true},{"sku":"MP-002","nome":"ACIDO SULFONICO 90","tipo":"Matéria Prima","tiny":"697105667","mat":"","ativo":true},{"sku":"MP-009","nome":"ALCOOL ETILICO HIDRATADO 92","tipo":"Matéria Prima","tiny":"454962146","mat":"","ativo":true},{"sku":"9522","nome":"ALPHADT 120","tipo":"Matéria Prima","tiny":"","mat":"","ativo":true},{"sku":"MP-040","nome":"ALPHADT 120","tipo":"Matéria Prima","tiny":"700007110","mat":"","ativo":true},{"sku":"MP-019","nome":"AMÔNIA LÍQUIDA","tipo":"Matéria Prima","tiny":"454962469","mat":"","ativo":true},{"sku":"MP-011","nome":"BASE DE AMACIANTE","tipo":"Matéria Prima","tiny":"454286019","mat":"","ativo":true},{"sku":"MP-015","nome":"BUTILGLICOL","tipo":"Matéria Prima","tiny":"454962052","mat":"","ativo":true},{"sku":"MP001","nome":"EDTA TETRASSÓDICO","tipo":"Matéria Prima","tiny":"","mat":"","ativo":true},{"sku":"MP-032","nome":"ESPESSANTE","tipo":"Matéria Prima","tiny":"483289134","mat":"","ativo":true},{"sku":"MP-037","nome":"GLICERINA BIDESTILADA","tipo":"Matéria Prima","tiny":"668451978","mat":"","ativo":true},{"sku":"MP-017","nome":"HIDROXIDO DE SODIO","tipo":"Matéria Prima","tiny":"454401512","mat":"","ativo":true},{"sku":"MP-005","nome":"HIPOCLORITO DE SÓDIO","tipo":"Matéria Prima","tiny":"454348415","mat":"","ativo":true},{"sku":"MP-013","nome":"LAURIL ÉTER SULFATO DE SÓDIO 70%","tipo":"Matéria Prima","tiny":"454401318","mat":"","ativo":true},{"sku":"MP-033","nome":"NEUTRALIZANTE","tipo":"Matéria Prima","tiny":"489322018","mat":"","ativo":true},{"sku":"MP-003","nome":"NONIL FENOL","tipo":"Matéria Prima","tiny":"454644868","mat":"","ativo":true},{"sku":"MP-020","nome":"PERÓXIDO DE HIDROGÊNIO","tipo":"Matéria Prima","tiny":"454353418","mat":"","ativo":true},{"sku":"MP-004","nome":"QUATERNARIO DE 5º GERAÇÃO","tipo":"Matéria Prima","tiny":"454405939","mat":"","ativo":true},{"sku":"MP-035","nome":"SAL REFINADO NÃO IODADO","tipo":"Matéria Prima","tiny":"660677465","mat":"","ativo":true},{"sku":"MP002","nome":"ÁCIDO CÍTRICO GRANULADO","tipo":"Matéria Prima","tiny":"","mat":"","ativo":true},{"sku":"PREF002","nome":"PREFORMAS - 1L Cristal","tipo":"Preformas","tiny":"640724234","mat":"","ativo":true},{"sku":"PREF008","nome":"PREFORMAS - 2L PCO 38 QUADRADA","tipo":"Preformas","tiny":"690865231","mat":"","ativo":true},{"sku":"PREF003","nome":"PREFORMAS - 2L Redonda 06","tipo":"Preformas","tiny":"640724238","mat":"","ativo":true},{"sku":"PREF001-9","nome":"PREFORMAS - 3L Cristal PCO 48 75g","tipo":"Preformas","tiny":"697924241","mat":"","ativo":true},{"sku":"PREF005","nome":"PREFORMAS - 5L Cristal Pet","tipo":"Preformas","tiny":"658980760","mat":"","ativo":true},{"sku":"ROT001","nome":"ROTULO","tipo":"Rotulos","tiny":"640727237","mat":"","ativo":true},{"sku":"ROT005","nome":"ROTULO - ALVEJANTE SEM CLORO 1L","tipo":"Rotulos","tiny":"640727374","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT006","nome":"ROTULO - ALVEJANTE SEM CLORO 2L","tipo":"Rotulos","tiny":"640727378","mat":"ROTULOS - PEAD 2 Manga","ativo":true},{"sku":"ROT007","nome":"ROTULO - ALVEJANTE SEM CLORO 5L","tipo":"Rotulos","tiny":"640727382","mat":"ROTULOS - PEAD 5L Quadrado","ativo":true},{"sku":"ROT075","nome":"ROTULO - AMACIANTE AZUL 5L","tipo":"Rotulos","tiny":"694226732","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT070","nome":"ROTULO - AMACIANTE PREMIUM NOTAS DE AMOR 2L","tipo":"Rotulos","tiny":"690077219","mat":"ROTULOS - Adesivo Pet 2L PCO 38","ativo":true},{"sku":"ROT073","nome":"ROTULO - AMACIANTE PREMIUM NOTAS DE CARINHO 2L","tipo":"Rotulos","tiny":"690077815","mat":"ROTULOS - Adesivo Pet 2L PCO 38","ativo":true},{"sku":"ROT072","nome":"ROTULO - AMACIANTE PREMIUM NOTAS DE DESEJO 2L","tipo":"Rotulos","tiny":"690077809","mat":"ROTULOS - Adesivo Pet 2L PCO 38","ativo":true},{"sku":"ROT071","nome":"ROTULO - AMACIANTE PREMIUM NOTAS DE FRESCOR 2L","tipo":"Rotulos","tiny":"690077803","mat":"ROTULOS - Adesivo Pet 2L PCO 38","ativo":true},{"sku":"ROT079","nome":"ROTULO - AMACIANTE ROSA 5L","tipo":"Rotulos","tiny":"695372311","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT077","nome":"ROTULO - AMACIANTE ROXO 5L","tipo":"Rotulos","tiny":"694579788","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT010","nome":"ROTULO - AMACIANTE TRADICIONAL 2L","tipo":"Rotulos","tiny":"640727394","mat":"ROTULOS - Adesivo Pet 2L PCO 38","ativo":true},{"sku":"ROT078","nome":"ROTULO - AMACIANTE VERDE 5L","tipo":"Rotulos","tiny":"694579794","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT068","nome":"ROTULO - CLORO GEL 1L","tipo":"Rotulos","tiny":"684029164","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT069","nome":"ROTULO - CLORO GEL 5L","tipo":"Rotulos","tiny":"684029170","mat":"","ativo":true},{"sku":"ROT019","nome":"ROTULO - DESENGODURANTE 5L","tipo":"Rotulos","tiny":"640727438","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT018","nome":"ROTULO - DESENGORDURANTE 1L","tipo":"Rotulos","tiny":"640727434","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT021","nome":"ROTULO - DESINFETANTE EUCALIPTO 2L","tipo":"Rotulos","tiny":"640727446","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT028","nome":"ROTULO - DESINFETANTE EUCALIPTO 5L","tipo":"Rotulos","tiny":"640727482","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT022","nome":"ROTULO - DESINFETANTE FLORAL 2L","tipo":"Rotulos","tiny":"640727450","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT029","nome":"ROTULO - DESINFETANTE FLORAL 5L","tipo":"Rotulos","tiny":"640727486","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT023","nome":"ROTULO - DESINFETANTE LAVANDA 2L","tipo":"Rotulos","tiny":"640727454","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT030","nome":"ROTULO - DESINFETANTE LAVANDA 5L","tipo":"Rotulos","tiny":"640727490","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT024","nome":"ROTULO - DESINFETANTE MARINE 2L","tipo":"Rotulos","tiny":"640727458","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT064","nome":"ROTULO - DESINFETANTE MARINE 5L","tipo":"Rotulos","tiny":"659016115","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT027","nome":"ROTULO - DESINFETANTE PINHO 2L","tipo":"Rotulos","tiny":"640727462","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT031","nome":"ROTULO - DESINFETANTE PINHO 5L","tipo":"Rotulos","tiny":"640727494","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT035","nome":"ROTULO - LAVA LOUÇAS CLEAR 1L","tipo":"Rotulos","tiny":"640727510","mat":"","ativo":true},{"sku":"ROT032","nome":"ROTULO - LAVA LOUÇAS CLEAR 500ML","tipo":"Rotulos","tiny":"640727498","mat":"","ativo":true},{"sku":"ROT082","nome":"ROTULO - LAVA LOUÇAS LIMAO 500ML","tipo":"Rotulos","tiny":"697632170","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT036","nome":"ROTULO - LAVA LOUÇAS MAÇA 1L","tipo":"Rotulos","tiny":"640727514","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT033","nome":"ROTULO - LAVA LOUÇAS MAÇÃ 500ML","tipo":"Rotulos","tiny":"640727502","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT037","nome":"ROTULO - LAVA LOUÇAS NEUTRO 1L","tipo":"Rotulos","tiny":"640727518","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT038","nome":"ROTULO - LAVA LOUÇAS NEUTRO 2L","tipo":"Rotulos","tiny":"640727522","mat":"ROTULOS - Adesivo Pet 2L PCO 38","ativo":true},{"sku":"ROT034","nome":"ROTULO - LAVA LOUÇAS NEUTRO 500ML","tipo":"Rotulos","tiny":"640727506","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT039","nome":"ROTULO - LAVA LOUÇAS NEUTRO 5L","tipo":"Rotulos","tiny":"640727526","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT076","nome":"ROTULO - LAVA ROUPAS GLICERINA 2L","tipo":"Rotulos","tiny":"694385042","mat":"ROTULOS - Adesivo Pet 2L PCO 38","ativo":true},{"sku":"ROT081","nome":"ROTULO - LAVA ROUPAS GLICERINA 3L","tipo":"Rotulos","tiny":"697629812","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT067","nome":"ROTULO - LAVA ROUPAS GLICERINA 5L","tipo":"Rotulos","tiny":"669176035","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT045","nome":"ROTULO - LAVA ROUPAS PREMIUM 2L","tipo":"Rotulos","tiny":"640727550","mat":"ROTULOS - Adesivo Pet 2L PCO 38","ativo":true},{"sku":"ROT080","nome":"ROTULO - LAVA ROUPAS PREMIUM 3L","tipo":"Rotulos","tiny":"697629809","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT046","nome":"ROTULO - LAVA ROUPAS PREMIUM 5L","tipo":"Rotulos","tiny":"640727554","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT047","nome":"ROTULO - LIMPA CANIL 1L","tipo":"Rotulos","tiny":"640727558","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT049","nome":"ROTULO - LIMPA CANIL 5L","tipo":"Rotulos","tiny":"640727566","mat":"ROTULOS - PEAD 5L Quadrado","ativo":true},{"sku":"ROT050","nome":"ROTULO - LIMPA VIDROS GATILHO 500ML","tipo":"Rotulos","tiny":"640727570","mat":"ROTULOS - Adesivo Botinha","ativo":true},{"sku":"ROT051","nome":"ROTULO - LIMPA VIDROS REFIL 500ML","tipo":"Rotulos","tiny":"640727574","mat":"ROTULOS - Adesivo Botinha","ativo":true},{"sku":"ROT053","nome":"ROTULO - LIMPADOR PERFUMADO EUFORIA 1L","tipo":"Rotulos","tiny":"640727582","mat":"","ativo":true},{"sku":"ROT001-87","nome":"ROTULO - LIMPADOR PERFUMADO EUFORIA 2L","tipo":"Rotulos","tiny":"698503625","mat":"ROTULOS - Adesivo Pet 2L PCO 38","ativo":true},{"sku":"ROT055","nome":"ROTULO - LIMPADOR PERFUMADO EUFORIA 5L","tipo":"Rotulos","tiny":"640727590","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT054","nome":"ROTULO - LIMPADOR PERFUMADO FELICIDADE 1L","tipo":"Rotulos","tiny":"640727586","mat":"","ativo":true},{"sku":"ROT001-88","nome":"ROTULO - LIMPADOR PERFUMADO FELICIDADE 2L","tipo":"Rotulos","tiny":"698503628","mat":"ROTULOS - Adesivo Pet 2L PCO 38","ativo":true},{"sku":"ROT066","nome":"ROTULO - LIMPADOR PERFUMADO FELICIDADE 5L","tipo":"Rotulos","tiny":"661092817","mat":"ROTULOS - Adesivo Pet 5L","ativo":true},{"sku":"ROT056","nome":"ROTULO - LIMPEZA PESADA 1L","tipo":"Rotulos","tiny":"640727594","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT057","nome":"ROTULO - LIMPEZA PESADA 5L","tipo":"Rotulos","tiny":"640727598","mat":"ROTULOS - PEAD 5L Quadrado","ativo":true},{"sku":"ROT002","nome":"ROTULO - ÁGUA SANITÁRIA 1L","tipo":"Rotulos","tiny":"640727362","mat":"ROTULOS - Roll Label BOPP","ativo":true},{"sku":"ROT003","nome":"ROTULO - ÁGUA SANITÁRIA 2L","tipo":"Rotulos","tiny":"640727366","mat":"ROTULOS - PEAD 2 Manga","ativo":true},{"sku":"ROT004","nome":"ROTULO - ÁGUA SANITÁRIA 5L","tipo":"Rotulos","tiny":"640727370","mat":"ROTULOS - PEAD 5L Quadrado","ativo":true},{"sku":"TAM018","nome":"TAMPAS - 5L COM LACRE 02","tipo":"Tampas","tiny":"697961195","mat":"","ativo":true},{"sku":"TAM009","nome":"TAMPAS - 5L e 3L PET 01","tipo":"Tampas","tiny":"658881676","mat":"","ativo":true},{"sku":"TAM014","nome":"TAMPAS - ALÇA PET 5L e 3L 01","tipo":"Tampas","tiny":"658881714","mat":"","ativo":true},{"sku":"TAM015","nome":"TAMPAS - Azul Roupas PCO 38 - 03","tipo":"Tampas","tiny":"697808148","mat":"","ativo":true},{"sku":"TAM003","nome":"TAMPAS - Com Vedante 07","tipo":"Tampas","tiny":"640717280","mat":"","ativo":true},{"sku":"TAM004","nome":"TAMPAS - Fliptop 07","tipo":"Tampas","tiny":"640717284","mat":"","ativo":true},{"sku":"TAM006","nome":"TAMPAS - Gatilho 05","tipo":"Tampas","tiny":"640717292","mat":"","ativo":true},{"sku":"TAM002","nome":"TAMPAS - Multiuso 2L 06","tipo":"Tampas","tiny":"640717276","mat":"","ativo":true},{"sku":"TAM005","nome":"TAMPAS - Push Pull","tipo":"Tampas","tiny":"640717288","mat":"","ativo":true}];
 const insPorSku=s=>INSUMOS.find(x=>x.sku===s)||null;
 const insPorNome=n=>{const a=String(n||'').trim().toLowerCase();
@@ -5590,7 +5595,7 @@ function faltaNoFrasco(oc){
 const M=id=>document.getElementById(id);
 /* Sem isto não há como saber, olhando a tela, se o que está no ar é o arquivo
    novo ou o cache antigo do navegador. Subiu versão: mude esta linha. */
-const VERSAO_APP='v616';const VERSAO_DATA='30/11/2026';
+const VERSAO_APP='v618';const VERSAO_DATA='30/11/2026';
 /* número que aparece na tela: v438 → v4.3.8 (por dentro continua v438, que é o que as versões comparam) */
 const csRotVer=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=3?'v'+d.slice(0,-2)+'.'+d.slice(-2,-1)+'.'+d.slice(-1):String(v||'');};
 const VERSAO_ROTULO=csRotVer(VERSAO_APP)+' · '+VERSAO_DATA;
@@ -10589,6 +10594,50 @@ function semAcesso(){
   document.body.appendChild(el);
   const b=M('sacSair');
   if(b)b.onclick=()=>{try{sair();}catch(e){location.reload();}};
+}
+/* v6.1.8: banco mudo não é falta de permissão.
+   A tela acima só pode aparecer quando a leitura do cadastro FOI feita e o
+   e-mail realmente não estava lá. Se a leitura falhou, o certo é dizer que
+   está reconectando e tentar de novo sozinho — foi o que derrubou os tablets
+   no dia em que o banco engasgou. */
+function fecharTelaAcesso(){const e=document.querySelector('.semacesso');if(e)e.remove();}
+function telaSemResposta(){
+  let el=document.querySelector('.semacesso');
+  if(!el){el=document.createElement('div');el.className='semacesso';document.body.appendChild(el);}
+  el.innerHTML=`<div class="sacx">
+    <b>Reconectando…</b>
+    <p>O banco não respondeu, então não deu para conferir o seu acesso agora.
+      Isso <b>não</b> quer dizer que você perdeu a permissão.</p>
+    <p class="sacmsg">Tentando de novo…</p>
+    <button class="btn" id="sacAgora">Tentar agora</button>
+  </div>`;
+  const b=M('sacAgora');if(b)b.onclick=()=>conferirAcesso(true);
+}
+async function conferirAcesso(forcar){
+  if(MEU_ACESSO){fecharTelaAcesso();return;}
+  if(!ACESSO_FALHOU){semAcesso();return;}      /* leu e o e-mail não está no cadastro */
+  const ger=++ACESSO_GER;
+  telaSemResposta();
+  const esperas=[3000,6000,12000,20000,30000,60000];
+  for(let i=0;i<esperas.length;i++){
+    if(ger!==ACESSO_GER)return;                /* outra tentativa assumiu */
+    try{
+      await lerAcessos();
+      if(ger!==ACESSO_GER)return;
+      fecharTelaAcesso();
+      if(MEU_ACESSO){try{render();}catch(e){}return;}
+      semAcesso();return;
+    }catch(e){
+      if(ger!==ACESSO_GER)return;
+      if(/sess[ãa]o expirada/i.test(String(e&&e.message||e))){
+        fecharTelaAcesso();try{telaLogin('Sua sessão expirou. Entre de novo.');}catch(x){}return;}
+      const m=document.querySelector('.sacmsg');
+      if(m)m.textContent='Sem resposta do banco. Nova tentativa em '+Math.round(esperas[i]/1000)+'s…';
+      await new Promise(r=>setTimeout(r,esperas[i]));
+    }
+  }
+  const m=document.querySelector('.sacmsg');
+  if(m)m.textContent='O banco segue sem responder. Toque em Tentar agora quando a internet voltar.';
 }
 
 function pintarLogo(){
@@ -18630,6 +18679,10 @@ function telaLogin(msg){
    mas quem libera é a lista no banco, conferida pelo servidor.
    ===================================================================== */
 let ACESSOS=[], MEU_ACESSO=null;
+/* v6.1.8: "nao consegui ler" nao e a mesma coisa que "nao esta cadastrado".
+   Sem esta marca o tablet mostrava "Sem permissao neste sistema" para quem
+   tem acesso, toda vez que o banco demorava a responder. */
+let ACESSO_FALHOU=false, ACESSO_GER=0;
 const souMaster=()=>!!(MEU_ACESSO&&MEU_ACESSO.master);
 
 /* senha legível, sem caracteres que se confundem (0/O, 1/l/I) */
@@ -18642,12 +18695,15 @@ function gerarSenha(){
 }
 
 async function lerAcessos(){
-  const r=await fetch(`${SUPA.url}/rest/v1/pcp_acesso?select=*&order=nome`,{headers:cabecalhos()});
+  let r;
+  try{ r=await fetch(`${SUPA.url}/rest/v1/pcp_acesso?select=*&order=nome`,{headers:cabecalhos()}); }
+  catch(e){ ACESSO_FALHOU=true; throw new Error('o banco não respondeu'); }
   if(r.status===401){ if(await renovarSessao())return lerAcessos(); throw new Error('sessão expirada'); }
-  if(!r.ok)throw new Error('não consegui ler os acessos ('+r.status+')');
+  if(!r.ok){ ACESSO_FALHOU=true; throw new Error('não consegui ler os acessos ('+r.status+')'); }
   ACESSOS=await r.json();
   const meu=norMail(emailDaSessao());
   MEU_ACESSO=ACESSOS.find(a=>norMail(a.email)===meu)||null;
+  ACESSO_FALHOU=false;   /* leu de verdade: do que vier agora dá para ter certeza */
   /* o topo precisa saber de quem é a sessão assim que o cadastro chega */
   try{M('quem').querySelector('b').textContent=nomeDaSessao()==='—'?'':nomeDaSessao();}catch(e){}
   return ACESSOS;
@@ -19480,7 +19536,7 @@ async function iniciarComNuvem(){
       await restaurarLocal();          /* restaurarLocal já marca PRONTO=true */
       marcarEstado('abrindo com o último estado salvo · sincronizando…');
       render();
-      if(!MEU_ACESSO&&!MODO_TV)semAcesso();
+      if(!MEU_ACESSO&&!MODO_TV)conferirAcesso();
       if(MODO_TV){try{renderTV();}catch(e){}}else{irParaAgora();}
       ligarPolling();
       return;
@@ -19514,7 +19570,7 @@ async function iniciarComNuvem(){
     marcarEstado(`${ORDENS.length} OP · ${SALDOS.length} saldo · online`);
   }
   render();
-  if(!MEU_ACESSO&&!MODO_TV)semAcesso();
+  if(!MEU_ACESSO&&!MODO_TV)conferirAcesso();
   if(MODO_TV){try{renderTV();}catch(e){}}else{irParaAgora();}
   ligarPolling();
   const q=M('quem');
@@ -19902,7 +19958,7 @@ pintarLogo();
   try{
     await lerAcessos();
     render();
-    if(!MEU_ACESSO)semAcesso();
+    if(!MEU_ACESSO)conferirAcesso();
   }catch(e){
     /* sessão vencida: só pede o login de novo, sem o aviso vermelho */
     if(/sess[ãa]o expirada|401|JWT/i.test(String(e&&e.message||e))){try{telaLogin('Sua sessão expirou. Entre de novo.');}catch(x){}return;}

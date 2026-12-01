@@ -1265,12 +1265,31 @@ function gradeArrasta(caixa,k,trilhas){if(!caixa)return;const h=caixa.querySelec
     c.addEventListener('dragstart',()=>{de=c;c.classList.add('drg');});c.addEventListener('dragend',()=>{c.classList.remove('drg');de=null;});
     c.addEventListener('dragover',e=>{e.preventDefault();c.classList.add('drgo');});c.addEventListener('dragleave',()=>c.classList.remove('drgo'));
     c.addEventListener('drop',e=>{e.preventDefault();c.classList.remove('drgo');if(!de||de===c||idxDe(c)<2)return;const atual=(Array.isArray(ord)&&ord.length===n)?ord.slice():[...Array(n).keys()];const a=idxDe(de),b=idxDe(c);atual.splice(b,0,atual.splice(a,1)[0]);try{localStorage.setItem('erp.colord.'+k,JSON.stringify(atual));}catch(x){}render();});});}
+/* v6.1.7 — a busca filtra as linhas que já estão na tela em vez de redesenhar
+   a página a cada letra. Era isso que fazia a tela pular e piscar enquanto
+   a pessoa digitava, e jogava o cursor para o fim do campo. */
+function buscaViva(input, seletor, texto, contador){
+  const el=typeof input==='string'?document.getElementById(input):input;
+  if(!el) return;
+  el.oninput=()=>{
+    const q=el.value.trim().toLowerCase();
+    let n=0;
+    document.querySelectorAll(seletor).forEach(r=>{
+      const t=(texto(r)||'').toLowerCase();
+      const ok=!q||t.includes(q);
+      r.style.display=ok?'':'none';
+      if(ok)n++;
+    });
+    if(contador){const c=document.querySelector(contador);if(c)c.textContent=n;}
+  };
+}
 function ligaLista(lista){
   const re=()=>telaOrdens();
   if($('bNova'))$('bNova').onclick=()=>novaOC();
   if($('bImpT'))$('bImpT').onclick=importarOCsTiny;
   if($('bImpA'))$('bImpA').onclick=importarOCsTinyAPI;
-  $('q').oninput=e=>{LST.q=e.target.value;clearTimeout(window._tq);window._tq=setTimeout(()=>{re();const i=$('q');i.focus();i.setSelectionRange(i.value.length,i.value.length);},250);};
+  buscaViva('q','#app .r[data-oc]', r=>r.textContent);
+  $('q').addEventListener('input',e=>{LST.q=e.target.value;});
   document.querySelectorAll('[data-sit]').forEach(b=>b.onclick=()=>{LST.sit=b.dataset.sit;re();});
   /* v5.9.7: o filtro vale em todas as paginas; este botao e o jeito de tirar ele. */
   if($('bLimpaT'))$('bLimpaT').onclick=()=>{LST.q='';LST.sit='todas';LST.per={m:'sem'};LST.fil={mk:[],comp:''};LST.pag=1;re();};
@@ -2529,7 +2548,10 @@ function ligaNec(L){
     if(precisaLer||!NDADOS.abertos)NDADOS.abertos=null;NEC.oculta=true;re();};
   $('nVerF').onclick=()=>{NEC.oculta=!NEC.oculta;re();};
   $('nLimpaF').onclick=()=>{Object.assign(f,necPadrao());NEC.q='';NEC.tagsF=[];NEC.so=true;NEC.fm='prec';NEC.oculta=false;$('nGerar').onclick();NEC.oculta=false;re();};
-  $('nq').oninput=e=>{NEC.q=e.target.value;clearTimeout(window._tn);window._tn=setTimeout(()=>{re();const i=$('nq');i.focus();i.setSelectionRange(i.value.length,i.value.length);},250);};
+  buscaViva('nq','#app tr[data-nl]',
+    r=>r.dataset.nl+' '+(r.querySelector('.fx2 b')?r.querySelector('.fx2 b').textContent:''),
+    '.rodfix > div:last-child > b');
+  $('nq').addEventListener('input',e=>{NEC.q=e.target.value;});
   $('nSo').onchange=e=>{NEC.fm=e.target.value;NEC.so=NEC.fm!=='todos';re();};if($('nTodos'))$('nTodos').onclick=()=>{NEC.fm='todos';NEC.so=false;re();};
   $('nCols').onclick=ev=>{ev.stopPropagation();$('popCols').hidden=!$('popCols').hidden;$('popGrp').hidden=true;$('popSai').hidden=true;};$('popCols').onclick=ev=>ev.stopPropagation();
   necArrasta();
