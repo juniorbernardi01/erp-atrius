@@ -1,9 +1,11 @@
 {
- "v": "v620",
- "versao": "6.2.0",
+ "v": "v621",
+ "versao": "6.2.1",
  "data": "03/12/2026",
- "titulo": "Tablet dos tanques: a separação passa a mandar no preparo",
+ "titulo": "Correção: Concluir preparo travado e as etapas de limpeza e enchimento",
  "notas": [
+  "CORREÇÃO URGENTE: o botão Concluir preparo recusava mesmo com a separação e o modo de fazer concluídos. Quando as duas conclusões passaram a ser separadas, o campo que a tela consultava deixou de existir. A tela volta a enxergar o preparo como concluído quando as duas partes estão fechadas.",
+  "Limpeza e enchimento deixaram de ser etapas do tanque. O tanque já nasce aguardando preparo, sem Iniciar limpeza, Concluir limpeza, Iniciar enchimento nem Concluir enchimento no meio do caminho. A limpeza continua sendo perguntada dentro do Iniciar preparo, em todos os tanques.",
   "Separação e modo de fazer ficaram independentes. Dá para salvar pela metade sem PIN, fechar a tela e voltar depois. Cada um tem o seu botão, no seu bloco, e fecha com o seu próprio PIN.",
   "O preparo não fecha mais sem a separação concluída e assinada, porque avançar o tanque mexe no estoque. Quando o produto tem modo de fazer, ele também precisa estar concluído.",
   "Digitou o peso e o lote, a linha se marca sozinha. Item pela metade não é mais salvo calado: o sistema aponta a linha e diz o que falta.",

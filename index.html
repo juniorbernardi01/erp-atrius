@@ -5595,7 +5595,7 @@ function faltaNoFrasco(oc){
 const M=id=>document.getElementById(id);
 /* Sem isto não há como saber, olhando a tela, se o que está no ar é o arquivo
    novo ou o cache antigo do navegador. Subiu versão: mude esta linha. */
-const VERSAO_APP='v620';const VERSAO_DATA='03/12/2026';
+const VERSAO_APP='v621';const VERSAO_DATA='03/12/2026';
 /* número que aparece na tela: v438 → v4.3.8 (por dentro continua v438, que é o que as versões comparam) */
 const csRotVer=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=3?'v'+d.slice(0,-2)+'.'+d.slice(-2,-1)+'.'+d.slice(-1):String(v||'');};
 const VERSAO_ROTULO=csRotVer(VERSAO_APP)+' · '+VERSAO_DATA;
@@ -31276,7 +31276,7 @@ function csTqPasso(b,k){try{return ((b.etapas&&b.etapas.passos)||[]).find(p=>p.k
 /* situação do lote no chão de fábrica, a partir do que já foi lançado */
 function csTqSt(b){
   const at=APONTA[b.chave]||{},tq=at.tq||{};
-  const r={st:'limpar',ini:'',desde:null};
+  const r={st:'cheio',ini:'',desde:null};
   const set=(st,c)=>{r.st=st;if(c){r.ini=c.h||c.hora||'';r.desde=csTqDesde(c);}};
   if(b.status==='concluido'){set('concluido');return r;}
   const env=(b.ordens||[]).find(o=>['preparacao','producao'].includes(sit(o)));
@@ -31293,16 +31293,15 @@ function csTqSt(b){
     if(desc>0&&d!=null&&d<desc)set('descanso',c);else set('analise',c);
   }
   else if(at.fabIni)set('prep',{d:at.fabIni.data,h:at.fabIni.hora});
-  else if(tq.enchFim){
+  else {
+    /* v6.2.1: limpeza e enchimento deixaram de ser etapas do tanque. A limpeza
+       virou pergunta dentro do Iniciar preparo e o enchimento faz parte do
+       preparo. O tanque já nasce aguardando preparo, sem botão no meio. */
     const pf=csTqPasso(b,'fabricacao');
     const atrasou=ehHojeTq(b.data)&&pf&&pf.de!=null&&agoraMin()>pf.de;
-    set(atrasou?'atras':'cheio',tq.enchFim);
+    set(atrasou?'atras':'cheio',tq.enchFim||tq.limpFim||tq.limpNao||null);
     if(atrasou){r.desde=agoraMin()-pf.de;}
   }
-  else if(tq.enchIni)set('enchendo',tq.enchIni);
-  else if(tq.limpFim||tq.limpNao)set('encher',tq.limpFim||tq.limpNao);
-  else if(tq.limpIni)set('limpando',tq.limpIni);
-  else set(csTqPasso(b,'limpeza')?'limpar':'encher');
   if(tq.reana)r.reana=true;
   if(tq.pausa)r.pausa=tq.pausa;
   return r;
@@ -31337,7 +31336,11 @@ function csTqLote(b){
     envIniciou:(b.ordens||[]).some(o=>sit(o)==='producao'),/* envase de verdade começou (não só o setup da máquina) */
     pulmaoTravado:(function(){var rg=CS_PULM_REGRA();if(rg==='nenhuma')return false;return rg==='setup'?(s.st==='envasando'):(b.ordens||[]).some(o=>sit(o)==='producao');})(),/* transferir agora exige liberador? */
     prev:csTqPreparo(b),desc:csTqDescanso(b),plan:{limp:pl('limpeza'),ench:pl('enchimento'),fab:pl('fabricacao'),desc:pl('descanso')},
-    tq:{...tq},mp,sep:tq.sep||{},lotesMP:at.lotesMP||{},proc,passo:+tq.passo||0,ens,res:((b.analise&&b.analise.resultados)||{}),
+    /* v6.2.1: a tela continua perguntando por 'fechou'. Quando a separação e o
+       modo de fazer passaram a fechar em separado, esse campo deixou de existir
+       e o botão Concluir preparo travava mesmo com tudo concluído. */
+    tq:{...tq,fechou:(!!tq.sepFechou && (!(proc||[]).length || !!tq.procFechou))},
+    mp,sep:tq.sep||{},lotesMP:at.lotesMP||{},proc,passo:+tq.passo||0,ens,res:((b.analise&&b.analise.resultados)||{}),
     ajPed:tq.ajPed||[],extra:at.mpExtra||[],lib:b.liberadoEm||'',libPor:at.liberadoPor||'',de:tq.de||'',
     log:(at.log||[]).slice(-60)};
 }
