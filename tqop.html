@@ -693,8 +693,10 @@ function cartao(t){const l=lote(t);const s=statusDe(t);const [cor,rot]=ST[s]||['
   const passos=l?(l.proc||[]).length:0;
   const ck=s==='ajuste'&&ajp.length?`<div class="ckl aj" data-a="form"><i class="ic pend"></i><span>+ ${nl(ajp[0].kg)} ${esc(ajp[0].un||'kg')} ${esc(ajp[0].nome)} · ${esc(ajp[0].por||'')}</span></div>`
     :l&&ANTES.includes(s)&&!l.de&&(tot||passos)?`
-      ${tot?`<div class="ckl ${fOk?'ok':'pend'}" data-a="form">${fOk?'<i class="ic ok">✓</i>':'<i class="ic pend"></i>'}<span>${fOk?'Matérias-primas separadas':'Separar matérias-primas'}</span><em>${feit}/${tot}</em></div>`:''}
-      ${passos?`<div class="ckl ${l.passo>=passos?'ok':'pend'}" data-a="form">${l.passo>=passos?'<i class="ic ok">✓</i>':'<i class="ic pend"></i>'}<span>${l.passo>=passos?'Modo de fazer concluído':'Modo de fazer'}</span><em>${l.passo}/${passos}</em></div>`:''}`:'';
+      ${tot?(()=>{const sOk=(l.tq&&l.tq.sepFechou)||fOk;
+        return `<div class="ckl ${sOk?'ok':'pend'}" data-a="form">${sOk?'<i class="ic ok">✓</i>':'<i class="ic pend"></i>'}<span>${sOk?'Matérias-primas separadas':'Separar matérias-primas'}</span><em>${sOk&&feit<tot?tot:feit}/${tot}</em></div>`;})():''}
+      ${passos?(()=>{const pOk=(l.tq&&l.tq.procFechou)||l.passo>=passos;
+        return `<div class="ckl ${pOk?'ok':'pend'}" data-a="form">${pOk?'<i class="ic ok">✓</i>':'<i class="ic pend"></i>'}<span>${pOk?'Modo de fazer concluído':'Modo de fazer'}</span><em>${pOk&&l.passo<passos?passos:l.passo}/${passos}</em></div>`;})():''}`:'';
   const prox=t.fila[1];
   const amh=(!prox&&!ehAmanha())?loteAmanha(t.id):null;
   /* adiantar só quando o tanque está realmente livre hoje: com lote em andamento não dá */
