@@ -1,14 +1,12 @@
 {
- "v": "v618",
- "versao": "6.1.8",
- "data": "30/11/2026",
- "titulo": "Banco mudo não é mais falta de permissão",
+ "v": "v619",
+ "versao": "6.1.9",
+ "data": "03/12/2026",
+ "titulo": "O razão de estoque não se apaga mais sozinho",
  "notas": [
-  "Quando o banco demorava a responder, o sistema não conseguia ler o cadastro de acessos e mostrava 'Sem permissão neste sistema' para quem tinha permissão, com o botão de sair da conta. Agora ele diferencia 'não consegui conferir' de 'não está cadastrado': mostra 'Reconectando', tenta de novo sozinho (3s, 6s, 12s, 20s, 30s e 60s) e volta ao normal assim que o banco responde, sem precisar sair e entrar.",
-  "Necessidade de compra e lista de Ordens de compra: a busca passou a filtrar as linhas que já estão na tela. Antes ela redesenhava a página inteira a cada letra, o que fazia a tela pular e piscar e jogava o cursor para o fim do campo.",
-  "Cadastro de insumos: o grupo 'Embalagens' só tinha frasco dentro, por isso filtrar por Embalagens na Necessidade de compra trazia os frascos. Criado o grupo 'Frascos'.",
-  "'Frascos rotulados' e 'Uso e consumo' já existiam nos itens mas não apareciam na lista de grupos do cadastro, então o item perdia o grupo ao ser editado. Agora aparecem.",
-  "Leonardo unificado em E G CONSULTORIA DE MARKETING no ranking, com os pedidos do nome antigo somando nele.",
-  "Permissão da Visão do dia, permissão própria para os indicadores de faturamento no Início, checagem no bloco de Estoque e valores do pedido de venda escondidos de quem não tem essa permissão."
+  "Entre 24/11 e 01/12 sumiram do razão de estoque as linhas de 28 notas fiscais. O saldo estava certo; o que sumiu foi o histórico que explica o saldo, e por isso a tela marcava 'não baixou no ERP' em nota que tinha baixado.",
+  "Causa: ao salvar, a tela comparava o razão da memória dela com o que leu do banco e mandava apagar toda linha que estava no banco e não estava na memória. Como o servidor grava as baixas do Tiny a cada 5 minutos, uma tela aberta há algum tempo nunca tinha visto essas linhas e mandava apagá-las. Além disso, com o razão acima de 6.000 linhas a tela regravava a lista inteira com a cópia cortada dela.",
+  "Agora a tela só apaga linha que ela mesma criou, e nunca regrava o razão inteiro: manda só o que entrou. O resto da gravação continua igual.",
+  "Reposto o histórico das 28 notas a partir do registro de baixa, sem mexer em saldo."
  ]
 }

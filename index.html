@@ -5595,7 +5595,7 @@ function faltaNoFrasco(oc){
 const M=id=>document.getElementById(id);
 /* Sem isto não há como saber, olhando a tela, se o que está no ar é o arquivo
    novo ou o cache antigo do navegador. Subiu versão: mude esta linha. */
-const VERSAO_APP='v618';const VERSAO_DATA='30/11/2026';
+const VERSAO_APP='v619';const VERSAO_DATA='03/12/2026';
 /* número que aparece na tela: v438 → v4.3.8 (por dentro continua v438, que é o que as versões comparam) */
 const csRotVer=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=3?'v'+d.slice(0,-2)+'.'+d.slice(-2,-1)+'.'+d.slice(-1):String(v||'');};
 const VERSAO_ROTULO=csRotVer(VERSAO_APP)+' · '+VERSAO_DATA;
@@ -44061,6 +44061,88 @@ try{window.__V585={obrig,obrigDe,embLinhas,numKg};}catch(e){}
       };
     }
   }catch(e){}
+})();
+</script>
+
+<script>
+/* ===================== v6.1.9 · O RAZÃO DE ESTOQUE NÃO SE APAGA MAIS SOZINHO =====================
+   Entre 24/11 e 01/12 sumiram as linhas de 28 notas fiscais do razão de estoque.
+   O saldo estava certo; o que sumiu foi o histórico que explica o saldo, e por
+   isso a tela marcava "não baixou no ERP" em nota que tinha baixado.
+
+   Causa: ao salvar, cada tela compara o razão que ela tem na memória com o que
+   ela leu do banco e manda as diferenças. Linha que está no banco e não está na
+   memória dela, ela mandava APAGAR. Só que o servidor grava as baixas do Tiny a
+   cada 5 minutos, e uma tela aberta há algum tempo nunca viu essas linhas: para
+   ela, eram linhas que não deviam existir. Resultado: a tela apagava a baixa que
+   o servidor tinha acabado de gravar. Eram 66 exclusões de uma vez, só na rodada
+   de 01/12 às 16h20.
+
+   Pior ainda: quando o razão passa de 6.000 linhas, a tela corta as mais antigas
+   da memória, e aí ela regravava a lista inteira no banco com a cópia cortada
+   dela, levando junto tudo o que não tinha visto.
+
+   Duas travas, só no caminho 'estoqueLog':
+   1. a tela só apaga linha que ela mesma criou nesta sessão;
+   2. a tela nunca regrava o razão inteiro: manda só as linhas que entraram.
+   O resto da gravação continua igual.
+   ============================================================================== */
+(function(){
+  if(typeof csDiff!=='function'||typeof CS_ELOG==='undefined')return;
+  if(window.CS_RAZAO619)return; window.CS_RAZAO619=true;
+
+  /* as linhas que ESTE aparelho criou agora: só essas ele tem direito de apagar */
+  const MEUS=window.CS_ELOG_MEUS=new Set();
+  try{
+    const _push=Array.prototype.push;
+    CS_ELOG.push=function(){
+      if(!window.CS_ELOG_LENDO)
+        for(const x of arguments){try{if(x&&x.uid)MEUS.add(String(x.uid));}catch(e){}}
+      return _push.apply(this,arguments);
+    };
+  }catch(e){}
+  /* o que vem do banco não conta como criado aqui */
+  try{
+    if(typeof aplicarEstado==='function'){
+      const _ap=aplicarEstado;
+      window.aplicarEstado=aplicarEstado=function(){
+        window.CS_ELOG_LENDO=true;
+        try{return _ap.apply(this,arguments);}finally{window.CS_ELOG_LENDO=false;}
+      };
+    }
+  }catch(e){}
+
+  const J=x=>{try{return csJ(x);}catch(e){return JSON.stringify(x);}};
+  const noRazao=o=>o&&o.p&&o.p.length&&o.p[0]==='estoqueLog';
+
+  const _diff=csDiff;
+  window.csDiff=csDiff=function(b,l,p,ops){
+    const r=_diff.apply(this,arguments);
+    if(p&&p.length)return r;          /* chamada de dentro: passa direto */
+    if(!Array.isArray(r))return r;
+    const base=(b&&Array.isArray(b.estoqueLog))?b.estoqueLog:[];
+    const meu =(l&&Array.isArray(l.estoqueLog))?l.estoqueLog:[];
+    const fora=[];
+    let cortouTudo=0, segurou=0;
+    for(const o of r){
+      if(!noRazao(o)){fora.push(o);continue;}
+      if(o.t==='del'){
+        const sel=o.p[1], id=(sel&&sel.id!=null)?String(sel.id):'';
+        if(MEUS.has(id)){fora.push(o);continue;}
+        segurou++; continue;                     /* trava 1 */
+      }
+      if(o.t==='set'&&o.p.length===1){           /* trava 2 */
+        const tinha=new Set(base.map(J));
+        for(const e of meu)if(!tinha.has(J(e)))fora.push({t:'add',p:['estoqueLog'],v:e});
+        cortouTudo++; continue;
+      }
+      fora.push(o);
+    }
+    if(segurou||cortouTudo)
+      try{console.info('razão de estoque protegido: '+segurou+' exclusão(ões) seguradas, '
+        +cortouTudo+' regravação(ões) do razão inteiro convertida(s) em acréscimo.');}catch(e){}
+    return fora;
+  };
 })();
 </script>
 </body>
