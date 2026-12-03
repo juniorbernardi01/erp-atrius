@@ -5595,7 +5595,7 @@ function faltaNoFrasco(oc){
 const M=id=>document.getElementById(id);
 /* Sem isto não há como saber, olhando a tela, se o que está no ar é o arquivo
    novo ou o cache antigo do navegador. Subiu versão: mude esta linha. */
-const VERSAO_APP='v619';const VERSAO_DATA='03/12/2026';
+const VERSAO_APP='v620';const VERSAO_DATA='03/12/2026';
 /* número que aparece na tela: v438 → v4.3.8 (por dentro continua v438, que é o que as versões comparam) */
 const csRotVer=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=3?'v'+d.slice(0,-2)+'.'+d.slice(-2,-1)+'.'+d.slice(-1):String(v||'');};
 const VERSAO_ROTULO=csRotVer(VERSAO_APP)+' · '+VERSAO_DATA;
@@ -12353,7 +12353,14 @@ if(M('mCorr'))M('mCorr').onclick=()=>corrigirRegistros(o);
     const cod=M('fPr').value,maq=M('fMq').value;
     if(!cod)return;
     const lp=lotePadrao(cod),v=M('fVol');
-    if(lp&&v&&!v.disabled&&(!(+v.value)||TANQUES.some(x=>x.cap===+v.value)||+v.value===lp))v.value=lp;
+    /* v6.2.0: a quantidade da ordem vem do TANQUE escolhido, não do lote padrão.
+       O lote padrão do cadastro é referência de cálculo (matéria-prima e tempo),
+       não é quanto se vai fazer. Antes, escolher o produto depois do tanque
+       apagava a capacidade do tanque e punha o lote padrão no lugar.
+       Segue copiando sozinho e segue podendo digitar por cima, como era. */
+    const tqSel=(function(){try{return tqOf((M('fTq')||{}).value);}catch(e){return null;}})();
+    const sug=(tqSel&&+tqSel.cap)?+tqSel.cap:lp;
+    if(sug&&v&&!v.disabled&&(!(+v.value)||TANQUES.some(x=>x.cap===+v.value)||+v.value===lp))v.value=sug;
     /* sem máquina escolhida ainda, tempoDe já devolve o menor do produto */
     /* v357: o setup é do produto (cadastro); a máquina sem tempo para o produto só avisa */
     try{const tp=TEMPOS[String(cod)]||{};if(!o&&M('fSet'))M('fSet').textContent=String(csSetupDe(cod,maq));
@@ -31301,6 +31308,8 @@ function csTqSt(b){
   return r;
 }
 const ehHojeTq=d=>{try{return d===ymd(new Date());}catch(e){return false;}};
+/* v6.2.0: gestor ou master. Operador e supervisor não entram. */
+function qGestorTq(q){try{const nv=(q&&q.nivel)||'';return nv==='master'||nv==='gestor'||!!(q&&q.master);}catch(e){return false;}}
 function csTqDescanso(b){try{return +csTempoTq(b.produto,b.tanque).descanso||0;}catch(e){return 0;}}
 function csTqPreparo(b){try{return +csTempoTq(b.produto,b.tanque).fabricacao||0;}catch(e){return 0;}}
 const CS_TQ_NAO_COMECOU=['limpar','encher','livre'],CS_TQ_PRODUZIDO=['descanso','analise','naolib','liberado','ajuste'];
@@ -31350,6 +31359,11 @@ function csTqDia(dia){
       bateladas(dd).filter(b=>b.origem!=='saldo'&&b.tanque&&b.status!=='concluido').forEach(b=>{
         const at=APONTA[b.chave]||{};const comecou=at.fabIni||at.fabFim||b.liberadoEm||Object.keys(at.tq||{}).length;
         if(comecou){b._antes=true;lotes.push(b);}});}
+    /* lote adiantado: a ordem segue no dia dela, mas quem faz é o tanque de hoje */
+    for(let i=1;i<=7;i++){const d=new Date();d.setDate(d.getDate()+i);const dd=ymd(d);
+      bateladas(dd).filter(b=>b.origem!=='saldo'&&b.tanque).forEach(b=>{
+        const at=APONTA[b.chave]||{};
+        if((at.tq||{}).adiantado===hoje){b._adiantado=true;lotes.push(b);}});}
   }
   return tqs.map(r=>{
     const l=lotes.filter(b=>b.tanque===r.id).sort((a,b)=>(b._antes?0:1)-(a._antes?0:1)||a.prontoAte-b.prontoAte);
@@ -31393,8 +31407,24 @@ function csTqAcao(k,a,x,pin){
       Object.entries(it).forEach(([n,v])=>{if(v&&v.ok&&v.lote)lm[n]=v.lote;});
       novo.lotesMP=lm;
       const tot=(x.total!=null?x.total:Object.keys(it).length),ok=Object.values(it).filter(v=>v&&v.ok).length;
+      /* v6.2.0: salvar pela metade é livre; fechar a separação é assinado com PIN.
+         Antes a separação só salvava, não tinha fechamento, e por isso o preparo
+         podia ser concluído com matéria-prima faltando. */
+      if(x.fechar){
+        if(ok<tot)return {erro:'Falta matéria-prima para concluir a separação.'};
+        tq.sepFechou=true;tq.sepPor=quem?quem.nome:'';tq.sepH=relogio();tq.sepD=ymd(new Date());
+        L('Concluiu a separação',`${tot} MPs conferidas · `+Object.entries(it).filter(([n,v])=>v&&v.ok).map(([n,v])=>`${n}: lote ${v.lote||'—'} · ${v.kg||'—'} kg`).join(' · '));
+        msg='Separação concluída';break;}
       L('Salvou a separação',`${ok} de ${tot} MPs · `+Object.entries(it).filter(([n,v])=>v&&v.ok).map(([n,v])=>`${n}: lote ${v.lote||'—'} · ${v.kg||'—'} kg`).join(' · '));
       msg='Separação salva';break;}
+    /* v6.2.0: o modo de fazer fecha por conta própria, com o seu próprio PIN.
+       Um não depende mais do outro: o operador faz na ordem que der. */
+    case 'proc':{
+      const np=((typeof FORMULAS!=='undefined'&&FORMULAS[b.produto]&&FORMULAS[b.produto].proc)||[]).filter(Boolean).length;
+      if(np&&(+tq.passo||0)<np)return {erro:'Marque todos os passos do Modo de Fazer antes de concluir.'};
+      tq.procFechou=true;tq.procPor=quem?quem.nome:'';tq.procH=relogio();tq.procD=ymd(new Date());
+      L('Concluiu o modo de fazer',np+' passo'+(np>1?'s':''));
+      msg='Modo de fazer concluído';break;}
     case 'passo':{const nv=Math.max(0,+x.n||0),old=+tq.passo||0;
       tq.passosLog=Array.isArray(tq.passosLog)?tq.passosLog:[];
       if(nv>old){for(let i=old;i<nv;i++)tq.passosLog[i]={t:relogio(),d:ymd(new Date())};}
@@ -31404,6 +31434,11 @@ function csTqAcao(k,a,x,pin){
       novo.fabIni={data:ymd(new Date()),hora:relogio()};
       L('Iniciou o preparo',tq.enchFim?'ficou cheio esperando '+csTqDur(csTqDesde(tq.enchFim)):'',true);msg='Preparo iniciado';break;
     case 'prepFim':{
+      /* v6.2.0: avançar o tanque mexe no estoque, então a separação tem que estar
+         concluída e assinada. O modo de fazer idem, quando o produto tem passos. */
+      if(!tq.sepFechou)return {erro:'Conclua a separação das matérias-primas antes de concluir o preparo.'};
+      {const np=((typeof FORMULAS!=='undefined'&&FORMULAS[b.produto]&&FORMULAS[b.produto].proc)||[]).filter(Boolean).length;
+       if(np&&!tq.procFechou)return {erro:'Conclua o modo de fazer antes de concluir o preparo.'};}
       const ini=at.fabIni?{d:at.fabIni.data,h:at.fabIni.hora}:null,d=csTqDesde(ini),prev=csTqPreparo(b);
       novo.fabFim={data:ymd(new Date()),hora:relogio()};tq.prepObs=x.obs||'';
       L('Concluiu o preparo',(d!=null?'levou '+csTqDur(d)+(prev?' (previsto '+csTqDur(prev)+')':''):'')+(x.obs?' · '+x.obs:''),true);
@@ -31452,10 +31487,31 @@ function csTqAcao(k,a,x,pin){
       tq.probs=[...(tq.probs||[]),{h:relogio(),d:ymd(new Date()),grupo:x.grupo||'',mot:x.mot||'',min:+x.min||0,obs:x.obs||'',quem:quem.nome,etapa:s.st}];
       L('Registrou problema',`${x.grupo||''} | ${x.mot||''} · ${(+x.min>0)?'parou '+x.min+' min':(+x.min===-1?'ainda parado':'não parou')}${x.obs?' · '+x.obs:''}`,true);
       msg='Problema registrado · PCP e Qualidade avisados';break;
+    /* v6.2.0: adiantar é produzir antes, não reprogramar. A ordem continua no dia
+       dela na previsão do PCP; o tanque mostra o lote hoje e o histórico registra
+       que foi adiantado. Serve para quando o operador bateu a meta do tanque e
+       ainda fez um a mais. No relatório dos tanques feitos sai certo, porque na
+       prática ele fez igual. */
+    case 'adiantar':{
+      const hj=ymd(new Date());
+      if(!b.data||b.data<=hj)return {erro:'Esse lote já é de hoje.'};
+      if(tq.adiantado)return {erro:'Esse lote já foi adiantado.'};
+      const ocupado=csTqDia(hj).find(t=>t.id===b.tanque);
+      if(ocupado&&ocupado.fila.some(l=>!CS_TQ_NAO_COMECOU.includes(l.st)))
+        return {erro:'O '+b.tanque+' está ocupado hoje. Adiante quando ele estiver livre.'};
+      tq.adiantado=hj;tq.adiantadoPor=quem?quem.nome:'';tq.adiantadoH=relogio();
+      L('Adiantou a produção','programado para '+String(b.data).slice(8,10)+'/'+String(b.data).slice(5,7)+' · feito hoje',true);
+      msg='Lote adiantado · a ordem continua programada para o dia dela';break;}
     case 'pulmao':{
       const P=recursosDe('tanque').find(r=>r.pul&&r.ativo!==false);if(!P)return {erro:'Não há pulmão cadastrado.'};
       /* precisa ter produto pronto. O setup da máquina ('envasando' em preparação) ainda deixa transferir. */
-      if(!CS_TQ_PRODUZIDO.includes(s.st)&&s.st!=='prep'&&s.st!=='envasando')return {erro:'Só dá para mandar ao pulmão o lote com o preparo concluído.'};
+      /* v6.2.0: o pulmão é auxílio de envase, não etapa de produção.
+         Lote ainda não concluído pode ir, mas só pela mão de gestor ou master,
+         que confirma na tela e assina com o PIN. Operador nenhum. */
+      const prontoPulm=CS_TQ_PRODUZIDO.includes(s.st)||s.st==='prep'||s.st==='envasando';
+      if(!prontoPulm){
+        if(!qGestorTq(quem))return {erro:'Esse lote ainda não foi concluído. Só gestor pode mandar ao pulmão assim.',pin:true};
+        if(!x.cienteNaoConcluido)return {erro:'Confirme na tela que o lote ainda não foi concluído.'};}
       /* trava conforme a regra configurada (Configurações › PCP › Regra do tanque pulmão):
          'nenhuma' nunca exige liberação; 'setup' trava quando o setup começa; 'envase' (padrão) quando o envase começa.
          Depois do ponto de trava, só quem pode liberar (Neuci) transfere. */
@@ -31464,15 +31520,15 @@ function csTqAcao(k,a,x,pin){
       const setupOn=s.st==='envasando';/* 'envasando' cobre setup (preparação) e envase (produção) */
       const travado=regra==='nenhuma'?false:(regra==='setup'?setupOn:envaseIniciou);
       if(travado&&!qPodeLiberar(quem))return {erro:(regra==='setup'?'O setup da máquina já começou. A partir daí':'O envase já começou. A partir daí')+', a transferência para o pulmão só com a liberação do Neuci.',pin:true};
-      /* motivo obrigatório na transferência para o pulmão */
+      /* v6.2.0: motivo deixou de ser obrigatório. O pulmão é auxílio do envase,
+         e exigir justificativa a cada transferência só atrasava a operação. */
       const motivo=String(x.motivo||'').trim();
-      if(!motivo)return {erro:'Diga o motivo da transferência para o pulmão.'};
       if(b.volume>(+P.cap||0))return {erro:`O lote tem ${nf(b.volume)} L e o pulmão leva ${nf(P.cap)} L.`};
       const ocup=csTqDia(b.data).find(t=>t.id===P.id);
       if(ocup&&ocup.fila.some(l=>!CS_TQ_NAO_COMECOU.includes(l.st)))return {erro:'O pulmão está ocupado agora. Espere esvaziar.'};
-      const detLog=`${b.tanque} → ${P.id} · motivo: ${motivo}${envaseIniciou?' · após início do envase, liberado por '+quem.nome:''} · ${b.tanque} liberado para limpeza`;
+      const detLog=`${b.tanque} → ${P.id}${motivo?' · motivo: '+motivo:''}${prontoPulm?'':' · lote ainda não concluído, autorizado por '+quem.nome}${envaseIniciou?' · após início do envase, liberado por '+quem.nome:''} · ${b.tanque} liberado para limpeza`;
       APONTA[b.chave]={...novo,tq,log:[...log,{t:relogio(),d:ymd(new Date()),e:'Transferiu para o pulmão',op:quem.nome,m:detLog,w:b.tanque}]};
-      csTqMover(b,P.id,quem,'transferido para o pulmão · '+motivo);
+      csTqMover(b,P.id,quem,'transferido para o pulmão'+(motivo?' · '+motivo:'')+(prontoPulm?'':' · lote não concluído'));
       agendarSalvar();try{render();}catch(e){}
       return {ok:true,msg:`Lote foi para o pulmão · ${b.tanque} liberado para limpeza`};}
     default:return {erro:'Ação desconhecida: '+a};
@@ -44143,6 +44199,74 @@ try{window.__V585={obrig,obrigDe,embLinhas,numKg};}catch(e){}
         +cortouTudo+' regravação(ões) do razão inteiro convertida(s) em acréscimo.');}catch(e){}
     return fora;
   };
+})();
+</script>
+
+<script>
+/* ===================== v6.2.0 · VIGIA DOS TABLETS =====================
+   Os tablets do envase travam depois do almoço e precisam ser reiniciados.
+   De manhã não acontece, e no computador não acontece. O servidor está limpo
+   no horário (9 mil requisições por hora, resposta em 25 a 39 ms, sem pico de
+   erro), então a conta está sendo paga dentro do aparelho.
+
+   Este bloco anota de 5 em 5 minutos quanto de memória o navegador está
+   usando, há quantas horas a página está aberta e quantos ciclos de leitura
+   já rodaram. Grava numa tabela só dele (pcp_tablet_saude), nunca no
+   documento do sistema, e sempre sem esperar resposta: se a rede estiver ruim
+   ou o banco mudo, o operador não sente nada.
+   Para ler depois: select * from pcp_tablet_saude order by em desc;
+   ====================================================================== */
+(function(){
+  if(window.CS_VIGIA620)return; window.CS_VIGIA620=true;
+  const T0=Date.now(); let ciclos=0, erros=0;
+
+  /* conta os ciclos de leitura sem entrar no caminho deles */
+  try{
+    const f=window.fetch;
+    if(typeof f==='function'){
+      window.fetch=function(){
+        try{const u=String((arguments[0]&&arguments[0].url)||arguments[0]||'');
+            if(u.indexOf('pcp_estado')>=0){ciclos++;}}catch(e){}
+        let p; try{p=f.apply(this,arguments);}catch(e){erros++;throw e;}
+        try{if(p&&p.then)p.then(r=>{try{if(r&&!r.ok)erros++;}catch(e){}},()=>{erros++;});}catch(e){}
+        return p;
+      };
+    }
+  }catch(e){}
+
+  const mb=x=>x==null?null:Math.round(x/1048576*10)/10;
+  const apelido=()=>{try{const q=csQuiosque();return q?('MAQ '+q):null;}catch(e){return null;}};
+  const souTablet=()=>{try{return !!apelido();}catch(e){return false;}};
+
+  function anotar(){
+    try{
+      if(!window.SUPA||!SUPA.url||!SUPA.chave)return;
+      const m=(window.performance&&performance.memory)||null;
+      const corpo={
+        aparelho:apelido(),
+        cod:(window.CS_DEV||null),
+        quem:(function(){try{return emailDaSessao()||null;}catch(e){return null;}})(),
+        versao:(typeof VERSAO_APP!=='undefined'?VERSAO_APP:null),
+        pagina:(location.pathname.split('/').pop()||'index.html'),
+        memoria_mb:m?mb(m.usedJSHeapSize):null,
+        limite_mb:m?mb(m.jsHeapSizeLimit):null,
+        horas:Math.round((Date.now()-T0)/36000)/100,
+        ciclos:ciclos, erros:erros,
+        extra:{tela:(screen&&screen.width?screen.width+'x'+screen.height:null),
+               visivel:document.visibilityState,
+               /* nada de medir o tamanho do documento aqui: seria pagar na tela do
+                  operador justamente o custo que se quer medir */
+               versaoDoc:(function(){try{return (typeof VERSAO_DADOS!=='undefined'?VERSAO_DADOS:null);}catch(e){return null;}})()}
+      };
+      /* sem await e sem travar: se falhar, perdeu-se um registro de diagnóstico e pronto */
+      fetch(SUPA.url+'/rest/v1/pcp_tablet_saude',{method:'POST',keepalive:true,
+        headers:Object.assign({'Content-Type':'application/json','Prefer':'return=minimal'},cabecalhos()),
+        body:JSON.stringify(corpo)}).catch(()=>{});
+    }catch(e){}
+  }
+
+  /* começa 2 minutos depois de abrir, para não disputar com o arranque */
+  setTimeout(()=>{ if(!souTablet())return; anotar(); setInterval(anotar,5*60*1000); }, 120000);
 })();
 </script>
 </body>

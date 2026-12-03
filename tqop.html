@@ -83,7 +83,10 @@ body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.35 var(--font)}
 .pill{display:inline-block;border-radius:999px;padding:4px 10px;font:700 12px var(--font)}.pill.ok{background:var(--okbg);color:var(--ok)}.pill.mau{background:var(--maubg);color:var(--mau)}.pill.cz{background:var(--cinzabg);color:var(--cinza)}.pill.amb{background:var(--ambbg);color:var(--amb)}
 /* tela cheia */
 .full{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column}.full.on{display:flex}
-.full .fh{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:0 18px;height:62px;flex:none}.full .fh b{font-size:19px}.full .fh small{color:#C9D4EA;font-size:13px}.full .fh .x{margin-left:auto;width:36px;height:36px;border-radius:50%;background:#2B3A57;display:grid;place-items:center;font-size:18px;cursor:pointer}
+.full .fh{position:relative;background:var(--navy);color:#fff;display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 12px;row-gap:3px;padding:11px 18px;min-height:62px;flex:none}
+.full .fh b{flex:1 1 100%;font-size:19px;line-height:1.25;padding-right:110px}
+.full .fh small{flex:1 1 100%;color:#C9D4EA;font-size:13px;line-height:1.3;padding-right:110px}
+.full .fh .x{position:absolute;right:18px;top:12px;margin:0;width:36px;height:36px;border-radius:50%;background:#2B3A57;display:grid;place-items:center;font-size:18px;cursor:pointer}
 .full .fb{flex:1;display:grid;grid-template-columns:1.35fr 1fr;gap:12px;padding:12px;min-height:0}
 *{-webkit-tap-highlight-color:transparent}.kp div,.acao,.kbr button,[data-a],[data-k]{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .tq.late{border:3px solid #DC2626!important;box-shadow:0 0 0 4px rgba(220,38,38,.28)!important}.tq.late .cab{background:#DC2626!important;color:#fff!important}.tq.late .cab b{color:#fff!important}
@@ -159,6 +162,66 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}.t th{font:600 10.5px
 .tq .cab .pts{transition:transform .12s,background .2s}.tq .cab .pts:active{transform:scale(.86);background:#3E5277}
 .modal{transition:opacity .2s}.modal.on .mc{animation:sobe .24s cubic-bezier(.2,.9,.25,1)}@keyframes sobe{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
 .acao{transition:transform .1s,filter .15s}.acao:active{transform:scale(.97);filter:brightness(1.1)}
+.tq.late1 .cab{background:#C2620E!important}
+.tq.late1 .cab b,.tq.late1 .cab .opn{color:#fff!important}
+.tq.late2 .cab{background:#B91C1C!important}
+.tq.late2 .cab b,.tq.late2 .cab .opn{color:#fff!important}
+.tq .cab b{white-space:nowrap}
+.lateb{background:#fff;color:#9A4C06;font-size:12px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.lateb.g{color:#B91C1C}
+.tq.late1 .cab .opn,.tq.late2 .cab .opn{max-width:28%;font-size:11.5px;padding:3px 8px}
+.tq.late1 .tiles .atr,.tq.late2 .tiles .atr{background:#FEF0E2!important;border-color:#E8820C!important}
+.tq.late1 .tiles .atr span,.tq.late1 .tiles .atr b{color:#9A4C06!important}
+.tq.late2 .tiles .atr{background:#FEE2E2!important;border-color:#F87171!important}
+.tq.late2 .tiles .atr span,.tq.late2 .tiles .atr b{color:#B91C1C!important}
+.t.hist small.hgr{display:block;color:var(--ink3);line-height:1.5;margin-top:3px}
+.bfoot{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);background:var(--card);flex:none}
+.bfoot .bft{font:700 13.5px var(--font);color:var(--lar)}
+.bfoot .bft.ok{color:var(--bok)}
+.bfoot .acao{height:52px;padding:0 22px;font-size:17px}
+.bfoot .acao.go{background:var(--baz);color:#fff}
+.bfoot .acao.fim{background:var(--bok);color:#fff}
+.ck.falta{outline:3px solid var(--lar);outline-offset:2px;border-radius:8px}
+.ll .sepz{display:block;margin-top:3px;font:700 11.5px var(--font);color:var(--ink3)}
+.ll .sepz.meio{color:var(--lar)}
+.ll .sepz.ok{color:var(--bok)}
+.ll .acao.llsep{height:34px;padding:0 12px;font-size:13px;font-weight:700;flex:none;background:var(--baz);color:#fff;border-radius:9px}
+.fh .acao.fhsep{height:34px;padding:0 12px;font-size:13px;font-weight:700;flex:none;background:var(--baz);color:#fff;border-radius:9px;position:absolute;right:66px;top:13px}
+.fh b{padding-right:190px}.fh small{padding-right:190px}
+.ll .llacoes{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+#fForm .box{display:flex;flex-direction:column}
+#fForm .box .bb{flex:1;min-height:0}
+.fh .fhcalc{height:40px;width:48px;padding:0;margin-left:auto;margin-right:10px;flex:none}
+.ffoot{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);background:var(--card);flex:none}
+.ffoot .fft{font:600 13.5px var(--font);color:var(--lar)}
+.ffoot .fft.ok{color:var(--bok)}
+.ffoot .acao{height:54px;padding:0 26px;font-size:17px}
+.ffoot .acao.go{background:var(--baz);color:#fff}
+.ffoot .acao.fim{background:var(--bok);color:#fff}
+#fForm{display:none}#fForm.on{display:flex;flex-direction:column}
+#fForm .fb{flex:1;min-height:0}
+.esc2{display:flex;gap:10px;margin:2px 0 12px}
+.esc2 .op{flex:1;border:2px solid var(--line);border-radius:14px;padding:16px 12px;font:800 16px var(--font);color:var(--fg);background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:.15s}
+.esc2 .op i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;position:relative;transition:.15s}
+.esc2 .op.on{border-color:var(--bok);background:var(--okbg)}
+.esc2 .op.on i{border-color:var(--bok);background:var(--bok)}
+.esc2 .op.on i::after{content:"";position:absolute;left:5px;top:2px;width:6px;height:11px;border:2.5px solid #fff;border-top:0;border-left:0;transform:rotate(42deg)}
+.mc.ipre{width:620px}
+.acao.aju{background:#EA580C}
+.tq .prox.amh{border-color:var(--baz);background:color-mix(in srgb,var(--baz) 12%,transparent);cursor:pointer}
+.tq .prox.amh i{color:var(--baz)}
+.tq .prox.amh .h{color:var(--baz);font-weight:800}
+.tq .prox.off{opacity:.5;cursor:default}
+.tq .prox.off .h{color:var(--ink3);font-weight:600}
+.tq .cab .opn{background:rgba(255,255,255,.16);color:#fff;font:700 12.5px var(--font);padding:4px 11px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+.tq.c5 .cab .opn,.tq.c6 .cab .opn{font-size:12px;padding:3px 9px}
+/* barra da simulação */
+#simbar{position:sticky;top:0;left:0;right:0;z-index:999;background:#0B0F17;border-bottom:1px solid #243049;color:#C9CDD6;font:600 12.5px var(--font);display:flex;align-items:center;gap:10px;padding:8px 14px}
+#simbar b{color:#fff}
+#simbar button{background:#1B2744;border:1px solid #2C3A57;color:#E7E9EE;border-radius:9px;padding:7px 12px;font:700 12.5px var(--font);cursor:pointer}
+#simbar button:hover{background:#243356}
+#simbar .pins{margin-left:auto;color:#8B93A1}
+body{padding-bottom:12px}
 /* folha e troca */
 .folha{width:420px;display:flex;flex-direction:column;gap:10px}.folha .acao{height:54px}
 .troca{width:720px}.tqs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.mini{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -410,6 +473,7 @@ body.kbon .drawer .lista{padding-bottom:330px}
    vermelho #DC2626 atrasado/problema · roxo #6D28D9 apontar. Botões: etapa #1D6FE8, concluir #15803D, apontar #6D28D9, pausar vermelho claro. */
 .st.agu,.mini.agu{background:#1B4F9C;color:#fff}.st.lim,.mini.lim{background:#0E7490;color:#fff}.st.set,.mini.set{background:#475569;color:#fff}.st.rod,.mini.rod{background:#15803D;color:#fff}
 .st.pau,.mini.pau{background:#CA8A04;color:#fff}.st.atr,.mini.atr{background:#DC2626;color:#fff}.st.aju,.mini.aju{background:#EA580C;color:#fff}.st.apo,.mini.apo{background:#6D28D9;color:#fff}
+.st.des,.mini.des{background:#0E7490;color:#fff}
 .st.liv,.mini.liv{background:var(--cinzabg);color:var(--ink3)}
 .st .t{color:inherit!important}
 .acao.go{background:#1D6FE8!important;color:#fff}.acao.fim{background:#15803D!important;color:#fff}.acao.apo{background:#6D28D9!important;color:#fff}
@@ -540,7 +604,7 @@ function toast(t){const e=$('toast');const av=TOAST_AV.test(String(t||''));e.tex
 /* cores universais = as do tablet do envase:
    agu azul (aguardando a próxima etapa) · set cinza (preparando o tanque: limpeza, enchimento) · rod verde (produzindo / envasando)
    pau amarelo (pausado) · atr vermelho (atrasado ou com problema) · apo roxo (o operador precisa apontar: análise) · liv (livre) */
-const ST={limpar:['lim','Liberado para limpeza'],limpando:['set','Limpando'],encher:['agu','Limpo · encher'],enchendo:['set','Enchendo'],cheio:['agu','Cheio · aguardando preparo'],atras:['atr','Atrasado · cheio'],prep:['rod','Preparando'],descansar:['agu','Análise enviada'],descanso:['rod','Em descanso'],analise:['apo','Fazer análise'],naolib:['agu','Aguardando liberação'],liberado:['agu','Aguardando envase'],envasando:['rod','Envasando'],livre:['liv','Livre'],saldo:['apo','Saldo de lote'],ajuste:['aju','Ajuste solicitado'],pausa:['pau','Pausado']};
+const ST={limpar:['lim','Liberado para limpeza'],limpando:['set','Limpando'],encher:['agu','Limpo · encher'],enchendo:['set','Enchendo'],cheio:['agu','Aguardando preparo'],descansou:['aju','Descanso concluído'],analise2:['apo','Refazer análise'],atras:['atr','Atrasado · cheio'],prep:['rod','Preparando'],descansar:['agu','Análise enviada'],descanso:['des','Em descanso'],analise:['apo','Fazer análise'],naolib:['agu','Aguardando liberação'],liberado:['agu','Aguardando envase'],envasando:['rod','Envasando'],livre:['liv','Livre'],saldo:['apo','Saldo de lote'],ajuste:['aju','Ajuste solicitado'],pausa:['pau','Pausado']};
 const NAO_COMECOU=['limpar','encher','livre'],PRODUZIDO=['descansar','descanso','analise','naolib','liberado','ajuste'];
 let DIA=null;            /* null = hoje; senão a data escolhida (próximo dia de produção etc.) */
 let D=null,T=[],AGORA=0;
@@ -558,8 +622,25 @@ const DSEM=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feir
 const nomeDia=d=>{const x=new Date(d+'T12:00:00');return DSEM[x.getDay()]+', '+x.getDate()+' de '+x.toLocaleDateString('pt-BR',{month:'long'});};
 const curtoDia=d=>DSEM[new Date(d+'T12:00:00').getDay()].replace('-feira','');
 function lote(t){return t.fila[0];}
+/* um lote da fila, deste tanque, hoje ou no próximo dia de produção */
+function loteDe(t,lk){
+  if(!lk)return t.fila[0];
+  let x=(t.fila||[]).find(z=>z.k===lk)||(t.feitos||[]).find(z=>z.k===lk);
+  if(x)return x;
+  try{const o=N.tqDados(D.prox).T.find(z=>z.id===t.id);
+      if(o)x=(o.fila||[]).find(z=>z.k===lk);}catch(e){}
+  return x||t.fila[0];}
+/* quantas matérias-primas já estão separadas naquele lote */
+function sepResumo(x){
+  const tot=(x&&x.mp||[]).length, ok=Object.values((x&&x.sep)||{}).filter(v=>v&&v.ok).length;
+  const fech=!!(x&&x.tq&&x.tq.sepFechou);
+  return {tot,ok,fech};}
+/* primeiro lote do próximo dia de produção deste tanque */
+function loteAmanha(id){try{const o=N.tqDados(D.prox).T.find(z=>z.id===id);
+  return (o&&o.fila&&o.fila[0])||null;}catch(e){return null;}}
 function statusDe(t){const l=lote(t);if(!l)return 'livre';if(l.pausa)return 'pausa';return l.st;}
 const sepDe=l=>{const r=RASC[l.k]||{};const it={};(l.mp||[]).forEach(m=>{const v=(r.itens&&r.itens[m.nome])||l.sep[m.nome]||{};it[m.nome]={lote:v.lote||l.lotesMP[m.nome]||'',kg:v.kg||'',ok:!!v.ok};});return it;};
+/* v-sim: o que já foi salvo como rascunho conta na tela e no cartão */
 const sepOk=l=>Object.values(l.sep||{}).filter(v=>v&&v.ok).length;   /* v418: no cartão e no preparo conta só o que foi SALVO */
 const pausaMin=p=>p&&p.ini?Math.max(0,Math.round((Date.now()-p.ini)/60000)):0;
 
@@ -574,6 +655,9 @@ function cartao(t){const l=lote(t);const s=statusDe(t);const [cor,rot]=ST[s]||['
     else if(s==='descansar')tempo=l.ini?'desde '+l.ini:'';
     else if(s==='atras')tempo='+'+dur(l.desde);
     else if(s==='pausa')tempo=dur(pausaMin(l.pausa));
+    /* v-sim: nas etapas sem cronômetro próprio o cartão mostra há quanto tempo
+       o lote está nelas, crescente. Antes aparecia a hora do preparo, que ali não diz nada. */
+    else if(['analise','analise2','descansou','naolib','liberado'].includes(s)&&l.naEtapa!=null)tempo='há '+dur(l.naEtapa);
     else if(l.ini)tempo=(s==='envasando'||s==='cheio'?'desde ':'')+l.ini;
   }
   let rotulo=rot;if(s==='envasando'){rotulo='Envasando · '+(l.maqEnv||l.maq);tempo=(l.ini||'')+((l.envFim||l.pronto)?' → '+(l.envFim||l.pronto):'');}
@@ -585,7 +669,9 @@ function cartao(t){const l=lote(t);const s=statusDe(t);const [cor,rot]=ST[s]||['
   const descAte=l&&s==='descanso'&&l.ini?hm(min(l.ini)+(l.desc||0)):'';   /* l.ini = início do descanso */
   const B={limpar:`<div class="acao go" data-a="limpIni">Iniciar limpeza</div>`,limpando:`<div class="acao go" data-a="limpFim">Concluir limpeza</div>`,
     encher:`<div class="acao go" data-a="enchIni">Iniciar enchimento</div>`,enchendo:`<div class="acao go" data-a="enchFim">Concluir enchimento</div>`,
-    cheio:`<div class="acao go" data-a="prepIni">Iniciar preparo</div>`,atras:`<div class="acao go" data-a="prepIni">Iniciar preparo</div>`,
+    cheio:`<div class="acao go" data-a="prepIni">▶ Iniciar preparo</div>`,atras:`<div class="acao go" data-a="prepIni">▶ Iniciar preparo</div>`,
+    descansou:`<div class="acao aju" data-a="ana">Descanso concluído · refazer análise</div>`,
+    analise2:`<div class="acao apo" data-a="ana">Refazer análise</div>`,
     prep:`<div class="acao fim" data-a="prepFim">Concluir preparo</div>`,
     descansar:`<div class="acao go" data-a="descIni">Iniciar descanso<small style="color:#DCE7F7">${l?dur(l.desc||0):''} de descanso · ${l&&l.libQ?'lote liberado ✓':'a liberação vem junto'}</small></div>`,
     descanso:`<div class="acao off cdesc"><b>${dur(l&&l.descFalta!=null?l.descFalta:0)}</b><span>Descansando · pronto às ${descAte}<small>${l&&l.libQ?'lote liberado ✓':'aguardando a liberação'}</small></span></div>`,
@@ -601,15 +687,23 @@ function cartao(t){const l=lote(t);const s=statusDe(t);const [cor,rot]=ST[s]||['
   else if(['limpando','enchendo','prep'].includes(s))btn=`<div class="arow">${btn}<div class="acao pz" data-a="pausar" title="Pausar"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>Pausar</div></div>`;
   if(t.pul&&s==='livre')btn=`<div class="aviso2">Recebe quando um tanque transferir</div>`;
   const sub=s==='limpar'&&!passado()?`<div class="sub2"><div data-a="limpNao">Não precisa limpar</div></div>`:'';
-  const ANTES=['limpar','limpando','encher','enchendo','cheio','atras','prep'];
+  const ANTES=['prep'];
   const ajp=l?(l.ajPed||[]).filter(a=>!a.lanc):[];
   const tot=l?(l.mp||[]).length:0,feit=l?sepOk(l):0,fOk=tot>0&&feit>=tot;
   const passos=l?(l.proc||[]).length:0;
   const ck=s==='ajuste'&&ajp.length?`<div class="ckl aj" data-a="form"><i class="ic pend"></i><span>+ ${nl(ajp[0].kg)} ${esc(ajp[0].un||'kg')} ${esc(ajp[0].nome)} · ${esc(ajp[0].por||'')}</span></div>`
-    :l&&ANTES.includes(s)&&!l.de&&tot?`<div class="ckl ${fOk?'ok':'pend'}" data-a="form">${fOk?'<i class="ic ok">✓</i>':'<i class="ic pend"></i>'}<span>${fOk?'Matérias-primas separadas':'Separar matérias-primas'}${s==='prep'&&passos?' · passo '+Math.min(l.passo+1,passos)+' de '+passos:''}</span><em>${feit}/${tot}</em></div>`:'';
+    :l&&ANTES.includes(s)&&!l.de&&(tot||passos)?`
+      ${tot?`<div class="ckl ${fOk?'ok':'pend'}" data-a="form">${fOk?'<i class="ic ok">✓</i>':'<i class="ic pend"></i>'}<span>${fOk?'Matérias-primas separadas':'Separar matérias-primas'}</span><em>${feit}/${tot}</em></div>`:''}
+      ${passos?`<div class="ckl ${l.passo>=passos?'ok':'pend'}" data-a="form">${l.passo>=passos?'<i class="ic ok">✓</i>':'<i class="ic pend"></i>'}<span>${l.passo>=passos?'Modo de fazer concluído':'Modo de fazer'}</span><em>${l.passo}/${passos}</em></div>`:''}`:'';
   const prox=t.fila[1];
+  const amh=(!prox&&!ehAmanha())?loteAmanha(t.id):null;
+  /* adiantar só quando o tanque está realmente livre hoje: com lote em andamento não dá */
+  const livreHoje=!l||['livre','saldo'].includes(s);
   const lateMin=atr&&ANTES.includes(s)?Math.max(0,(l.data<D.hoje?AGORA+1440:AGORA)-l.prontoMin):0;   /* v520: alerta vermelho enquanto não ficou pronto */
-  return `<div class="tq c6${t.pul?' pul':''}${ehAmanha()?' amh':''}${lateMin?' late':''}" data-t="${esc(t.id)}"><div class="cab"><b>${esc(t.id)}</b>${lateMin?`<span class="lateb">ATRASADO +${dur(lateMin)}</span>`:''}${t.pul?'<span class="tag">descanso</span>':''}<span class="pts" data-a="menu">⋮</span></div>
+  /* v-sim: o atraso avisa, não grita. Dentro da tolerância fica laranja; passou dela, vermelho.
+     A moldura saiu: o selo e o quadro do "pronto até" já dizem a mesma coisa. */
+  const grave=lateMin>TOL();
+  return `<div class="tq c6${t.pul?' pul':''}${ehAmanha()?' amh':''}${lateMin?(grave?' late2':' late1'):''}" data-t="${esc(t.id)}"><div class="cab"><b>${esc(t.id)}</b>${quemAgora(l,s)}${lateMin?`<span class="lateb ${grave?'g':''}">${grave?'ATRASADO':'passou'} +${dur(lateMin)}</span>`:''}${t.pul?'<span class="tag">descanso</span>':''}<span class="pts" data-a="menu">⋮</span></div>
     <div class="st ${cor}"><span>${esc(rotulo)}</span>${l&&l.adiant?`<span class="adt2" title="tanque livre hoje · pode adiantar">${esc(l.adiantRot||'Amanhã')}</span>`:`<span class="t">${tempo}</span>`}</div>
     
     ${l?`<div class="prod">${esc(l.p)}<small>${l.saldo?`saldo de lote${l.lote?' · lote '+esc(l.lote):''}${l.mot?' · '+esc(l.mot):''}`:`${l.lote?'lote '+esc(l.lote):''}`}${l.de?' · veio do '+esc(l.de):''}${l.data!==(DIA||D.hoje)?' · de '+l.data.slice(8,10)+'/'+l.data.slice(5,7):''}</small></div>
@@ -617,7 +711,27 @@ function cartao(t){const l=lote(t);const s=statusDe(t);const [cor,rot]=ST[s]||['
       :`<div class="dest big${atr?' atr':''}"><span>Tanque pronto até</span><b>${esc(l.pronto)}</b></div><div class="vv"><p><span>Volume</span><b>${nl(l.vol)} L</b></p><p><span>Vai para</span><b>${esc(l.maq)}</b></p></div></div>`)}`
     :`<div class="prod" style="color:var(--ink3)">—</div><div class="tiles"></div>`}
     <div class="acoes">${ck}${btn}${sub}</div>
-    <div class="prox"><i>DEPOIS</i>${prox?`<b>${esc(prox.p)}</b> · ${nl(prox.vol)} L<span class="h">${esc(prox.pronto)}</span>`:'nada mais '+(ehAmanha()?'neste dia':'hoje')}</div></div>`;}
+    ${prox?`<div class="prox"><i>DEPOIS</i><b>${esc(prox.p)}</b> · ${nl(prox.vol)} L<span class="h">${esc(prox.pronto)}</span></div>`
+      :amh?(livreHoje
+        ? `<div class="prox amh" data-a="adiantar"><i>AMANHÃ</i><b>${esc(amh.p)}</b> · ${nl(amh.vol)} L<span class="h">toque para adiantar ›</span></div>`
+        : `<div class="prox off"><i>AMANHÃ</i><b>${esc(amh.p)}</b> · ${nl(amh.vol)} L<span class="h">tanque ocupado</span></div>`)
+      :`<div class="prox"><i>DEPOIS</i>nada mais ${ehAmanha()?'neste dia':'hoje'}</div>`}</div>`;}
+/* só a etapa de agora: o histórico completo está nos três pontinhos do tanque */
+function quemAgora(l,s){
+  if(!l||!l.simPor) return '';
+  const P=l.simPor; let q='';
+  if(s==='prep'||s==='pausa') q=P.prepIni;
+  else if(s==='analise') q=P.prepFim;
+  else if(s==='descanso'||s==='descansou') q=P.desc;
+  else if(s==='analise2') q=(l.simAna1||{}).por;
+  else if(s==='naolib'||s==='liberado') q=((l.simAna2||l.simAna1||{}).por);
+  if(!q) return '';
+  const pn=String(q).trim().split(/\s+/)[0];
+  const nm=pn.charAt(0).toUpperCase()+pn.slice(1).toLowerCase();
+  const txt=(s==='prep'||s==='pausa')?(nm+' fazendo'):('por '+nm);
+  return `<span class="opn" title="${escAttrSim(q)}">${esc(txt)}</span>`;
+}
+function escAttrSim(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function topo(){
   const dt=DIA?new Date(DIA+'T12:00:00'):new Date();
   $('titc').innerHTML='Tanques';
@@ -648,15 +762,30 @@ window.tqAtualiza=()=>{try{aplicaTema();atualiza();}catch(e){}};
 const REG={descIni:'Iniciar descanso',limpIni:'Iniciar limpeza',limpFim:'Concluir limpeza',limpNao:'Não precisa limpar',enchIni:'Iniciar enchimento',enchFim:'Concluir enchimento',prepIni:'Iniciar preparo',prepFim:'Concluir preparo'};
 function acao(id,a){const t=T.find(x=>x.id===id);if(!t)return;const s=statusDe(t);const l=lote(t);
   if(a==='menu')return abrirDrawer(t);
+  if(a==='adiantar'){const x=loteAmanha(t.id);
+    if(!x)return toast('Nada programado para o próximo dia neste tanque.');
+    if(l)return toast(t.id+' está ocupado. Dá para adiantar quando ele estiver livre.');
+    const m=modal(`<div class="mc prob"><div class="mh"><span><b>Produzir hoje · ${esc(t.id)}</b><small>${esc(x.p)}${x.lote?' · lote '+esc(x.lote):''}</small></span><span class="x" data-fechar>×</span></div>
+      <div class="fres"><div><span>Programado para</span><b>${esc(x.data?x.data.slice(8,10)+'/'+x.data.slice(5,7):'—')}</b></div><div><span>Volume</span><b>${nl(x.vol)} L</b></div><div><span>Vai para</span><b>${esc(x.maq||'—')}</b></div></div>
+      <div class="dica"><b>A ordem continua programada para o dia dela.</b> O que muda é que o tanque faz agora, e o histórico registra que foi adiantado. É para quando o tanque já bateu a meta do dia e ainda dá para fazer mais um.</div>
+      <div class="libb"><span class="sp"></span><div class="acao" id="adOk">Produzir hoje</div></div></div>`);
+    m.querySelector('#adOk').onclick=()=>pedirPin(t.id+' · Produzir hoje',pin=>{m.classList.remove('on');
+      const r=N.tqAcao(x.k,'adiantar',{},pin);if(r&&r.erro)return toast(r.erro);if(r&&r.msg)toast(r.msg);atualiza();desenha();});
+    return;}
+
   if(a==='retomar')return pedirPin(t.id+' · Retomar',pin=>exec(t,'retomar',pin));
   if(l&&l.pausa&&a!=='form'&&a!=='ana')return toast(t.id+' está pausado. Toque em Retomar.');
   if(!l)return toast('Sem lote neste tanque.');
   if(l.saldo)return toast('Saldo de lote: o produto já está pronto no tanque. O envase puxa pelo PCP.');
   if(a==='form')return abrirForm(t,'sep');
-  if(a==='ana'){if(!['analise','naolib','liberado','envasando','descansar','descanso'].includes(s))return toast(s==='descanso'?'A análise libera ao fim do descanso.':'Precisa finalizar o preparo antes da análise.');return abrirAna(t);}
+  if(a==='ana'){if(!['analise','analise2','descansou','naolib','liberado','envasando','descansar','descanso'].includes(s))return toast(s==='descanso'?'A análise libera ao fim do descanso.':'Precisa finalizar o preparo antes da análise.');return abrirAna(t);}
   if(a==='pausar')return pausar(t);
-  if(a==='prepIni'&&(l.mp||[]).length&&sepOk(l)<l.mp.length)return toast('Separe as '+(l.mp.length-sepOk(l))+' matérias-primas que faltam antes de iniciar o preparo.');
-  if(a==='prepFim'){const n=(l.proc||[]).length;if(n&&l.passo<n)return toast('Marque todos os passos do Modo de Fazer antes de concluir.');
+  if(a==='prepIni')return iniciarPreparo(t);
+  if(a==='prepFim'){const n=(l.proc||[]).length;
+    const fm=(l.mp||[]).length-sepOk(l);
+    if(fm>0)return toast('Faltam '+fm+' matéria(s)-prima(s) na separação. Abra a Formulação nos três pontinhos.');
+    if(n&&l.passo<n)return toast('Marque todos os passos do Modo de Fazer antes de concluir.');
+    if(!(l.tq&&l.tq.fechou))return toast('Conclua a separação e o modo de fazer na Formulação antes de concluir o preparo.');
     return fecharPreparo(t,(obs,atraso)=>pedirPin(t.id+' · Concluir preparo',pin=>exec(t,'prepFim',pin,{obs,atraso})));}
   if(REG[a]){
     /* passou do tempo (começou depois do programado ou demorou mais que o previsto): pede o motivo, como no envase */
@@ -698,7 +827,8 @@ function exec(t,a,pin,x){const l=lote(t);if(!l)return;
   if(r.msg)toast(r.msg);
   if(a==='sep')delete RASC[l.k];
   atualiza();
-  if(a==='prepIni'){const n=T.find(z=>z.id===t.id);if(n)abrirForm(n,'modo');}
+  /* v-sim: depois de iniciar, volta para a grade. A formulação e o modo de fazer
+     ficam nos três pontinhos do tanque, onde o operador entra quando quiser. */
   return true;}
 
 /* ---------- PIN ---------- */
@@ -736,13 +866,37 @@ function abrirCalc(){const m=$('mCalc');$('tela').appendChild(m);let e='';let an
   pinta();m.classList.add('on');}
 
 /* ---------- histórico ---------- */
-function abrirHist(lista,titulo,comTq){const f=$('fHist');
-  const rows=lista.map(x=>`<tr><td class="m">${esc(x.t||'')}${x.d&&x.d!==D.hoje?`<small>${esc(x.d.slice(8,10)+'/'+x.d.slice(5,7))}</small>`:''}</td>${comTq?`<td><b>${esc(x.w||x.tq||'')}</b></td>`:''}<td><b>${esc(x.e||'')}</b>${x.m?`<small>${esc(x.m)}</small>`:''}</td><td>${esc(x.p||'')}${x.lote?`<small>lote ${esc(x.lote)}</small>`:''}</td><td><span class="quem">${esc(x.op||'sistema')}</span></td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--ink3)">Nada registrado</td></tr>';
-  f.innerHTML=`<div class="fh"><b>${esc(titulo)}</b><small>${comTq?'tudo o que aconteceu com este lote · é o histórico geral do lote':'cada etapa fica gravada com hora e quem fez (PIN)'}</small><span class="x" id="hX">×</span></div>
+function abrirHist(lista,titulo,comTq,lote0){const f=$('fHist');
+  /* dá para começar a separação direto daqui, sem voltar na fila */
+  const z=lote0?sepResumo(lote0):null;
+  const podeSep=!!(z&&z.tot&&!z.fech&&lote0.tanque&&T.some(q=>q.id===lote0.tanque));
+  const rows=juntaLog(lista).map(x=>`<tr><td class="m">${esc(x.t||'')}${x.d&&x.d!==D.hoje?`<small>${esc(x.d.slice(8,10)+'/'+x.d.slice(5,7))}</small>`:''}</td>${comTq?`<td><b>${esc(x.w||x.tq||'')}</b></td>`:''}<td><b>${esc(x.e||'')}</b>${x.n?`<small class="hgr">${esc(x.n)} registros · ${esc(x.m||'')}</small>`:(x.m?`<small>${esc(x.m)}</small>`:'')}</td><td>${esc(x.p||'')}${x.lote?`<small>lote ${esc(x.lote)}</small>`:''}</td><td><span class="quem">${esc(x.op||'sistema')}</span></td></tr>`).join('')||'<tr><td colspan="5" style="color:var(--ink3)">Nada registrado</td></tr>';
+  f.innerHTML=`<div class="fh"><b>${esc(titulo)}</b><small>${comTq?'Todo o histórico do lote consta aqui.':'cada etapa fica gravada com hora e quem fez (PIN)'}</small>${podeSep?`<div class="acao go llsep fhsep" id="hSep">Separar MP${z.ok?' · '+z.ok+' de '+z.tot:''}</div>`:''}<span class="x" id="hX">×</span></div>
   <div class="fb" style="grid-template-columns:1fr"><div class="box"><div class="bb"><table class="t hist"><thead><tr><th>Hora</th>${comTq?'<th>Tanque</th>':''}<th>O que aconteceu</th><th>Produto</th><th>Quem</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
-  f.classList.add('on');f.querySelector('#hX').onclick=()=>f.classList.remove('on');}
-const ordLog=a=>a.reverse().sort((x,y)=>String(y.d||'').localeCompare(String(x.d||''))||String(y.t||'').localeCompare(String(x.t||'')));
-function histLote(x){abrirHist(ordLog((x.log||[]).map(e=>({...e,p:x.p,lote:x.lote}))),'Histórico do lote '+(x.lote||'—')+' · '+x.p+(x.op?' · OP '+x.op:''),true);}
+  f.classList.add('on');f.querySelector('#hX').onclick=()=>f.classList.remove('on');
+  if(podeSep){const b=f.querySelector('#hSep');if(b)b.onclick=()=>{
+    f.classList.remove('on');const tt=T.find(q=>q.id===lote0.tanque);
+    if(tt)abrirForm(tt,'sep',lote0.k);else toast('Esse lote saiu da fila.');};}}
+/* v-sim: o histórico lê de cima para baixo, do que aconteceu primeiro para o mais recente */
+const ordLog=a=>a.slice().sort((x,y)=>String(x.d||'').localeCompare(String(y.d||''))||String(x.t||'').localeCompare(String(y.t||'')));
+/* v-sim: o que é da mesma etapa vira um bloco só, com as horas dentro.
+   Senão o histórico de um lote vira uma lista enorme de "salvou a separação". */
+function juntaLog(lista){
+  const out=[]; const idx={};
+  lista.forEach(x=>{
+    const g=x.g?(x.g+'|'+(x.lote||x.w||'')+'|'+(x.d||'')):null;
+    if(g&&idx[g]!=null){ const a=out[idx[g]]; a.passos.push(x); return; }
+    const novo={...x, passos:[x]};
+    out.push(novo); if(g) idx[g]=out.length-1;
+  });
+  return out.map(x=>{
+    if(x.passos.length<2) return x;
+    const ult=x.passos[x.passos.length-1];
+    return {...x, e:'Separação das matérias-primas', t:x.passos[0].t, op:ult.op||x.op,
+      m:x.passos.map(p=>p.t+' · '+(p.m||p.e)).join(' · '), n:x.passos.length};
+  });
+}
+function histLote(x){abrirHist(ordLog((x.log||[]).map(e=>({...e,p:x.p,lote:x.lote}))),'Histórico do lote '+(x.lote||'—')+' · '+x.p+(x.op?' · OP '+x.op:''),true,x);}
 function histTanque(t){const a=[];[...t.fila,...t.feitos].forEach(x=>(x.log||[]).forEach(e=>{if(!e.w||e.w===t.id)a.push({...e,p:x.p,lote:x.lote});}));abrirHist(ordLog(a),'Histórico · '+t.id,false);}
 
 /* ---------- modal genérico e escolha de motivo ---------- */
@@ -771,6 +925,25 @@ function fecharPreparo(t,ok){const l=lote(t);const real=Math.max(0,(l.desde||0)-
       m.classList.remove('on');ok(st.obs,qp&&st.mot?{etapa:'Tanque',tipo:'pronto',min:qp.min,grupo:st.grupo,mot:st.mot,obs:st.obs}:null);};};
   pinta();}
 
+/* ---------- iniciar preparo: uma confirmação só ---------- */
+const PEDE_LIMPEZA = () => true;   /* pergunta padrão, em todos os tanques */
+function iniciarPreparo(t){
+  const l=lote(t); if(!l) return toast('Sem lote neste tanque.');
+  const pede=PEDE_LIMPEZA(t.id); const st={limp: pede?null:'nao'};
+  const pinta=()=>{
+    const m=modal(`<div class="mc prob ipre"><div class="mh"><span><b>Iniciar preparo · ${esc(t.id)}</b><small>${esc(l.p)}</small></span><span class="x" data-fechar>×</span></div>
+      <div class="fres"><div><span>Lote</span><b>${esc(l.lote||'—')}</b></div><div><span>Volume</span><b>${nl(l.vol)} L</b></div><div><span>Tanque pronto até</span><b>${esc(l.pronto)}</b></div><div><span>Vai para</span><b>${esc(l.maq||'—')}</b></div></div>
+      <h4>A limpeza do ${esc(t.id)} foi realizada? <b class="obr">obrigatório</b></h4>
+        <div class="esc2"><div class="op ${st.limp==='sim'?'on':''}" data-l="sim"><i></i>Sim</div><div class="op ${st.limp==='nao'?'on':''}" data-l="nao"><i></i>Não necessitou</div></div>
+      <div class="dica">O tempo começa a contar agora e vai até o Concluir preparo. O enchimento e o lançamento das matérias-primas acontecem dentro dele.</div>
+      <div class="libb"><span class="sp"></span><div class="acao ${st.limp?'':'off'}" id="ipOk">Iniciar preparo</div></div></div>`);
+    m.querySelectorAll('[data-l]').forEach(e=>e.onclick=()=>{st.limp=e.dataset.l;pinta();});
+    m.querySelector('#ipOk').onclick=()=>{ if(!st.limp) return toast('Responda se a limpeza foi realizada.');
+      pedirPin(t.id+' · Iniciar preparo', pin=>{ m.classList.remove('on'); exec(t,'prepIni',pin,{limpeza:st.limp}); }); };
+  };
+  pinta();
+}
+
 /* ---------- pausa ---------- */
 function pausar(t){const st={grupo:'',mot:'',obs:''};const G=motivosDe('pausa');const l=lote(t);if(!l)return toast('Sem lote neste tanque.');
   const pinta=()=>{const m=modal(`<div class="mc prob"><div class="mh"><span><b>Pausar · ${esc(t.id)}</b><small>${esc(l.p)} · ${esc((ST[statusDe(t)]||['',''])[1])} · mesmos motivos da pausa do envase</small></span><span class="x" data-fechar>×</span></div>
@@ -786,18 +959,25 @@ function pausar(t){const st={grupo:'',mot:'',obs:''};const G=motivosDe('pausa');
 /* ---------- transferir para o pulmão (motivo obrigatório; depois do envase, só liberador) ---------- */
 function transferirPulmao(t){const l=lote(t);if(!l)return toast('Sem lote neste tanque.');
   const P=pulmao();if(!P)return toast('Não há pulmão cadastrado.');
-  const st={obs:''};const envOn=!!l.pulmaoTravado;
-  const sug=['Troca de produto na máquina','Setup demorado','Problema na máquina','Aproveitar o tanque','Fim de expediente'];
+  const envOn=!!l.pulmaoTravado;
+  const s0=statusDe(t);
+  /* lote que ainda não terminou: o núcleo só aceita pela mão de gestor, e exige
+     esta confirmação. O PIN de operador é recusado lá, com a mensagem certa. */
+  const naoConcluido=!(PRODUZIDO.includes(s0)||s0==='envasando');
   const m=modal(`<div class="mc prob"><div class="mh"><span><b>Transferir para o pulmão · ${esc(t.id)}</b><small>${esc(l.p)}${l.lote?' · lote '+esc(l.lote):''} · ${nl(l.vol)} L → ${esc(P.id)}</small></span><span class="x" data-fechar>×</span></div>
+    <div class="fres"><div><span>Volume</span><b>${nl(l.vol)} L</b></div><div><span>Pulmão leva</span><b>${nl(P.cap)} L</b></div><div><span>Vai para</span><b>${esc(l.maq||'—')}</b></div></div>
     ${envOn?`<div class="aviso2" style="margin:0 0 10px">O envase já começou. Daqui pra frente, a transferência precisa do PIN de quem pode liberar (Neuci).</div>`:''}
-    <h4>Motivo da transferência <b class="obr">obrigatório</b></h4>
-    <div class="chips">${sug.map(s=>`<span data-sug="${esc(s)}">${esc(s)}</span>`).join('')}</div>
-    <textarea class="in obs" id="pMot" placeholder="escreva o motivo">${esc(st.obs)}</textarea>
+    ${naoConcluido?`<div class="aviso2" style="margin:0 0 10px"><b>Este lote ainda não foi concluído no envase.</b><br>Só gestor pode mandar ao pulmão assim. Confirme abaixo e assine com o seu PIN.</div>
+      <div class="esc2"><div class="op" data-ci><i></i>Sim, tenho certeza. Pode mandar mesmo não concluído.</div></div>`:''}
+    <div class="dica">${esc(t.id)} fica liberado para limpeza assim que o lote sair.</div>
     <div class="libb"><span class="sp"></span><div class="acao" id="pOk">Transferir</div></div></div>`);
-  const o=m.querySelector('#pMot');o.oninput=()=>st.obs=o.value;
-  m.querySelectorAll('[data-sug]').forEach(e=>e.onclick=()=>{st.obs=e.dataset.sug;o.value=st.obs;});
-  m.querySelector('#pOk').onclick=()=>{if(!st.obs.trim())return toast('Escreva o motivo da transferência.');
-    pedirPin('Transferir '+l.p+' para o pulmão'+(envOn?' · precisa de quem libera':''),pin=>{m.classList.remove('on');fechaDrawer();exec(t,'pulmao',pin,{motivo:st.obs.trim()});});};}
+  let ciente=false;
+  const op=m.querySelector('[data-ci]');
+  if(op)op.onclick=()=>{ciente=!ciente;op.classList.toggle('on',ciente);};
+  m.querySelector('#pOk').onclick=()=>{
+    if(naoConcluido&&!ciente)return toast('Confirme que o lote ainda não foi concluído.');
+    pedirPin('Transferir '+l.p+' para o pulmão'+(naoConcluido?' · lote não concluído, só gestor':(envOn?' · precisa de quem libera':'')),
+      pin=>{m.classList.remove('on');fechaDrawer();exec(t,'pulmao',pin,{cienteNaoConcluido:naoConcluido?true:undefined});});};}
 
 /* ---------- os 3 pontinhos de cada tanque ---------- */
 function fechaDrawer(){$('drawer').classList.remove('on','larga');$('sombra').classList.remove('on');}
@@ -816,13 +996,23 @@ const dCurta=d=>{const x=new Date(d+'T12:00:00');return DSEM[x.getDay()].replace
 function linhaLote(x,o){o=o||{};
   const pill=o.feito?(x.atr>0?`<i class="pill mau">+${x.atr} min</i>`:'<i class="pill ok">no prazo</i>'):o.st?`<i class="mini ${(ST[o.st]||['cz'])[0]}">${esc(((ST[o.st]||['',o.st])[1]).split(' · ')[0])}</i>`:'<i class="pill cz">na fila</i>';
   return `<div class="ll${o.feito?' fe':''}" data-lk="${esc(x.k)}"><em>${esc(o.feito?(x.h||'—'):x.pronto)}<small>${o.feito?'concluído':'pronto até'}</small></em>
-    <div class="lm"><b>${o.tq?esc(o.tq)+' · ':''}${esc(x.p)}</b><small>${x.lote?'lote '+esc(x.lote)+' · ':''}${x.op?'OP '+esc(x.op)+' · ':''}${nl(x.vol)} L · ${esc(x.maq||'—')}</small></div>${pill}</div>`;}
-function ligaLinhas(d,lista){d.querySelectorAll('.ll[data-lk]').forEach(r=>r.onclick=()=>{const x=lista.find(z=>z.k===r.dataset.lk);if(!x)return;fechaDrawer();histLote(x);});}
+    <div class="lm"><b>${o.tq?esc(o.tq)+' · ':''}${esc(x.p)}</b><small>${x.lote?'lote '+esc(x.lote)+' · ':''}${x.op?'OP '+esc(x.op)+' · ':''}${nl(x.vol)} L · ${esc(x.maq||'—')}</small>
+      ${o.sep?(()=>{const z=sepResumo(x);if(!z.tot)return '<small class="sepz">sem formulação cadastrada</small>';
+        return `<small class="sepz ${z.fech?'ok':(z.ok?'meio':'')}">${z.fech?'✓ separação concluída':(z.ok?('matérias-primas '+z.ok+' de '+z.tot):('a separar · '+z.tot+' matéria'+(z.tot>1?'s':'')+'-prima'+(z.tot>1?'s':'')))}</small>`;})():''}
+    </div>${o.sep&&sepResumo(x).tot&&!sepResumo(x).fech
+      ?`<div class="llacoes">${o.st?pill:''}<div class="acao go llsep" data-sep="${esc(x.k)}"${o.tqid?` data-tqid="${esc(o.tqid)}"`:''}>Separar MP</div></div>`
+      :pill}</div>`;}
+function ligaLinhas(d,lista,t){
+  d.querySelectorAll('.ll .acao[data-sep]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();
+    const lk=b.dataset.sep;fechaDrawer();
+    const tt=(b.dataset.tqid?T.find(z=>z.id===b.dataset.tqid):null)||t||T.find(z=>(z.fila||[]).some(y=>y.k===lk));
+    if(tt)abrirForm(tt,'sep',lk);else toast('Esse lote saiu da fila.');});
+  d.querySelectorAll('.ll[data-lk]').forEach(r=>r.onclick=()=>{const x=lista.find(z=>z.k===r.dataset.lk);if(!x)return;fechaDrawer();histLote(x);});}
 function seg(abas,cur){return `<div class="dseg">${abas.map(([k,n,c])=>`<button type="button" data-sg="${k}" class="${cur===k?'on':''} sg-${k}">${n}<span>${c}</span></button>`).join('')}</div>`;}
 /* ---------- Histórico: aba do lote atual e aba do tanque no dia (só o dia) ---------- */
 function abrirHistTq(t,aba,aberto){const f=$('fHist');const l=lote(t);const dia=DIA||D.hoje;
   const doDia=x=>(x.log||[]).filter(e=>(e.d||dia)===dia&&(!e.w||e.w===t.id));
-  const linhas=a=>ordLog(a.slice()).map(e=>`<div class="hl"><em>${esc(e.t||'')}</em><div><b>${esc(e.e||'')}</b>${e.m?`<small>${esc(e.m)}</small>`:''}</div><span class="quem">${esc(e.op||'sistema')}</span></div>`).join('');
+  const linhas=a=>juntaLog(ordLog(a.slice())).map(e=>`<div class="hl"><em>${esc(e.t||'')}</em><div><b>${esc(e.e||'')}</b>${e.n?`<small class="hgr">${esc(e.n)} registros · ${esc(e.m||'')}</small>`:(e.m?`<small>${esc(e.m)}</small>`:'')}</div><span class="quem">${esc(e.op||'sistema')}</span></div>`).join('');
   /* lotes que tiveram alguma coisa neste tanque no dia (o atual e os feitos) */
   const lotes=t.feitos.slice().reverse();   /* só os lotes finalizados no dia, o mais recente em cima */
   let corpo='';
@@ -836,7 +1026,7 @@ function abrirHistTq(t,aba,aberto){const f=$('fHist');const l=lote(t);const dia=
   f.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>abrirHistTq(t,b.dataset.sg));
   f.querySelectorAll('[data-hk]').forEach(h=>h.onclick=()=>abrirHistTq(t,'dia',aberto===h.dataset.hk?null:h.dataset.hk));}
 function abrirDrawer(t,aba){const l=lote(t);const d=$('drawer');const s=statusDe(t);aba=aba||'prox';
-  const P=pulmao();const transf=l&&!t.pul&&(PRODUZIDO.includes(s)||s==='prep'||s==='envasando');const pode=transf&&P&&pulmaoLivre()&&l.vol<=P.cap&&!ehAmanha();
+  const P=pulmao();const transf=l&&!t.pul&&!l.saldo;const pode=transf&&P&&pulmaoLivre()&&l.vol<=P.cap&&!ehAmanha();
   const cur=DIA||(D&&D.hoje);
   /* próximos: o resto da fila do dia e o próximo dia de produção */
   let px=[];try{if(D&&D.prox&&N.tqDados){const o=N.tqDados(D.prox).T.find(z=>z.id===t.id);px=o?o.fila.filter(x=>!x.saldo&&!t.fila.some(f=>f.k===x.k)):[];}}catch(e){}
@@ -856,17 +1046,17 @@ function abrirDrawer(t,aba){const l=lote(t);const d=$('drawer');const s=statusDe
   </div>
   ${seg([['prox','Próximos',prox.length+px.length],['conc','Concluídos',t.feitos.length]],aba)}
   <div class="dl${aba==='conc'?' conc':''}">${aba==='prox'
-    ?(prox.map(x=>linhaLote(x)).join('')+(px.length?`<div class="dsep">${esc(dCurta(D.prox))} · próximo dia de produção</div>`+px.map(x=>linhaLote(x)).join(''):'')||'<div class="vz">Nada mais na fila deste tanque.</div>')
+    ?(prox.map(x=>linhaLote(x,{sep:true})).join('')+(px.length?`<div class="dsep">${esc(dCurta(D.prox))} · próximo dia de produção</div>`+px.map(x=>linhaLote(x,{sep:true})).join(''):'')||'<div class="vz">Nada mais na fila deste tanque.</div>')
     :(feit.map(x=>linhaLote(x,{feito:true})).join('')||`<div class="vz">Nenhum lote concluído ${ehAmanha()?'neste dia':'hoje'} neste tanque.</div>`)}</div>
   </div>`;
   d.classList.add('on');$('sombra').classList.add('on');
   $('dX').onclick=fechaDrawer;$('sombra').onclick=fechaDrawer;
   d.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>abrirDrawer(t,b.dataset.sg));
-  ligaLinhas(d,todos);
+  ligaLinhas(d,todos,t);
   $('dF').onclick=()=>{if(!l)return toast('Sem lote neste tanque.');if(l.saldo)return toast('Saldo de lote não tem formulação a fazer.');fechaDrawer();abrirForm(t,'sep');};
   $('dA').onclick=()=>{if(!anaOk)return toast(s==='descanso'?'A análise libera ao fim do descanso.':'Precisa finalizar o preparo antes da análise.');fechaDrawer();acao(t.id,'ana');};
   $('dH').onclick=()=>{fechaDrawer();abrirHistTq(t,l?'lote':'dia');};
-  if($('dT'))$('dT').onclick=()=>{if(!transf)return toast('Só dá para mandar ao pulmão o lote com o preparo concluído. Outras trocas são feitas pelo PCP.');
+  if($('dT'))$('dT').onclick=()=>{if(!transf)return toast('Sem lote para mandar ao pulmão neste tanque.');
     if(!P||!pulmaoLivre())return toast('Pulmão ocupado agora. Espere esvaziar.');
     if(l.vol>P.cap)return toast('O lote não cabe no pulmão.');
     if(ehAmanha())return toast('Só no dia da produção.');
@@ -886,7 +1076,7 @@ function abrirGeral(fil){const d=$('drawer');fil=fil||'todos';
     const fl=t.fila.map((x,i)=>({x,st:i===0?statusDe(t):''})).filter(o=>vale(false,o.st));const fe=t.feitos.slice().reverse().filter(()=>vale(true,''));
     if(fil!=='todos'&&!fl.length&&!fe.length)return '';
     return `<div class="tqg"><div class="tqgh" data-tqa="${esc(t.id)}"><b>${esc(t.id)}</b><span>${t.feitos.length} de ${n} concluído${n===1?'':'s'} · ${nl(vf)} de ${nl(vp)} L</span><i class="gbar"><i style="width:${vp?vf/vp*100:0}%"></i></i><em>›</em></div>
-      ${fl.map(o=>linhaLote(o.x,{st:o.st})).join('')}${fe.map(x=>linhaLote(x,{feito:true})).join('')}${n?'':'<div class="vz">nada programado</div>'}</div>`;}).join('')
+      ${fl.map(o=>linhaLote(o.x,{st:o.st,sep:true,tqid:t.id})).join('')}${fe.map(x=>linhaLote(x,{feito:true})).join('')}${n?'':'<div class="vz">nada programado</div>'}</div>`;}).join('')
     ||`<div class="vz">${fil==='conc'?'Nenhum lote concluído':fil==='prod'?'Nenhum lote produzido':fil==='falta'?'Nada faltando':'Nada programado'} ${ehAmanha()?'neste dia':'hoje'}.</div>`;
   const lc=conc.slice().sort((a,b)=>String(b.x.h||'').localeCompare(String(a.x.h||'')));
   d.innerHTML=`<div class="dh"><b>Produção dos tanques</b><small>${esc(nomeDia(cur))} · todos os tanques</small><span class="x" id="dX">×</span></div>
@@ -915,25 +1105,37 @@ function escolherMP(titulo,ok){let q='';const CAD=(N.tqInsumos&&N.tqInsumos())||
 
 /* ---------- formulação: separação, ajustes e Modo de Fazer ---------- */
 const ICALC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg>';
-function abrirForm(t,aba){const l=lote(t);if(!l)return toast('Sem lote neste tanque.');const f=$('fForm');const s=statusDe(t);const modoAj=s==='ajuste';
+function abrirForm(t,aba,lk){const l=loteDe(t,lk);if(!l)return toast('Sem lote neste tanque.');const f=$('fForm');
+  /* lote da fila, não o que está no tanque agora: só a separação se adianta */
+  const futuro=!!(lk&&(!t.fila[0]||t.fila[0].k!==l.k));
+  const s=futuro?'cheio':statusDe(t);const modoAj=!futuro&&statusDe(t)==='ajuste';
   const r=RASC[l.k]||(RASC[l.k]={itens:sepDe(l),aj:{},ext:[],ini:null});if(!r.ini)r.ini=JSON.stringify([r.itens,r.aj,r.ext]);
   const pend=(l.ajPed||[]).map((a,i)=>({...a,i})).filter(a=>!a.lanc);
   const feitos=(l.ajPed||[]).filter(a=>a.lanc);
   const proc=l.proc||[];
   const tot=(l.mp||[]).length,ok=Object.values(r.itens).filter(v=>v.ok).length;
-  f.innerHTML=`<div class="fh"><b>Formulação e Modo de Fazer · ${esc(l.p)}</b><small>${esc(t.id)}${l.lote?' · lote '+esc(l.lote):''} · ${nl(l.vol)} L · ${ok} de ${tot} separadas</small><span class="x" id="fX">×</span></div>
-  <div class="fb"><div class="box"><h3>Separação das matérias-primas <span>previsto para ${nl(l.vol)} L · água não pesa: completa no tanque</span></h3><div class="bb"><table class="t form"><thead><tr><th>Matéria-prima</th><th>Previsto</th><th>Lote da MP</th><th>Separado</th><th></th></tr></thead><tbody>
+  f.innerHTML=`<div class="fh"><b>Formulação e Modo de Fazer · ${esc(l.p)}</b><small>${futuro?'Adiantando a separação · ':''}${esc(t.id)}${l.lote?' · lote '+esc(l.lote):''} · ${nl(l.vol)} L · ${ok} de ${tot} separadas</small><div class="acao sec ico fhcalc" data-calc title="Calculadora">${ICALC}</div><span class="x" id="fX">×</span></div>
+  <div class="fb"><div class="box"><h3>Separação das matérias-primas <span>previsto para ${nl(l.vol)} L · água não pesa: completa no tanque</span></h3><div class="bb"><table class="t form"><thead><tr><th>Matéria-prima</th><th>Previsto</th><th>Separado</th><th>Lote da MP</th><th></th></tr></thead><tbody>
     ${(l.mp||[]).map((m,i)=>{const v=r.itens[m.nome]||{};
       const est=(m.estoque==null)?'<small class="estq sem">estoque: sem leitura</small>'
         :`<small class="estq ${m.sit==='falta'?'falta':m.sit==='aperto'?'aperto':'ok'}">estoque: ${nl(m.estoque)} ${esc(m.un)}${m.sit==='falta'?' · falta':m.sit==='aperto'?' · apertado':''}</small>`;
-      return `<tr class="${v.ok?'okr':''}"><td>${esc(m.nome)}${m.sku?`<small>${esc(m.sku)}</small>`:''}${est}</td><td class="m">${nl(m.kg)} ${esc(m.un)}</td><td><input class="in" data-i="${i}" data-c="lote" value="${esc(v.lote||'')}" placeholder="lote" ${v.ok?'disabled':''}></td><td><input class="in" inputmode="decimal" data-i="${i}" data-c="kg" value="${esc(v.kg||'')}" placeholder="kg" ${v.ok?'disabled':''}></td><td><span class="ck ${v.ok?'on':''}" data-k="${i}">${v.ok?'✓':''}</span></td></tr>`;}).join('')||'<tr><td colspan="5" style="color:var(--ink3)">Este produto não tem formulação cadastrada.</td></tr>'}
-    ${pend.map(a=>{const v=r.aj[a.i]||{};return `<tr class="ajr"><td><b class="ajn">${esc(a.nome)}</b><small>pedido por ${esc(a.por||'')}${a.obs?' · '+esc(a.obs):''}</small></td><td class="m">${nl(a.kg)} ${esc(a.un||'kg')}</td><td><input class="in" data-aj="${a.i}" data-c="lote" value="${esc(v.lote||'')}" placeholder="lote" ${v.ok?'disabled':''}></td><td><input class="in" inputmode="decimal" data-aj="${a.i}" data-c="kg" value="${esc(v.kg||'')}" placeholder="kg" ${v.ok?'disabled':''}></td><td><span class="ck ${v.ok?'on':''}" data-akj="${a.i}">${v.ok?'✓':''}</span></td></tr>`;}).join('')}
-    ${feitos.map(a=>`<tr class="okr"><td>${esc(a.nome)}<small>ajuste lançado às ${esc(a.lanc.h||'')} · ${esc(a.lanc.q||'')}</small></td><td class="m">${nl(a.kg)} ${esc(a.un||'kg')}</td><td class="m">${esc(a.lanc.lote||'—')}</td><td class="m">${nl(a.lanc.kg)}</td><td><span class="ck on">✓</span></td></tr>`).join('')}
-    ${r.ext.map((a,j)=>`<tr class="ajr"><td><b class="ajn">${esc(a.nome)}</b><small>MP de ajuste</small></td><td class="m">—</td><td><input class="in" data-ex="${j}" data-c="lote" value="${esc(a.lote||'')}" placeholder="lote"></td><td><input class="in" inputmode="decimal" data-ex="${j}" data-c="kg" value="${esc(a.kg||'')}" placeholder="kg"></td><td><span class="ck" data-exx="${j}" title="tirar">×</span></td></tr>`).join('')}
+      return `<tr class="${v.ok?'okr':''}"><td>${esc(m.nome)}${m.sku?`<small>${esc(m.sku)}</small>`:''}${est}</td><td class="m">${nl(m.kg)} ${esc(m.un)}</td><td><input class="in" inputmode="decimal" data-i="${i}" data-c="kg" value="${esc(v.kg||'')}" placeholder="kg" ${v.ok?'disabled':''}></td><td><input class="in" data-i="${i}" data-c="lote" value="${esc(v.lote||'')}" placeholder="lote" ${v.ok?'disabled':''}></td><td><span class="ck ${v.ok?'on':''}" data-k="${i}">${v.ok?'✓':''}</span></td></tr>`;}).join('')||'<tr><td colspan="5" style="color:var(--ink3)">Este produto não tem formulação cadastrada.</td></tr>'}
+    ${pend.map(a=>{const v=r.aj[a.i]||{};return `<tr class="ajr"><td><b class="ajn">${esc(a.nome)}</b><small>pedido por ${esc(a.por||'')}${a.obs?' · '+esc(a.obs):''}</small></td><td class="m">${nl(a.kg)} ${esc(a.un||'kg')}</td><td><input class="in" inputmode="decimal" data-aj="${a.i}" data-c="kg" value="${esc(v.kg||'')}" placeholder="kg" ${v.ok?'disabled':''}></td><td><input class="in" data-aj="${a.i}" data-c="lote" value="${esc(v.lote||'')}" placeholder="lote" ${v.ok?'disabled':''}></td><td><span class="ck ${v.ok?'on':''}" data-akj="${a.i}">${v.ok?'✓':''}</span></td></tr>`;}).join('')}
+    ${feitos.map(a=>`<tr class="okr"><td>${esc(a.nome)}<small>ajuste lançado às ${esc(a.lanc.h||'')} · ${esc(a.lanc.q||'')}</small></td><td class="m">${nl(a.kg)} ${esc(a.un||'kg')}</td><td class="m">${nl(a.lanc.kg)}</td><td class="m">${esc(a.lanc.lote||'—')}</td><td><span class="ck on">✓</span></td></tr>`).join('')}
+    ${r.ext.map((a,j)=>`<tr class="ajr"><td><b class="ajn">${esc(a.nome)}</b><small>MP de ajuste</small></td><td class="m">—</td><td><input class="in" inputmode="decimal" data-ex="${j}" data-c="kg" value="${esc(a.kg||'')}" placeholder="kg"></td><td><input class="in" data-ex="${j}" data-c="lote" value="${esc(a.lote||'')}" placeholder="lote"></td><td><span class="ck" data-exx="${j}" title="tirar">×</span></td></tr>`).join('')}
     ${modoAj||ehAmanha()?'':`<tr class="addr"><td colspan="5"><span class="addaj" id="fAj">+ MP de ajuste</span></td></tr>`}
     </tbody></table><div class="fdica">Para cada matéria-prima: digite o <b>lote</b> e o <b>peso que você separou</b> (o da balança) e toque no ✓. A linha fica riscada. Tocou errado? Toque no ✓ de novo para desfazer.</div></div>
-    <div class="bf"><div class="acao sec ico" data-calc title="Calculadora">${ICALC}</div><span style="flex:1"></span><div class="acao ${modoAj?'mau':''}" id="fS">${modoAj?'Lançar ajuste':'Salvar separação'}</div></div></div>
-  <div class="box"><h3>Modo de Fazer <span>${s==='prep'&&proc.length?'passo '+Math.min(l.passo+1,proc.length)+' de '+proc.length:'começa no Iniciar preparo'}</span></h3><div class="bb"><ol class="modo">${proc.map((p,i)=>`<li class="${i<l.passo?'feito':''}" data-p="${i}"><em>${i<l.passo?'✓':i+1}</em><div>${esc(p)}</div></li>`).join('')||'<li style="color:var(--ink3)">Sem modo de fazer cadastrado para este produto.</li>'}</ol></div></div></div>`;
+      <div class="bfoot">${(()=>{const fm=tot-ok;
+        if(l.tq&&l.tq.sepFechou)return `<span class="bft ok">Separação concluída${l.tq.sepPor?' por '+esc(l.tq.sepPor):''}${l.tq.sepH?' às '+esc(l.tq.sepH):''}</span>`;
+        return `<span class="bft ${fm?'':'ok'}">${fm?('Falta'+(fm>1?'m ':' ')+fm+' matéria'+(fm>1?'s':'')+'-prima'+(fm>1?'s':'')):'Todas separadas'}</span><span style="flex:1"></span>
+          <div class="acao ${modoAj?'mau':(fm?'go':'fim')}" id="fS">${modoAj?'Lançar ajuste':(fm?'Salvar':'Concluir separação')}</div>`;})()}</div></div>
+  <div class="box"><h3>Modo de Fazer <span>${s==='prep'&&proc.length?'passo '+Math.min(l.passo+1,proc.length)+' de '+proc.length:'começa no Iniciar preparo'}</span></h3><div class="bb"><ol class="modo">${proc.map((p,i)=>`<li class="${i<l.passo?'feito':''}" data-p="${i}"><em>${i<l.passo?'✓':i+1}</em><div>${esc(p)}</div></li>`).join('')||'<li style="color:var(--ink3)">Sem modo de fazer cadastrado para este produto.</li>'}</ol></div>
+      ${proc.length&&!futuro?`<div class="bfoot">${(()=>{const fp=Math.max(0,proc.length-l.passo);
+        if(l.tq&&l.tq.procFechou)return `<span class="bft ok">Modo de fazer concluído${l.tq.procPor?' por '+esc(l.tq.procPor):''}${l.tq.procH?' às '+esc(l.tq.procH):''}</span>`;
+        return `<span class="bft ${fp?'':'ok'}">${fp?('Falta'+(fp>1?'m ':' ')+fp+' passo'+(fp>1?'s':'')):'Todos os passos marcados'}</span><span style="flex:1"></span>
+          <div class="acao ${fp?'go':'fim'}" id="fP">${fp?'Salvar':'Concluir modo de fazer'}</div>`;})()}</div>`:''}
+      </div></div>
+`;
   f.classList.add('on');f.querySelector('#fX').onclick=()=>{
     const sujo=JSON.stringify([r.itens,r.aj,r.ext])!==r.ini;
     const sai=()=>{delete RASC[l.k];kbFecha();f.classList.remove('on');desenha();};
@@ -943,10 +1145,20 @@ function abrirForm(t,aba){const l=lote(t);if(!l)return toast('Sem lote neste tan
     m.querySelector('#sxD').onclick=()=>{m.classList.remove('on');sai();};
     m.querySelector('#sxS').onclick=()=>{m.classList.remove('on');f.querySelector('#fS').click();};};
   const nomes=(l.mp||[]).map(m=>m.nome);
-  f.querySelectorAll('input[data-i]').forEach(e=>e.oninput=()=>{r.itens[nomes[+e.dataset.i]][e.dataset.c]=e.value;});
+  f.querySelectorAll('input[data-i]').forEach(e=>e.oninput=()=>{
+    const i=+e.dataset.i, v=r.itens[nomes[i]];
+    v[e.dataset.c]=e.value;
+    const cheio=String(v.kg||'').trim()&&String(v.lote||'').trim();
+    if(!cheio)delete v.semAuto;                      /* esvaziou: pode voltar a marcar sozinho */
+    if(cheio&&!v.ok&&!v.semAuto){                    /* peso e lote preenchidos: marca sozinho */
+      v.ok=true;const kb=!!KB.on;abrirForm(t,aba,lk);
+      if(kb){const al=document.activeElement;if(al&&al.blur)al.blur();}
+      toast(nomes[i]+' conferida.');}});
   f.querySelectorAll('input[data-aj]').forEach(e=>e.oninput=()=>{(r.aj[e.dataset.aj]||(r.aj[e.dataset.aj]={}))[e.dataset.c]=e.value;});
   f.querySelectorAll('input[data-ex]').forEach(e=>e.oninput=()=>{r.ext[+e.dataset.ex][e.dataset.c]=e.value;});
-  f.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{const i=+c.dataset.k,v=r.itens[nomes[i]];if(!v.ok){
+  f.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{const i=+c.dataset.k,v=r.itens[nomes[i]];
+    if(v.ok)v.semAuto=true;else delete v.semAuto;
+    if(!v.ok){
       /* v419: o peso não é mais preenchido sozinho: o operador digita o que separou de verdade */
       const foco=c2=>{const e=$('fForm').querySelector(`input[data-i="${i}"][data-c="${c2}"]`);if(e){e.classList.add('falta');e.focus();setTimeout(()=>e.classList.remove('falta'),1600);}};
       if(!v.lote&&D&&D.rastro){toast('Digite o lote da '+nomes[i]+' antes do ✓.');return foco('lote');}
@@ -954,31 +1166,73 @@ function abrirForm(t,aba){const l=lote(t);if(!l)return toast('Sem lote neste tan
          e esse número agora aparece na coluna "Pesado" do PCP: tem que ser o que foi pesado de verdade. */
       if(!String(v.kg||'').trim()){toast('Digite o peso que você separou de '+nomes[i]+' antes do ✓.');return foco('kg');}}
     v.ok=!v.ok;
-    const kb=!!KB.on;abrirForm(t,aba);
+    const kb=!!KB.on;abrirForm(t,aba,lk);
     if(kb){const nx=[...$('fForm').querySelectorAll('input[data-i]')].find(e=>!e.disabled&&!e.value);if(nx)nx.focus();}});
-  f.querySelectorAll('[data-akj]').forEach(c=>c.onclick=()=>{const v=r.aj[c.dataset.akj]||(r.aj[c.dataset.akj]={});if(!v.ok&&(!v.kg||(D&&D.rastro&&!v.lote)))return toast(D&&D.rastro?'Preencha o lote e o peso do ajuste.':'Preencha o peso do ajuste.');v.ok=!v.ok;abrirForm(t,aba);});
-  f.querySelectorAll('[data-exx]').forEach(c=>c.onclick=()=>{r.ext.splice(+c.dataset.exx,1);abrirForm(t,aba);});
-  if(f.querySelector('#fAj'))f.querySelector('#fAj').onclick=()=>escolherMP('MP de ajuste',x=>{r.ext.push({nome:x.nome,sku:x.sku,lote:'',kg:''});abrirForm(t,aba);});
-  f.querySelectorAll('.modo li[data-p]').forEach(li=>li.onclick=()=>{if(statusDe(t)!=='prep')return toast('Os passos são marcados durante o preparo.');const i=+li.dataset.p;const n=i<l.passo?i:i+1;
-    const res=N.tqAcao(l.k,'passo',{n});if(res&&res.erro)return toast(res.erro);atualiza();const nt=T.find(z=>z.id===t.id);if(nt)abrirForm(nt,aba);});
+  f.querySelectorAll('[data-akj]').forEach(c=>c.onclick=()=>{const v=r.aj[c.dataset.akj]||(r.aj[c.dataset.akj]={});if(!v.ok&&(!v.kg||(D&&D.rastro&&!v.lote)))return toast(D&&D.rastro?'Preencha o lote e o peso do ajuste.':'Preencha o peso do ajuste.');v.ok=!v.ok;abrirForm(t,aba,lk);});
+  f.querySelectorAll('[data-exx]').forEach(c=>c.onclick=()=>{r.ext.splice(+c.dataset.exx,1);abrirForm(t,aba,lk);});
+  if(f.querySelector('#fAj'))f.querySelector('#fAj').onclick=()=>escolherMP('MP de ajuste',x=>{r.ext.push({nome:x.nome,sku:x.sku,lote:'',kg:''});abrirForm(t,aba,lk);});
+  f.querySelectorAll('.modo li[data-p]').forEach(li=>li.onclick=()=>{if(futuro)return toast('O modo de fazer é marcado durante o preparo deste lote. Aqui dá para adiantar a separação.');
+    if(statusDe(t)!=='prep')return toast('Os passos são marcados durante o preparo.');const i=+li.dataset.p;const n=i<l.passo?i:i+1;
+    const res=N.tqAcao(l.k,'passo',{n});if(res&&res.erro)return toast(res.erro);atualiza();const nt=T.find(z=>z.id===t.id);if(nt)abrirForm(nt,aba,lk);});
   f.querySelector('[data-calc]').onclick=()=>abrirCalc();
-  f.querySelector('#fS').onclick=()=>{
+  {const bS=f.querySelector('#fS'); if(bS)bS.onclick=()=>{
     if(modoAj){const falta=pend.filter(a=>!(r.aj[a.i]&&r.aj[a.i].ok));if(falta.length)return toast('Lance o lote e o peso do ajuste pedido e toque no ✓.');
       return pedirPin(t.id+' · Lançar ajuste',pin=>{if(exec(t,'ajLanc',pin,{itens:pend.map(a=>({i:a.i,lote:r.aj[a.i].lote,kg:r.aj[a.i].kg}))})){delete RASC[l.k];f.classList.remove('on');}});}
     const ex=r.ext.filter(a=>a.nome&&a.kg);if(r.ext.length&&(ex.length!==r.ext.length||(D&&D.rastro&&ex.some(a=>!a.lote))))return toast('Preencha '+(D&&D.rastro?'o lote e ':'')+'o peso da MP de ajuste (ou tire a linha).');
-    pedirPin(t.id+' · Salvar separação',pin=>{
-      const okSep=exec(t,'sep',pin,{itens:r.itens,total:tot});
+    /* linha começada e não fechada: não grava pela metade */
+    const meio=nomes.map((n,i)=>({i,n,v:r.itens[n]||{}}))
+      .filter(z=>!z.v.ok&&((z.v.kg&&String(z.v.kg).trim())||(z.v.lote&&String(z.v.lote).trim())));
+    if(meio.length){
+      const z=meio[0],falta=[];
+      if(!(z.v.kg&&String(z.v.kg).trim()))falta.push('o peso');
+      if(!(z.v.lote&&String(z.v.lote).trim()))falta.push('o lote');
+      const alvo=f.querySelector(`input[data-i="${z.i}"][data-c="${(z.v.kg&&String(z.v.kg).trim())?'lote':'kg'}"]`);
+      if(alvo){alvo.classList.add('falta');alvo.focus();setTimeout(()=>alvo.classList.remove('falta'),1800);}
+      const ck=f.querySelector(`[data-k="${z.i}"]`);
+      if(ck){ck.classList.add('falta');setTimeout(()=>ck.classList.remove('falta'),1800);}
+      return toast('Conclua o preenchimento de '+z.n+': falta'+(falta.length>1?'m ':' ')
+        +(falta.join(' e ')||'')+(falta.length?' e ':'')+'tocar no ✓.');}
+    const meioAj=Object.keys(r.aj).map(i=>({i,v:r.aj[i]||{}}))
+      .filter(z=>!z.v.ok&&((z.v.kg&&String(z.v.kg).trim())||(z.v.lote&&String(z.v.lote).trim())));
+    if(meioAj.length)return toast('Conclua o preenchimento da MP de ajuste e toque no ✓.');
+    const feitos2=Object.values(r.itens).filter(v=>v.ok).length;
+    const faltaMP=Math.max(0,tot-feitos2);
+    const fecha=()=>{delete RASC[l.k];kbFecha();f.classList.remove('on');atualiza();desenha();};
+    if(faltaMP){
+      /* enquanto falta matéria-prima o botão só guarda: sem PIN.
+         E fecha a tela, porque o operador vai cuidar de outro tanque. */
+      const res=N.tqAcao(l.k,'sep',{itens:r.itens,total:tot,parcial:true,quem:OPER});
+      if(res&&res.erro)return toast(res.erro);
+      toast('Salvo. Ainda falta'+(faltaMP>1?'m ':' ')+faltaMP+' matéria'+(faltaMP>1?'s':'')+'-prima'+(faltaMP>1?'s':''));
+      r.ini=JSON.stringify([r.itens,r.aj,r.ext]);
+      return fecha();}
+    /* todas separadas: o PIN assina o fechamento da separação */
+    pedirPin(t.id+' · Concluir separação',pin=>{
+      const okSep=exec(t,'sep',pin,{itens:r.itens,total:tot,fechar:true});
       if(okSep&&ex.length){const n=T.find(z=>z.id===t.id);if(n)exec(n,'mpExtra',pin,{itens:ex});}
-      if(okSep){f.classList.remove('on');}});};}
+      if(okSep)fecha();});};}
+  /* o modo de fazer fecha por conta própria, com o seu próprio PIN */
+  {const bP=f.querySelector('#fP');
+   if(bP)bP.onclick=()=>{
+     const fp=Math.max(0,(proc||[]).length-l.passo);
+     const fecha=()=>{kbFecha();f.classList.remove('on');atualiza();desenha();};
+     if(fp){toast('Salvo. Ainda falta'+(fp>1?'m ':' ')+fp+' passo'+(fp>1?'s':''));return fecha();}
+     pedirPin(t.id+' · Concluir modo de fazer',pin=>{
+       const okP=exec(t,'proc',pin,{passos:l.passo});
+       if(okP)fecha();});};}
+}
 
 /* ---------- análise ---------- */
 function abrirAna(t){const l=lote(t);if(!l)return;const f=$('fAna');const enviada=['naolib','liberado','envasando','descansar','descanso'].includes(statusDe(t));
-  const R={};(l.ens||[]).forEach(e=>{R[e.k]=l.reana?'':(l.res[e.k]??'');});let obs='';
+  /* cada ensaio do cadastro diz onde é feito: na análise do preparo (1) e/ou depois do descanso (2) */
+  const O=window.SIM_ONDE||{};
+  const ENSL=(l.ens||[]).filter(e=>{const o=O[e.k];if(!o)return !l.reana;return l.reana?!!o.a2:!!o.a1;});
+  const R={};ENSL.forEach(e=>{R[e.k]=l.reana?'':(l.res[e.k]??'');});let obs='';
   const situ=e=>{const v=R[e.k];if(v===''||v==null)return null;if(e.quali)return v==='ok'?'ok':(v==='fora'?'fora':null);const n=+String(v).replace(',','.');if(isNaN(n))return null;if(e.min!=null&&n<e.min)return 'fora';if(e.max!=null&&n>e.max)return 'fora';return 'ok';};
   const pinta=()=>{
   f.innerHTML=`<div class="fh"><b>${l.reana?'Reanálise':'Análise'} · ${esc(l.p)}</b><small>${esc(t.id)} · lote ${esc(l.lote||'—')}${l.ini?' · desde '+esc(l.ini):''}</small><span class="x" id="aX">×</span></div>
-  <div class="fb" style="grid-template-columns:1.5fr 1fr"><div class="box"><h3>Ensaios do produto <span>resultado fora da faixa fica vermelho na hora</span></h3><div class="bb"><table class="t"><thead><tr><th>Ensaio</th><th>Especificação</th><th>Resultado</th><th></th></tr></thead><tbody>
-    ${(l.ens||[]).map(e=>{const s=situ(e);return `<tr><td>${esc(e.rot)}</td><td>${esc(e.esp)}</td><td>${e.quali?`<span class="pill ${R[e.k]==='ok'?'ok':'cz'} ${enviada?'':'tq'}" data-q="${e.k}|ok">Conforme</span> &nbsp;<span class="pill ${R[e.k]==='fora'?'mau':'cz'} ${enviada?'':'tq'}" data-q="${e.k}|fora">Não conforme</span>`
+  <div class="fb" style="grid-template-columns:1.5fr 1fr"><div class="box"><h3>Ensaios ${l.reana?'refeitos depois do descanso':'do produto'} <span>${l.reana?'a espuma baixou e o produto engrossou: só o que muda é refeito':'resultado fora da faixa fica vermelho na hora'}</span></h3><div class="bb"><table class="t"><thead><tr><th>Ensaio</th><th>Especificação</th><th>Resultado</th><th></th></tr></thead><tbody>
+    ${ENSL.map(e=>{const s=situ(e);return `<tr><td>${esc(e.rot)}</td><td>${esc(e.esp)}</td><td>${e.quali?`<span class="pill ${R[e.k]==='ok'?'ok':'cz'} ${enviada?'':'tq'}" data-q="${e.k}|ok">Conforme</span> &nbsp;<span class="pill ${R[e.k]==='fora'?'mau':'cz'} ${enviada?'':'tq'}" data-q="${e.k}|fora">Não conforme</span>`
       :`<input class="in" inputmode="decimal" data-e="${e.k}" value="${esc(R[e.k])}" ${enviada?'disabled':''} style="width:110px">`}</td><td>${s==='ok'?'<span class="pill ok">dentro</span>':s==='fora'?'<span class="pill mau">fora</span>':''}</td></tr>`;}).join('')||'<tr><td colspan="4" style="color:var(--ink3)">Este produto não tem ensaios cadastrados.</td></tr>'}</tbody></table></div></div>
   <div class="box"><h3>Ajustes feitos no lote</h3><div class="bb"><table class="t"><thead><tr><th>Hora</th><th>O que entrou</th><th>Quanto</th></tr></thead><tbody>${((l.extra||[]).map(a=>`<tr><td class="m">${esc(a.em||'')}</td><td>${esc(a.nome)}<small>${a.lote?'lote '+esc(a.lote):''}</small></td><td class="m">${nl(a.kg)} ${esc(a.un||'kg')}</td></tr>`).join(''))||'<tr><td colspan="3" style="color:var(--ink3)">nenhum ajuste</td></tr>'}</tbody></table>
     <div style="margin-top:10px"><span style="font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);font-weight:700">Observação para a Qualidade</span><textarea class="in obs" id="aObs" ${enviada?'disabled':''} placeholder="se teve algo diferente" style="display:block;width:100%;min-height:70px;margin-top:6px">${esc(enviada?(l.tq.anaObs||''):obs)}</textarea></div></div></div></div>
@@ -987,8 +1241,8 @@ function abrirAna(t){const l=lote(t);if(!l)return;const f=$('fAna');const enviad
   f.querySelectorAll('input[data-e]').forEach(i=>{i.oninput=()=>{R[i.dataset.e]=i.value;};i.onchange=()=>{const p=i.selectionStart;pinta();};});
   f.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(enviada)return;const [k,v]=b.dataset.q.split('|');R[k]=v;pinta();});
   const o=f.querySelector('#aObs');if(o)o.oninput=()=>obs=o.value;
-  f.querySelector('#aE').onclick=()=>{if(enviada)return;const falta=(l.ens||[]).filter(e=>R[e.k]===''||R[e.k]==null);if(falta.length)return toast('Falta: '+falta.map(e=>e.rot).join(', ')+'.');
-    pedirPin(t.id+' · Enviar '+(l.reana?'reanálise':'análise'),pin=>{const res={};(l.ens||[]).forEach(e=>{res[e.k]=e.quali?R[e.k]:String(R[e.k]).trim().replace('.',',');});
+  f.querySelector('#aE').onclick=()=>{if(enviada)return;const falta=ENSL.filter(e=>R[e.k]===''||R[e.k]==null);if(falta.length)return toast('Falta: '+falta.map(e=>e.rot).join(', ')+'.');
+    pedirPin(t.id+' · Enviar '+(l.reana?'reanálise':'análise'),pin=>{const res={};ENSL.forEach(e=>{res[e.k]=e.quali?R[e.k]:String(R[e.k]).trim().replace('.',',');});
       if(exec(t,'ana',pin,{res,obs}))f.classList.remove('on');});};};
   pinta();}
 

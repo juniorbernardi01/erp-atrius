@@ -1,12 +1,20 @@
 {
- "v": "v619",
- "versao": "6.1.9",
+ "v": "v620",
+ "versao": "6.2.0",
  "data": "03/12/2026",
- "titulo": "O razão de estoque não se apaga mais sozinho",
+ "titulo": "Tablet dos tanques: a separação passa a mandar no preparo",
  "notas": [
-  "Entre 24/11 e 01/12 sumiram do razão de estoque as linhas de 28 notas fiscais. O saldo estava certo; o que sumiu foi o histórico que explica o saldo, e por isso a tela marcava 'não baixou no ERP' em nota que tinha baixado.",
-  "Causa: ao salvar, a tela comparava o razão da memória dela com o que leu do banco e mandava apagar toda linha que estava no banco e não estava na memória. Como o servidor grava as baixas do Tiny a cada 5 minutos, uma tela aberta há algum tempo nunca tinha visto essas linhas e mandava apagá-las. Além disso, com o razão acima de 6.000 linhas a tela regravava a lista inteira com a cópia cortada dela.",
-  "Agora a tela só apaga linha que ela mesma criou, e nunca regrava o razão inteiro: manda só o que entrou. O resto da gravação continua igual.",
-  "Reposto o histórico das 28 notas a partir do registro de baixa, sem mexer em saldo."
+  "Separação e modo de fazer ficaram independentes. Dá para salvar pela metade sem PIN, fechar a tela e voltar depois. Cada um tem o seu botão, no seu bloco, e fecha com o seu próprio PIN.",
+  "O preparo não fecha mais sem a separação concluída e assinada, porque avançar o tanque mexe no estoque. Quando o produto tem modo de fazer, ele também precisa estar concluído.",
+  "Digitou o peso e o lote, a linha se marca sozinha. Item pela metade não é mais salvo calado: o sistema aponta a linha e diz o que falta.",
+  "Dá para adiantar a separação dos próximos lotes do tanque, pelos três pontinhos, pela visão geral e pelo histórico do lote, vendo quantas matérias-primas já estão separadas.",
+  "Produzir hoje um lote do próximo dia: a ordem CONTINUA programada para o dia dela e o histórico registra que foi adiantada. Não é reprogramação, é produção antecipada, para quando o tanque bateu a meta e ainda deu para fazer mais um.",
+  "Transferir para o pulmão não pede mais motivo, e gestor ou master pode mandar lote ainda não concluído no envase, confirmando na tela e assinando com o PIN. Operador e supervisor não fazem isso.",
+  "A pergunta de limpeza passou a valer para todos os tanques, sem exceção, e o cadastro não guarda mais tempo de limpeza.",
+  "Descanso de 60 minutos cadastrado em Lava Roupas, Lava Louças e Desengordurante. Os demais seguem sem descanso. Acabado o tempo, o tanque libera a sequência sozinho.",
+  "Em descanso ganhou cor própria (petróleo), que antes era o mesmo verde de Preparando e Envasando.",
+  "A calculadora subiu para o cabeçalho da formulação e a barra de baixo saiu. Título e explicação das telas cheias ficaram em duas linhas.",
+  "Nova ordem no PCP: a quantidade passa a vir da capacidade do tanque escolhido, não do lote padrão do cadastro. O lote padrão volta a ser só referência de cálculo. Segue copiando sozinho e segue dando para digitar por cima.",
+  "Os tablets passam a anotar de 5 em 5 minutos a própria saúde (memória, horas abertos, ciclos) numa tabela separada, para descobrir por que travam depois do almoço. Não encosta no documento do sistema."
  ]
 }
