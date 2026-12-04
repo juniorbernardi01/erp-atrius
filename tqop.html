@@ -608,7 +608,7 @@ const ST={limpar:['lim','Liberado para limpeza'],limpando:['set','Limpando'],enc
 const NAO_COMECOU=['limpar','encher','livre'],PRODUZIDO=['descansar','descanso','analise','naolib','liberado','ajuste'];
 let DIA=null;            /* null = hoje; senão a data escolhida (próximo dia de produção etc.) */
 let D=null,T=[],AGORA=0;
-let OPER='';             /* quem abriu o tablet (PIN na abertura); recarregar pede de novo */
+let OPER='';let OPER_PIN='';   /* v6.2.9: o PIN de quem abriu o tablet, só na memória desta tela, para o Salvar parcial */             /* quem abriu o tablet (PIN na abertura); recarregar pede de novo */
 const RASC={};           /* separação sendo digitada, por lote */
 
 /* ---------- dados ---------- */
@@ -1192,8 +1192,16 @@ function abrirForm(t,aba,lk){const l=loteDe(t,lk);if(!l)return toast('Sem lote n
     if(faltaMP){
       /* enquanto falta matéria-prima o botão só guarda: sem PIN.
          E fecha a tela, porque o operador vai cuidar de outro tanque. */
-      const res=N.tqAcao(l.k,'sep',{itens:r.itens,total:tot,parcial:true,quem:OPER});
-      if(res&&res.erro)return toast(res.erro);
+      /* v6.2.9: o núcleo assina toda gravação com um PIN. O Salvar parcial vai com o PIN de quem
+         abriu o tablet, sem perguntar de novo; se ele não valer mais, aí sim pede o PIN. */
+      const dados={itens:r.itens,total:tot,parcial:true,quem:OPER};
+      const avisa=()=>toast('Salvo. Ainda falta'+(faltaMP>1?'m ':' ')+faltaMP+' matéria'+(faltaMP>1?'s':'')+'-prima'+(faltaMP>1?'s':'')+(semCk?' ('+semCk+' digitada'+(semCk>1?'s':'')+' sem o ✓)':''));
+      const res=N.tqAcao(l.k,'sep',dados,OPER_PIN);
+      if(res&&res.erro){
+        if(!res.pin)return toast(res.erro);
+        return pedirPin(t.id+' · Salvar separação',pin=>{const r2=N.tqAcao(l.k,'sep',dados,pin);
+          if(r2&&r2.erro)return toast(r2.erro);
+          OPER_PIN=pin;avisa();r.ini=JSON.stringify([r.itens,r.aj,r.ext]);fecha();});}
       toast('Salvo. Ainda falta'+(faltaMP>1?'m ':' ')+faltaMP+' matéria'+(faltaMP>1?'s':'')+'-prima'+(faltaMP>1?'s':'')+(semCk?' ('+semCk+' digitada'+(semCk>1?'s':'')+' sem o ✓)':''));
       r.ini=JSON.stringify([r.itens,r.aj,r.ext]);
       return fecha();}
@@ -1244,7 +1252,7 @@ aplicaTema();
 try{if(N&&N.tqLogo)$('logo').src=N.tqLogo();}catch(e){}
 
 /* ---------- abrir o tablet: PIN de quem está no tanque (ao abrir e ao recarregar) ---------- */
-function trava(sair){OPER='';const m=$('trava');let v='',msg='',erro=false;
+function trava(sair){OPER='';OPER_PIN='';const m=$('trava');let v='',msg='',erro=false;
   /* zera a tela do PIN do zero a cada vez: sem isto, ao "trocar operador" o
      atalho que só atualiza as bolinhas deixava os botões ligados no PIN
      anterior (já com 4 dígitos), e o primeiro toque revalidava e abria sem
@@ -1264,7 +1272,7 @@ function trava(sair){OPER='';const m=$('trava');let v='',msg='',erro=false;
   const tecla=k=>{if(k==='C')v='';else if(k==='⌫')v=v.slice(0,-1);else if(v.length<4)v+=k;
     const ag=(r,fim)=>{if(r&&typeof r.then==='function'){msg='Conferindo o PIN…';erro=false;pinta();r.then(fim,()=>fim(null));}else fim(r);};   /* v518: resposta do servidor chega depois */
     if(v.length===4&&sair){ag(N.tqSair?N.tqSair(v):{erro:'Atualize o sistema.'},r=>{if(r&&r.ok)return;msg=(r&&r.erro)||'Só o master solta o aparelho';erro=true;v='';pinta();});return;}
-    if(v.length===4){ag(N.tqPin(v),r=>{if(r&&r.ok){OPER=r.nome||'';m.classList.remove('on');document.body.classList.remove('travado');atualiza();toast('Olá, '+(OPER.split(' ')[0]||'')+'!');return;}
+    if(v.length===4){ag(N.tqPin(v),r=>{if(r&&r.ok){OPER=r.nome||'';OPER_PIN=v;m.classList.remove('on');document.body.classList.remove('travado');atualiza();toast('Olá, '+(OPER.split(' ')[0]||'')+'!');return;}
       msg=(r&&r.erro)||'PIN não encontrado, tente de novo';erro=true;v='';pinta();});return;}
     else erro=false;pinta();};
   document.body.classList.add('travado');m.classList.add('on');pinta();

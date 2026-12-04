@@ -1,12 +1,11 @@
 {
- "v": "v628",
- "versao": "6.2.8",
+ "v": "v629",
+ "versao": "6.2.9",
  "data": "04/12/2026",
- "titulo": "Tablet dos tanques: o check volta a ser do operador e salvar pela metade",
+ "titulo": "Tablet dos tanques: salvar a separação pela metade sem pedir PIN",
  "notas": [
-  "Na separação, digitar peso e lote não marca mais o ✓ sozinho nem trava o campo. O operador digita e toca no ✓ para confirmar.",
-  "Os campos ficam sempre liberados. Mexeu numa linha já confirmada, o ✓ sai e o operador confirma de novo.",
-  "Salvar pela metade funciona do jeito que estiver: linha digitada e ainda sem o ✓ fica guardada e volta quando abrir de novo. Antes o sistema recusava dizendo para concluir o preenchimento.",
-  "O layout e os dois botões, um em cada bloco, seguem como estavam."
+  "Salvar a separação pela metade dava 'PIN não encontrado'. O sistema assina toda gravação com um PIN e a tela mandava o salvamento sem nenhum. Agora o salvamento parcial vai assinado com o PIN de quem abriu o tablet, sem perguntar de novo.",
+  "Se esse PIN não valer mais, a tela pede o PIN na hora, em vez de recusar.",
+  "Concluir a separação continua pedindo o PIN, como antes."
  ]
 }
