@@ -1,23 +1,14 @@
 {
- "v": "v622",
- "versao": "6.2.2",
- "data": "03/12/2026",
- "titulo": "Correção: Concluir preparo travado e as etapas de limpeza e enchimento",
+ "v": "v623",
+ "versao": "6.2.3",
+ "data": "04/12/2026",
+ "titulo": "Necessidade de produção: o filtro de data deixa de esconder pedido",
  "notas": [
-  "O cartão do tanque passa a seguir a conclusão assinada, não o contador. Um lote com a separação e o modo de fazer concluídos aparecia como 'Modo de fazer 0/15' porque o contador de passos tinha voltado a zero, mesmo com a conclusão gravada com nome e hora.",
-  "CORREÇÃO URGENTE: o botão Concluir preparo recusava mesmo com a separação e o modo de fazer concluídos. Quando as duas conclusões passaram a ser separadas, o campo que a tela consultava deixou de existir. A tela volta a enxergar o preparo como concluído quando as duas partes estão fechadas.",
-  "Limpeza e enchimento deixaram de ser etapas do tanque. O tanque já nasce aguardando preparo, sem Iniciar limpeza, Concluir limpeza, Iniciar enchimento nem Concluir enchimento no meio do caminho. A limpeza continua sendo perguntada dentro do Iniciar preparo, em todos os tanques.",
-  "Separação e modo de fazer ficaram independentes. Dá para salvar pela metade sem PIN, fechar a tela e voltar depois. Cada um tem o seu botão, no seu bloco, e fecha com o seu próprio PIN.",
-  "O preparo não fecha mais sem a separação concluída e assinada, porque avançar o tanque mexe no estoque. Quando o produto tem modo de fazer, ele também precisa estar concluído.",
-  "Digitou o peso e o lote, a linha se marca sozinha. Item pela metade não é mais salvo calado: o sistema aponta a linha e diz o que falta.",
-  "Dá para adiantar a separação dos próximos lotes do tanque, pelos três pontinhos, pela visão geral e pelo histórico do lote, vendo quantas matérias-primas já estão separadas.",
-  "Produzir hoje um lote do próximo dia: a ordem CONTINUA programada para o dia dela e o histórico registra que foi adiantada. Não é reprogramação, é produção antecipada, para quando o tanque bateu a meta e ainda deu para fazer mais um.",
-  "Transferir para o pulmão não pede mais motivo, e gestor ou master pode mandar lote ainda não concluído no envase, confirmando na tela e assinando com o PIN. Operador e supervisor não fazem isso.",
-  "A pergunta de limpeza passou a valer para todos os tanques, sem exceção, e o cadastro não guarda mais tempo de limpeza.",
-  "Descanso de 60 minutos cadastrado em Lava Roupas, Lava Louças e Desengordurante. Os demais seguem sem descanso. Acabado o tempo, o tanque libera a sequência sozinho.",
-  "Em descanso ganhou cor própria (petróleo), que antes era o mesmo verde de Preparando e Envasando.",
-  "A calculadora subiu para o cabeçalho da formulação e a barra de baixo saiu. Título e explicação das telas cheias ficaram em duas linhas.",
-  "Nova ordem no PCP: a quantidade passa a vir da capacidade do tanque escolhido, não do lote padrão do cadastro. O lote padrão volta a ser só referência de cálculo. Segue copiando sozinho e segue dando para digitar por cima.",
-  "Os tablets passam a anotar de 5 em 5 minutos a própria saúde (memória, horas abertos, ciclos) numa tabela separada, para descobrir por que travam depois do almoço. Não encosta no documento do sistema."
+  "O período não derruba mais a necessidade de produção. Antes o corte era feito no banco pela data prevista de entrega, e o Tiny quase não preenche essa data: 94 dos 141 pedidos em aberto estão sem ela. Pedido sem data era descartado calado. Com 01/12 a 04/12, o LAVA LOUÇAS 1L mostrava 1 caixa a entregar quando o correto eram 1.691.",
+  "Pedido em aberto passou a contar como dívida com o cliente: entram todos os que vencem até o fim do período, inclusive os que já venceram antes dele. Pedido atrasado é justamente o que mais precisa produzir e era o que mais sumia.",
+  "Pedido sem data prevista entra pela data do pedido. Sem nenhuma das duas, entra sempre. A tela avisa, ao lado do período, quantos pedidos entraram sem data prevista.",
+  "Data a considerar saiu de dentro do calendário e virou um seletor na própria tela, ao lado do período: Data prevista de entrega ou Data do pedido.",
+  "O botão Atualizar virou Gerar.",
+  "Na lista de pedidos a entregar aparecem as duas datas, prevista e do pedido, e quem está sem a prevista fica marcado."
  ]
 }
