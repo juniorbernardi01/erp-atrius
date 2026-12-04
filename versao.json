@@ -1,12 +1,11 @@
 {
- "v": "v626",
- "versao": "6.2.6",
+ "v": "v627",
+ "versao": "6.2.7",
  "data": "04/12/2026",
- "titulo": "PARADA DE EMERGENCIA: migracao de liberacao em laco zerando materia-prima",
+ "titulo": "PARADA DE EMERGENCIA 2: acerto automatico de materia-prima desligado",
  "notas": [
-  "O lote passou a existir em dois dias ao mesmo tempo (o dia da ordem e o dia em que o tanque fez). A rotina que faz a liberacao seguir o lote migrava de um dia para o outro, outro computador migrava de volta, e isso rodou em laco entre todos os aparelhos.",
-  "A cada migracao a fila do Tiny trocava de chave, a baixa de materia-prima daquele lote parecia nunca ter sido feita e era mandada inteira de novo, com a quantidade multiplicando a cada volta. Dai o travamento e a materia-prima zerada.",
-  "A migracao automatica da liberacao fica DESLIGADA ate o conserto definitivo. A baixa de materia-prima nao repete mais de duas vezes o mesmo lote na mesma sessao.",
-  "Esta versao nao apaga nem altera lancamento nenhum: so impede que novos sejam criados. O conserto dos lancamentos errados e separado."
+  "O acerto automatico da materia-prima quando a OP muda rodava em todos os aparelhos ao mesmo tempo: cada um mandava a diferenca por conta propria, um corrigia a correcao do outro e a quantidade crescia a cada volta. Era o motor do laco de 03/12 e 04/12.",
+  "Esse acerto automatico fica desligado. O acerto pelo volume feito por uma pessoa continua funcionando.",
+  "Nenhum lancamento e apagado por esta versao."
  ]
 }

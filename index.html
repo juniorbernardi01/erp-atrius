@@ -5595,7 +5595,7 @@ function faltaNoFrasco(oc){
 const M=id=>document.getElementById(id);
 /* Sem isto não há como saber, olhando a tela, se o que está no ar é o arquivo
    novo ou o cache antigo do navegador. Subiu versão: mude esta linha. */
-const VERSAO_APP='v626';const VERSAO_DATA='04/12/2026';
+const VERSAO_APP='v627';const VERSAO_DATA='04/12/2026';
 /* número que aparece na tela: v438 → v4.3.8 (por dentro continua v438, que é o que as versões comparam) */
 const csRotVer=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=3?'v'+d.slice(0,-2)+'.'+d.slice(-2,-1)+'.'+d.slice(-1):String(v||'');};
 const VERSAO_ROTULO=csRotVer(VERSAO_APP)+' · '+VERSAO_DATA;
@@ -44300,6 +44300,22 @@ try{
           if(cont[k]>2){try{console.warn('[626] baixa de MP barrada no lote',k);}catch(e){}return;}}
       }catch(e){}
       return _mp626.apply(this,arguments);};
+  }
+}catch(e){}
+</script>
+<script>
+/* ============ v6.2.7 · PARADA DE EMERGÊNCIA 2 · 04/12 ============
+   O motor do laço: o acerto AUTOMÁTICO da matéria-prima "a OP mudou"
+   (v495/v498) roda em TODOS os aparelhos ao mesmo tempo. Cada aparelho
+   manda a diferença por conta própria, um corrige a correção do outro e
+   a quantidade cresce a cada volta. Fica DESLIGADO. O acerto pelo volume
+   feito por uma pessoa no botão continua funcionando, uma vez só. */
+try{
+  if(typeof window.csMPEnvia498==='function'){
+    const _e627=window.csMPEnvia498;
+    window.csMPEnvia498=function(b,dif,rot){
+      if(rot&&/a OP mudou/.test(String(rot))){try{console.warn('[627] acerto automático barrado',b&&b.lote);}catch(e){}return;}
+      return _e627.apply(this,arguments);};
   }
 }catch(e){}
 </script>
