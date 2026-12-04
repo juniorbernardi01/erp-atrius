@@ -1,14 +1,12 @@
 {
- "v": "v625",
- "versao": "6.2.5",
+ "v": "v626",
+ "versao": "6.2.6",
  "data": "04/12/2026",
- "titulo": "Necessidade de produção: o total e o urgente na mesma linha",
+ "titulo": "PARADA DE EMERGENCIA: migracao de liberacao em laco zerando materia-prima",
  "notas": [
-  "O período deixou de cortar a lista. Todo pedido em aberto conta no total a entregar, com data ou sem data, porque é a dívida com o cliente e é dela que sai o quanto produzir.",
-  "Nova coluna Urgente: a parte desse total que já tem data dentro do período. É o que entra primeiro na fila da programação. Clicando, aparecem os pedidos com as duas datas.",
-  "Produzir continua saindo do total: pedidos a entregar menos estoque virtual. Precisa 500, tem 400 em casa, produz 100, e a coluna Urgente diz quanto desses 500 já tem data marcada.",
-  "Produção prevista passou a contar todas as OPs em aberto, não só as do período, para casar com o total de pedidos. Antes o período escondia OP e inflava o Produzir.",
-  "Data a considerar são caixas de seleção: Data prevista de entrega e Data do pedido. Elas definem o que conta como urgente, não o que entra na lista.",
-  "A tela avisa quantos pedidos estão sem data prevista no Tiny. Eles contam no total e não aparecem como urgentes."
+  "O lote passou a existir em dois dias ao mesmo tempo (o dia da ordem e o dia em que o tanque fez). A rotina que faz a liberacao seguir o lote migrava de um dia para o outro, outro computador migrava de volta, e isso rodou em laco entre todos os aparelhos.",
+  "A cada migracao a fila do Tiny trocava de chave, a baixa de materia-prima daquele lote parecia nunca ter sido feita e era mandada inteira de novo, com a quantidade multiplicando a cada volta. Dai o travamento e a materia-prima zerada.",
+  "A migracao automatica da liberacao fica DESLIGADA ate o conserto definitivo. A baixa de materia-prima nao repete mais de duas vezes o mesmo lote na mesma sessao.",
+  "Esta versao nao apaga nem altera lancamento nenhum: so impede que novos sejam criados. O conserto dos lancamentos errados e separado."
  ]
 }
