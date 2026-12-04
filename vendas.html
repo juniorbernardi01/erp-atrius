@@ -974,11 +974,13 @@ function teste(c){
    ===================================================================== */
 /* Filtros: o que está na tela (NP.f) só vale depois do Atualizar (NP.ap). */
 const NP_SITS0=['Em aberto','Aprovado','Preparando envio','Pronto para envio'];
-const NP={f:{meses:6,campo:'prevista',sits:NP_SITS0.slice(),per:perNovo('sem')},ap:null,q:'',dados:null,ord:{k:'prod',d:-1}};
+const NP_CPS=[['prevista','Data prevista de entrega'],['pedido','Data do pedido']];
+const cpRot=c=>{c=c||[];const l=NP_CPS.filter(x=>c.includes(x[0])).map(x=>x[1]);return l.length?l.join(' + '):'Data prevista de entrega';};
+const NP={f:{meses:6,campos:['prevista'],sits:NP_SITS0.slice(),per:perNovo('sem')},ap:null,q:'',dados:null,ord:{k:'prod',d:-1}};
 const npMes=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-n);return d.toISOString().slice(0,7);};
 const npBate=(txt,q)=>{const t=semAc(txt);return semAc(q).split(/\s+/).filter(Boolean).every(w=>t.includes(w));};
 async function npCarregar(ap){
-  const fx=perFaixa(ap.per),campo=ap.campo||ap.per.campo||'prevista';
+  const fx=perFaixa(ap.per),campo=(ap.campos||[])[0]||'prevista';
   const deM=npMes(ap.meses)+'-01',ateM=perAdd(npMes(0)+'-01',-1);          /* meses fechados */
   const iniMes=npMes(0)+'-01',hoje=perHoje();
   if(N.teste){const ps=N.produtos();const peds=[],itens=[];ps.forEach((p,i)=>{if(i%3)return;const id='T'+i;peds.push({id,numero:String(68000+i),cliente:'Cliente teste '+i,data_prevista:perAdd(hoje,i%5),situacao:'Aprovado'});itens.push({pedido_id:id,sku:p.codigo,qtd:10+i*4});});
@@ -1004,7 +1006,7 @@ function npPop(ancora,html){
 const npUn=p=>/\bFD\b|FARDO/i.test(String(p&&p.descricao||''))?'fd':'cx';
 async function telaNecProd(){
   /* v325: a data que o período usa nasce da regra de Configurações › Vendas; quem mexer no filtro escolhe outra */
-  if(!NP.ap){if(!NP.f.campo){const c=N.cfgVendas?N.cfgVendas():{};NP.f.campo=c.reservaPor==='ped'?'pedido':'prevista';}
+  if(!NP.ap){if(!(NP.f.campos||[]).length){const c=N.cfgVendas?N.cfgVendas():{};NP.f.campos=[c.reservaPor==='ped'?'pedido':'prevista'];}
     NP.ap=JSON.parse(JSON.stringify(NP.f));}
   if(!NP.dados){
     /* atualizando: a tabela continua na tela, com o aviso no alto; só a primeira leitura mostra a tela vazia */
@@ -1013,15 +1015,17 @@ async function telaNecProd(){
     else $('app').innerHTML='<div class="vazio">Lendo pedidos…</div>';try{NP.dados=await npCarregar(NP.ap);}catch(e){NP.dados={peds:[],itens:[],soma:{},mes:{},erro:e.message};}}
   const D=NP.dados,ap=NP.ap,fx=perFaixa(ap.per);const sal=N.saldos();
   const ops=(N.opsAbertas?N.opsAbertas(fx.de,fx.ate):[]);
-  /* a data que vale para o pedido entrar no período */
-  const npData=p=>ap.campo==='pedido'?(p.data_pedido||p.data_prevista||'')
-                                      :(p.data_prevista||p.data_pedido||'');
-  /* pedido em aberto é dívida com o cliente: conta tudo o que vence ATÉ o fim do
-     período, inclusive o que já venceu antes dele. Cortar pelo início do período
-     escondia pedido atrasado, que é justamente o que mais precisa produzir. */
-  const noPer=p=>{if(!fx.ate)return true;const d=npData(p);if(!d)return true;return d<=fx.ate;};
-  const pedPor={};let semPrev=0;
-  D.peds.filter(noPer).forEach(p=>{pedPor[p.id]=p;if(!p.data_prevista)semPrev++;});
+  /* v6.2.4: o pedido entra pelas datas que ESTÃO MARCADAS em Data a considerar.
+     Nada de completar com a outra data por conta própria: marcou só data prevista,
+     quem não tem data prevista fica de fora e a tela diz quantos ficaram. */
+  const npCps=(ap.campos&&ap.campos.length)?ap.campos:['prevista'];
+  const npD1=(p,c)=>c==='pedido'?(p.data_pedido||''):(p.data_prevista||'');
+  const npData=p=>{for(const c of npCps){const d=npD1(p,c);if(d)return d;}return '';};
+  /* pedido em aberto é dívida com o cliente: conta o que vence até o fim do período,
+     inclusive o que já venceu antes dele. É o atrasado que mais precisa produzir. */
+  const noPer=p=>{if(!fx.ate)return true;return npCps.some(c=>{const d=npD1(p,c);return d&&d<=fx.ate;});};
+  const pedPor={};let foraSem=0;
+  D.peds.forEach(p=>{if(noPer(p))pedPor[p.id]=p;else if(!npCps.some(c=>npD1(p,c)))foraSem++;});
   const entPor={};D.itens.forEach(it=>{const p=pedPor[it.pedido_id];if(!p)return;(entPor[it.sku]||(entPor[it.sku]=[])).push({...p,qtd:it.qtd});});
   const opPor={};ops.forEach(o=>(opPor[o.codigo]||(opPor[o.codigo]=[])).push(o));
   const dias=new Date().getDate(),dm=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
@@ -1041,16 +1045,15 @@ async function telaNecProd(){
   ${D.erro?`<div class="aviso">⚠ <div>Não consegui ler os pedidos: ${esc(D.erro)}</div></div>`:''}
   <div class="nparm">
     <div><label>Período (pedidos e OPs)</label>${perBotao('npPer',f.per)}</div>
-    <div><label>Data a considerar</label><select class="btn" id="npCampo" style="height:38px">
-      <option value="prevista" ${f.campo!=='pedido'?'selected':''}>Data prevista de entrega</option>
-      <option value="pedido" ${f.campo==='pedido'?'selected':''}>Data do pedido</option></select></div>
+    <div class="rel"><label>Data a considerar</label><button class="btn" id="npCpB" type="button">${cpRot(f.campos)} ▾</button>
+      <div class="npsit" id="npCp" hidden>${NP_CPS.map(([v,r])=>`<label class="chk3"><input type="checkbox" data-nc="${v}" ${(f.campos||[]).includes(v)?'checked':''}> ${r}</label>`).join('')}</div></div>
     <div><label>Histórico de venda dos últimos</label><span class="l"><input id="npM" value="${f.meses}" style="width:56px"> <span class="k">mês(es)</span></span></div>
     <div class="rel"><label>Considerar nas saídas</label><button class="btn" id="npSitB" type="button">${f.sits.length===SITS.slice(0,6).length?'Todas as situações':f.sits.length?f.sits.map(sitNome).join(', '):'Nenhuma'} ▾</button>
       <div class="npsit" id="npSit" hidden>${SITS.slice(0,6).map(x=>`<label class="chk3"><input type="checkbox" data-ns="${esc(x[0])}" ${f.sits.includes(x[0])?'checked':''}> ${esc(x[1])}</label>`).join('')}</div></div>
     <div style="margin-left:auto;align-self:flex-end"><button class="btn ${mudou?'pri':''}" id="npAtu">Gerar</button>${mudou?'<div class="k" style="font-size:11.5px;margin-top:3px">os filtros mudaram: clique em Gerar</div>':''}</div></div>
   <div class="barra"><div class="busca">⌕<input id="npQ" placeholder="Produto, código ou tanque (com ou sem acento)" value="${esc(NP.q)}"></div>
-    <span class="k" style="margin-left:10px">${ap.per.m==='sem'?'Todos os pedidos e OPs em aberto':'Pedidos que vencem até '+esc(perBr(perFaixa(ap.per).ate))+' e OPs de '+esc(perRotulo(ap.per))+' · por '+(ap.campo==='pedido'?'data do pedido':'data prevista')}</span>
-    ${semPrev?`<span class="npsp" title="O Tiny não preencheu a data prevista nesses pedidos. Eles continuam contando, pela data do pedido.">${semPrev} pedido${semPrev>1?'s':''} sem data prevista</span>`:''}</div>
+    <span class="k" style="margin-left:10px">${ap.per.m==='sem'?'Todos os pedidos e OPs em aberto':'Pedidos que vencem até '+esc(perBr(perFaixa(ap.per).ate))+' e OPs de '+esc(perRotulo(ap.per))+' · por '+cpRot(npCps).toLowerCase()}</span>
+    ${foraSem?`<span class="npsp" title="Pedido só entra pela data que está marcada em Data a considerar. Para trazer estes, marque também a outra data.">${foraSem} pedido${foraSem>1?'s':''} de fora, sem ${cpRot(npCps).toLowerCase()}</span>`:''}</div>
   <div class="rolx"><table class="tv"><thead><tr>${th('nome','Produto')}${th('ent','Pedidos a entregar','text-align:right')}${th('fis','Estoque físico','text-align:right')}${th('emp','Produção prevista','text-align:right')}${th('virt','Estoque virtual','text-align:right')}${th('media','Venda média/mês','text-align:right')}${th('noMes','Vendido no mês','text-align:right')}${th('min','Estoque mínimo','text-align:right')}${th('prod','Produzir','text-align:right')}</tr></thead><tbody>
   ${L.map((l,i)=>`<tr><td><b>${esc(l.p.descricao)}</b><small>${esc(l.p.codigo)} · ${esc(l.p.tanque||'')}</small></td>
     <td class="n">${l.ent?`<a class="nplk" data-npe="${i}">${nf(l.ent)}</a><small>${l.npd} pedido${l.npd>1?'s':''}</small>`:'—'}</td>
@@ -1058,13 +1061,20 @@ async function telaNecProd(){
     <td class="n" style="font-weight:700">${nf(l.virt)}</td>
     <td class="n">${nf(Math.round(l.media))} ${npUn(l.p)}</td><td class="n">${nf(l.noMes)}<small>proj. ${nf(Math.round(l.proj))}</small></td><td class="n">${l.min?nf(l.min):'—'}</td>
     <td class="n" style="${l.prod?'color:var(--danger);font-weight:700':'color:var(--ink3)'}">${l.prod?nf(l.prod)+' '+npUn(l.p):'—'}${l.prod?`<small>${nf(Math.round(l.lit))} litros</small>`:''}</td></tr>`).join('')}</tbody></table></div>
-  <div class="leg"><b>Pedidos a entregar</b>: pedidos nas situações marcadas que vencem até o fim do período, incluindo os que já venceram antes dele (clique no número para ver quais). Pedido sem data prevista entra pela data do pedido; sem nenhuma das duas, entra sempre. <b>Produção prevista</b>: OPs ainda não concluídas, programadas até o fim do período (clique para ver quais).
+  <div class="leg"><b>Pedidos a entregar</b>: pedidos nas situações marcadas que vencem até o fim do período, incluindo os que já venceram antes dele (clique no número para ver quais). O pedido entra pelas datas marcadas em <b>Data a considerar</b>: marcando só a data prevista, pedido sem data prevista fica de fora e a tela avisa quantos. <b>Produção prevista</b>: OPs ainda não concluídas, programadas até o fim do período (clique para ver quais).
   <b>Estoque virtual</b> = estoque físico + produção prevista. <b>Produzir</b> = pedidos a entregar − estoque virtual; embaixo, os litros de granel.
   <b>Venda média/mês</b> = o que foi entregue (faturado, enviado ou entregue) nos últimos ${ap.meses} mês(es) fechados ÷ ${ap.meses}. <b>Vendido no mês</b>: entregue neste mês até hoje, com a projeção para o mês.</div>
   <div class="rodfix"><div><b>${L.filter(l=>l.prod).length}</b><span>produtos para produzir</span></div><div><b>${nf(L.reduce((s,l)=>s+l.prod,0))}</b><span>caixas</span></div><div><b>${nf(Math.round(L.reduce((s,l)=>s+l.lit,0)))}</b><span>litros</span></div></div>`;
   document.querySelectorAll('[data-o]').forEach(h=>h.onclick=()=>{const k=h.dataset.o;NP.ord=NP.ord.k===k?{k,d:-NP.ord.d}:{k,d:k==='nome'?1:-1};telaNecProd();});
   $('npPer').onclick=ev=>{ev.stopPropagation();abrirPeriodo(ev.currentTarget,NP.f.per,{prev:true},st=>{NP.f.per=st;telaNecProd();});};
-  $('npCampo').onchange=e=>{NP.f.campo=e.target.value;telaNecProd();};
+  $('npCpB').onclick=ev=>{ev.stopPropagation();const p=$('npCp');p.hidden=!p.hidden;};
+  document.querySelectorAll('[data-nc]').forEach(i=>i.onchange=()=>{
+    const m=[...document.querySelectorAll('[data-nc]')].filter(x=>x.checked).map(x=>x.dataset.nc);
+    if(!m.length){i.checked=true;return;}            /* sempre pelo menos uma data */
+    NP.f.campos=NP_CPS.map(x=>x[0]).filter(v=>m.includes(v));
+    $('npCpB').textContent=cpRot(NP.f.campos)+' ▾';$('npAtu').classList.add('pri');});
+  document.addEventListener('click',function fc(ev){const p=$('npCp');if(!p){document.removeEventListener('click',fc);return;}
+    if(!p.hidden&&!p.contains(ev.target)&&ev.target.id!=='npCpB'){p.hidden=true;telaNecProd();document.removeEventListener('click',fc);}});
   $('npM').onchange=e=>{NP.f.meses=Math.max(1,Math.min(24,+e.target.value||6));telaNecProd();};
   $('npSitB').onclick=ev=>{ev.stopPropagation();const p=$('npSit');p.hidden=!p.hidden;};
   document.querySelectorAll('[data-ns]').forEach(i=>i.onchange=()=>{NP.f.sits=[...document.querySelectorAll('[data-ns]')].filter(x=>x.checked).map(x=>x.dataset.ns);
@@ -1107,7 +1117,7 @@ function telaCfgVendas(){
   document.querySelectorAll('[data-rfx]').forEach(b=>b.onclick=()=>{const R=(c.repFixo||[]).slice();R.splice(+b.dataset.rfx,1);rfSalva(R);toast('Tirado.');});
   if($('rfAdd'))$('rfAdd').onclick=()=>{const cli=$('rfCli').value.trim(),doc=$('rfDoc').value.trim(),rp=$('rfRep').value.trim();if(!(cli||doc)||!rp)return toast('Diga o cliente e o representante.',true);rfSalva((c.repFixo||[]).concat([{cliente:cli,doc,rep:rp}]));toast(`Pedidos de "${cli||doc}" passam a contar para ${rp}.`);};
   if(!(PF.vend||[]).length)pfVendedores().then(l=>{PF.vend=l;const d=$('rfReps');if(d)d.innerHTML=l.map(x=>`<option value="${esc(x.nome)}">`).join('');});
-  document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{try{N.salvarCfgVendas({reservaPor:b.dataset.rp});NP.ap=null;NP.f.campo='';NP.dados=null;
+  document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{try{N.salvarCfgVendas({reservaPor:b.dataset.rp});NP.ap=null;NP.f.campos=[];NP.dados=null;
     toast('A reserva agora conta pela '+(b.dataset.rp==='prev'?'data prevista':'data do pedido')+'.');}catch(e){toast(e.message,true);}telaCfgVendas();});
 }
 
