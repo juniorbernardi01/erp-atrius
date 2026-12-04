@@ -1,12 +1,14 @@
 {
- "v": "v624",
- "versao": "6.2.4",
+ "v": "v625",
+ "versao": "6.2.5",
  "data": "04/12/2026",
- "titulo": "Necessidade de produção: a data a considerar passou a ser escolha, não mistura",
+ "titulo": "Necessidade de produção: o total e o urgente na mesma linha",
  "notas": [
-  "Corrigido o que o v623 fez errado: ele completava o pedido sem data prevista com a data do pedido por conta própria. Com Data prevista marcada, a lista vinha cheia de 'sem data prevista' e o período perdia o sentido.",
-  "Data a considerar virou caixas de seleção: Data prevista de entrega e Data do pedido. O pedido entra pela data que está marcada. Marcando as duas, entra por qualquer uma das duas, que é o cruzamento.",
-  "Marcando só a data prevista, quem não tem data prevista fica de fora e a tela avisa, ao lado do período, quantos pedidos ficaram.",
-  "Pedido em aberto continua contando como dívida: entram os que vencem até o fim do período, inclusive os que já venceram antes dele."
+  "O período deixou de cortar a lista. Todo pedido em aberto conta no total a entregar, com data ou sem data, porque é a dívida com o cliente e é dela que sai o quanto produzir.",
+  "Nova coluna Urgente: a parte desse total que já tem data dentro do período. É o que entra primeiro na fila da programação. Clicando, aparecem os pedidos com as duas datas.",
+  "Produzir continua saindo do total: pedidos a entregar menos estoque virtual. Precisa 500, tem 400 em casa, produz 100, e a coluna Urgente diz quanto desses 500 já tem data marcada.",
+  "Produção prevista passou a contar todas as OPs em aberto, não só as do período, para casar com o total de pedidos. Antes o período escondia OP e inflava o Produzir.",
+  "Data a considerar são caixas de seleção: Data prevista de entrega e Data do pedido. Elas definem o que conta como urgente, não o que entra na lista.",
+  "A tela avisa quantos pedidos estão sem data prevista no Tiny. Eles contam no total e não aparecem como urgentes."
  ]
 }
