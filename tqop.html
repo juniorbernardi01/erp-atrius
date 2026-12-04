@@ -1121,15 +1121,15 @@ function abrirForm(t,aba,lk){const l=loteDe(t,lk);if(!l)return toast('Sem lote n
     ${(l.mp||[]).map((m,i)=>{const v=r.itens[m.nome]||{};
       const est=(m.estoque==null)?'<small class="estq sem">estoque: sem leitura</small>'
         :`<small class="estq ${m.sit==='falta'?'falta':m.sit==='aperto'?'aperto':'ok'}">estoque: ${nl(m.estoque)} ${esc(m.un)}${m.sit==='falta'?' · falta':m.sit==='aperto'?' · apertado':''}</small>`;
-      return `<tr class="${v.ok?'okr':''}"><td>${esc(m.nome)}${m.sku?`<small>${esc(m.sku)}</small>`:''}${est}</td><td class="m">${nl(m.kg)} ${esc(m.un)}</td><td><input class="in" inputmode="decimal" data-i="${i}" data-c="kg" value="${esc(v.kg||'')}" placeholder="kg" ${v.ok?'disabled':''}></td><td><input class="in" data-i="${i}" data-c="lote" value="${esc(v.lote||'')}" placeholder="lote" ${v.ok?'disabled':''}></td><td><span class="ck ${v.ok?'on':''}" data-k="${i}">${v.ok?'✓':''}</span></td></tr>`;}).join('')||'<tr><td colspan="5" style="color:var(--ink3)">Este produto não tem formulação cadastrada.</td></tr>'}
+      return `<tr class="${v.ok?'okr':''}"><td>${esc(m.nome)}${m.sku?`<small>${esc(m.sku)}</small>`:''}${est}</td><td class="m">${nl(m.kg)} ${esc(m.un)}</td><td><input class="in" inputmode="decimal" data-i="${i}" data-c="kg" value="${esc(v.kg||'')}" placeholder="kg"></td><td><input class="in" data-i="${i}" data-c="lote" value="${esc(v.lote||'')}" placeholder="lote"></td><td><span class="ck ${v.ok?'on':''}" data-k="${i}">${v.ok?'✓':''}</span></td></tr>`;}).join('')||'<tr><td colspan="5" style="color:var(--ink3)">Este produto não tem formulação cadastrada.</td></tr>'}
     ${pend.map(a=>{const v=r.aj[a.i]||{};return `<tr class="ajr"><td><b class="ajn">${esc(a.nome)}</b><small>pedido por ${esc(a.por||'')}${a.obs?' · '+esc(a.obs):''}</small></td><td class="m">${nl(a.kg)} ${esc(a.un||'kg')}</td><td><input class="in" inputmode="decimal" data-aj="${a.i}" data-c="kg" value="${esc(v.kg||'')}" placeholder="kg" ${v.ok?'disabled':''}></td><td><input class="in" data-aj="${a.i}" data-c="lote" value="${esc(v.lote||'')}" placeholder="lote" ${v.ok?'disabled':''}></td><td><span class="ck ${v.ok?'on':''}" data-akj="${a.i}">${v.ok?'✓':''}</span></td></tr>`;}).join('')}
     ${feitos.map(a=>`<tr class="okr"><td>${esc(a.nome)}<small>ajuste lançado às ${esc(a.lanc.h||'')} · ${esc(a.lanc.q||'')}</small></td><td class="m">${nl(a.kg)} ${esc(a.un||'kg')}</td><td class="m">${nl(a.lanc.kg)}</td><td class="m">${esc(a.lanc.lote||'—')}</td><td><span class="ck on">✓</span></td></tr>`).join('')}
     ${r.ext.map((a,j)=>`<tr class="ajr"><td><b class="ajn">${esc(a.nome)}</b><small>MP de ajuste</small></td><td class="m">—</td><td><input class="in" inputmode="decimal" data-ex="${j}" data-c="kg" value="${esc(a.kg||'')}" placeholder="kg"></td><td><input class="in" data-ex="${j}" data-c="lote" value="${esc(a.lote||'')}" placeholder="lote"></td><td><span class="ck" data-exx="${j}" title="tirar">×</span></td></tr>`).join('')}
     ${modoAj||ehAmanha()?'':`<tr class="addr"><td colspan="5"><span class="addaj" id="fAj">+ MP de ajuste</span></td></tr>`}
-    </tbody></table><div class="fdica">Para cada matéria-prima: digite o <b>lote</b> e o <b>peso que você separou</b> (o da balança) e toque no ✓. A linha fica riscada. Tocou errado? Toque no ✓ de novo para desfazer.</div></div>
+    </tbody></table><div class="fdica">Para cada matéria-prima: digite o <b>lote</b> e o <b>peso que você separou</b> (o da balança) e toque no ✓ para confirmar. A linha fica riscada. Pode corrigir quando quiser: mexeu no que digitou, o ✓ sai e você confirma de novo.</div></div>
       <div class="bfoot">${(()=>{const fm=tot-ok;
         if(l.tq&&l.tq.sepFechou)return `<span class="bft ok">Separação concluída${l.tq.sepPor?' por '+esc(l.tq.sepPor):''}${l.tq.sepH?' às '+esc(l.tq.sepH):''}</span>`;
-        return `<span class="bft ${fm?'':'ok'}">${fm?('Falta'+(fm>1?'m ':' ')+fm+' matéria'+(fm>1?'s':'')+'-prima'+(fm>1?'s':'')):'Todas separadas'}</span><span style="flex:1"></span>
+        return `<span class="bft ${fm?'':'ok'}" id="fSepTx">${fm?('Falta'+(fm>1?'m ':' ')+fm+' matéria'+(fm>1?'s':'')+'-prima'+(fm>1?'s':'')):'Todas separadas'}</span><span style="flex:1"></span>
           <div class="acao ${modoAj?'mau':(fm?'go':'fim')}" id="fS">${modoAj?'Lançar ajuste':(fm?'Salvar':'Concluir separação')}</div>`;})()}</div></div>
   <div class="box"><h3>Modo de Fazer <span>${s==='prep'&&proc.length?'passo '+Math.min(l.passo+1,proc.length)+' de '+proc.length:'começa no Iniciar preparo'}</span></h3><div class="bb"><ol class="modo">${proc.map((p,i)=>`<li class="${i<l.passo?'feito':''}" data-p="${i}"><em>${i<l.passo?'✓':i+1}</em><div>${esc(p)}</div></li>`).join('')||'<li style="color:var(--ink3)">Sem modo de fazer cadastrado para este produto.</li>'}</ol></div>
       ${proc.length&&!futuro?`<div class="bfoot">${(()=>{const fp=Math.max(0,proc.length-l.passo);
@@ -1147,19 +1147,21 @@ function abrirForm(t,aba,lk){const l=loteDe(t,lk);if(!l)return toast('Sem lote n
     m.querySelector('#sxD').onclick=()=>{m.classList.remove('on');sai();};
     m.querySelector('#sxS').onclick=()=>{m.classList.remove('on');f.querySelector('#fS').click();};};
   const nomes=(l.mp||[]).map(m=>m.nome);
+  /* v6.2.8: o ✓ é sempre do operador. Digitar nunca marca sozinho nem trava o campo.
+     Mexeu numa linha já confirmada: o ✓ sai e ele confirma de novo. */
+  const rodape=()=>{const okN=Object.values(r.itens).filter(v=>v.ok).length,fm=tot-okN;
+    const tx=f.querySelector('#fSepTx');if(tx){tx.textContent=fm?('Falta'+(fm>1?'m ':' ')+fm+' matéria'+(fm>1?'s':'')+'-prima'+(fm>1?'s':'')):'Todas separadas';tx.classList.toggle('ok',!fm);}
+    const bt=f.querySelector('#fS');if(bt&&!modoAj){bt.textContent=fm?'Salvar':'Concluir separação';bt.classList.toggle('fim',!fm);bt.classList.toggle('go',!!fm);}
+    const sm=f.querySelector('.fh small');if(sm)sm.textContent=sm.textContent.replace(/\d+ de \d+ separadas/,okN+' de '+tot+' separadas');};
   f.querySelectorAll('input[data-i]').forEach(e=>e.oninput=()=>{
     const i=+e.dataset.i, v=r.itens[nomes[i]];
     v[e.dataset.c]=e.value;
-    const cheio=String(v.kg||'').trim()&&String(v.lote||'').trim();
-    if(!cheio)delete v.semAuto;                      /* esvaziou: pode voltar a marcar sozinho */
-    if(cheio&&!v.ok&&!v.semAuto){                    /* peso e lote preenchidos: marca sozinho */
-      v.ok=true;const kb=!!KB.on;abrirForm(t,aba,lk);
-      if(kb){const al=document.activeElement;if(al&&al.blur)al.blur();}
-      toast(nomes[i]+' conferida.');}});
+    if(v.ok){v.ok=false;const trEl=e.closest('tr');if(trEl)trEl.classList.remove('okr');
+      const ck=f.querySelector(`[data-k="${i}"]`);if(ck){ck.classList.remove('on');ck.textContent='';}
+      rodape();}});
   f.querySelectorAll('input[data-aj]').forEach(e=>e.oninput=()=>{(r.aj[e.dataset.aj]||(r.aj[e.dataset.aj]={}))[e.dataset.c]=e.value;});
   f.querySelectorAll('input[data-ex]').forEach(e=>e.oninput=()=>{r.ext[+e.dataset.ex][e.dataset.c]=e.value;});
   f.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{const i=+c.dataset.k,v=r.itens[nomes[i]];
-    if(v.ok)v.semAuto=true;else delete v.semAuto;
     if(!v.ok){
       /* v419: o peso não é mais preenchido sozinho: o operador digita o que separou de verdade */
       const foco=c2=>{const e=$('fForm').querySelector(`input[data-i="${i}"][data-c="${c2}"]`);if(e){e.classList.add('falta');e.focus();setTimeout(()=>e.classList.remove('falta'),1600);}};
@@ -1169,7 +1171,7 @@ function abrirForm(t,aba,lk){const l=loteDe(t,lk);if(!l)return toast('Sem lote n
       if(!String(v.kg||'').trim()){toast('Digite o peso que você separou de '+nomes[i]+' antes do ✓.');return foco('kg');}}
     v.ok=!v.ok;
     const kb=!!KB.on;abrirForm(t,aba,lk);
-    if(kb){const nx=[...$('fForm').querySelectorAll('input[data-i]')].find(e=>!e.disabled&&!e.value);if(nx)nx.focus();}});
+    if(kb){const nx=[...$('fForm').querySelectorAll('input[data-i]')].find(e=>!e.value);if(nx)nx.focus();}});
   f.querySelectorAll('[data-akj]').forEach(c=>c.onclick=()=>{const v=r.aj[c.dataset.akj]||(r.aj[c.dataset.akj]={});if(!v.ok&&(!v.kg||(D&&D.rastro&&!v.lote)))return toast(D&&D.rastro?'Preencha o lote e o peso do ajuste.':'Preencha o peso do ajuste.');v.ok=!v.ok;abrirForm(t,aba,lk);});
   f.querySelectorAll('[data-exx]').forEach(c=>c.onclick=()=>{r.ext.splice(+c.dataset.exx,1);abrirForm(t,aba,lk);});
   if(f.querySelector('#fAj'))f.querySelector('#fAj').onclick=()=>escolherMP('MP de ajuste',x=>{r.ext.push({nome:x.nome,sku:x.sku,lote:'',kg:''});abrirForm(t,aba,lk);});
@@ -1181,22 +1183,9 @@ function abrirForm(t,aba,lk){const l=loteDe(t,lk);if(!l)return toast('Sem lote n
     if(modoAj){const falta=pend.filter(a=>!(r.aj[a.i]&&r.aj[a.i].ok));if(falta.length)return toast('Lance o lote e o peso do ajuste pedido e toque no ✓.');
       return pedirPin(t.id+' · Lançar ajuste',pin=>{if(exec(t,'ajLanc',pin,{itens:pend.map(a=>({i:a.i,lote:r.aj[a.i].lote,kg:r.aj[a.i].kg}))})){delete RASC[l.k];f.classList.remove('on');}});}
     const ex=r.ext.filter(a=>a.nome&&a.kg);if(r.ext.length&&(ex.length!==r.ext.length||(D&&D.rastro&&ex.some(a=>!a.lote))))return toast('Preencha '+(D&&D.rastro?'o lote e ':'')+'o peso da MP de ajuste (ou tire a linha).');
-    /* linha começada e não fechada: não grava pela metade */
-    const meio=nomes.map((n,i)=>({i,n,v:r.itens[n]||{}}))
-      .filter(z=>!z.v.ok&&((z.v.kg&&String(z.v.kg).trim())||(z.v.lote&&String(z.v.lote).trim())));
-    if(meio.length){
-      const z=meio[0],falta=[];
-      if(!(z.v.kg&&String(z.v.kg).trim()))falta.push('o peso');
-      if(!(z.v.lote&&String(z.v.lote).trim()))falta.push('o lote');
-      const alvo=f.querySelector(`input[data-i="${z.i}"][data-c="${(z.v.kg&&String(z.v.kg).trim())?'lote':'kg'}"]`);
-      if(alvo){alvo.classList.add('falta');alvo.focus();setTimeout(()=>alvo.classList.remove('falta'),1800);}
-      const ck=f.querySelector(`[data-k="${z.i}"]`);
-      if(ck){ck.classList.add('falta');setTimeout(()=>ck.classList.remove('falta'),1800);}
-      return toast('Conclua o preenchimento de '+z.n+': falta'+(falta.length>1?'m ':' ')
-        +(falta.join(' e ')||'')+(falta.length?' e ':'')+'tocar no ✓.');}
-    const meioAj=Object.keys(r.aj).map(i=>({i,v:r.aj[i]||{}}))
-      .filter(z=>!z.v.ok&&((z.v.kg&&String(z.v.kg).trim())||(z.v.lote&&String(z.v.lote).trim())));
-    if(meioAj.length)return toast('Conclua o preenchimento da MP de ajuste e toque no ✓.');
+    /* v6.2.8: salva do jeito que estiver. Linha digitada e ainda sem o ✓ fica guardada
+       como rascunho e volta quando abrir de novo; ela só não conta como separada. */
+    const semCk=nomes.filter(n=>{const v=r.itens[n]||{};return !v.ok&&(String(v.kg||'').trim()||String(v.lote||'').trim());}).length;
     const feitos2=Object.values(r.itens).filter(v=>v.ok).length;
     const faltaMP=Math.max(0,tot-feitos2);
     const fecha=()=>{delete RASC[l.k];kbFecha();f.classList.remove('on');atualiza();desenha();};
@@ -1205,7 +1194,7 @@ function abrirForm(t,aba,lk){const l=loteDe(t,lk);if(!l)return toast('Sem lote n
          E fecha a tela, porque o operador vai cuidar de outro tanque. */
       const res=N.tqAcao(l.k,'sep',{itens:r.itens,total:tot,parcial:true,quem:OPER});
       if(res&&res.erro)return toast(res.erro);
-      toast('Salvo. Ainda falta'+(faltaMP>1?'m ':' ')+faltaMP+' matéria'+(faltaMP>1?'s':'')+'-prima'+(faltaMP>1?'s':''));
+      toast('Salvo. Ainda falta'+(faltaMP>1?'m ':' ')+faltaMP+' matéria'+(faltaMP>1?'s':'')+'-prima'+(faltaMP>1?'s':'')+(semCk?' ('+semCk+' digitada'+(semCk>1?'s':'')+' sem o ✓)':''));
       r.ini=JSON.stringify([r.itens,r.aj,r.ext]);
       return fecha();}
     /* todas separadas: o PIN assina o fechamento da separação */

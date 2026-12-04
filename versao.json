@@ -1,11 +1,12 @@
 {
- "v": "v627",
- "versao": "6.2.7",
+ "v": "v628",
+ "versao": "6.2.8",
  "data": "04/12/2026",
- "titulo": "PARADA DE EMERGENCIA 2: acerto automatico de materia-prima desligado",
+ "titulo": "Tablet dos tanques: o check volta a ser do operador e salvar pela metade",
  "notas": [
-  "O acerto automatico da materia-prima quando a OP muda rodava em todos os aparelhos ao mesmo tempo: cada um mandava a diferenca por conta propria, um corrigia a correcao do outro e a quantidade crescia a cada volta. Era o motor do laco de 03/12 e 04/12.",
-  "Esse acerto automatico fica desligado. O acerto pelo volume feito por uma pessoa continua funcionando.",
-  "Nenhum lancamento e apagado por esta versao."
+  "Na separação, digitar peso e lote não marca mais o ✓ sozinho nem trava o campo. O operador digita e toca no ✓ para confirmar.",
+  "Os campos ficam sempre liberados. Mexeu numa linha já confirmada, o ✓ sai e o operador confirma de novo.",
+  "Salvar pela metade funciona do jeito que estiver: linha digitada e ainda sem o ✓ fica guardada e volta quando abrir de novo. Antes o sistema recusava dizendo para concluir o preenchimento.",
+  "O layout e os dois botões, um em cada bloco, seguem como estavam."
  ]
 }
