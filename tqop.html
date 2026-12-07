@@ -178,6 +178,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}.t th{font:600 10.5px
 .bfoot{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);background:var(--card);flex:none}
 .bfoot .bft{font:700 13.5px var(--font);color:var(--lar)}
 .bfoot .bft.ok{color:var(--bok)}
+.full .ff .bft{font:700 13.5px var(--font);color:var(--lar);align-self:center}.full .ff .bft.ok{color:var(--bok)}.full .ff .bft.sep{color:var(--ink3)}
 .bfoot .acao{height:52px;padding:0 22px;font-size:17px}
 .bfoot .acao.go{background:var(--baz);color:#fff}
 .bfoot .acao.fim{background:var(--bok);color:#fff}
@@ -1116,6 +1117,11 @@ function abrirForm(t,aba,lk){const l=loteDe(t,lk);if(!l)return toast('Sem lote n
   const feitos=(l.ajPed||[]).filter(a=>a.lanc);
   const proc=l.proc||[];
   const tot=(l.mp||[]).length,ok=Object.values(r.itens).filter(v=>v.ok).length;
+  const estadoConc=()=>{const okN=Object.values(r.itens).filter(v=>v.ok).length,fm=Math.max(0,tot-okN);
+    const sepF=!!(l.tq&&l.tq.sepFechou),temP=!!(proc.length&&!futuro),procF=!!(l.tq&&l.tq.procFechou);
+    const fp=temP?Math.max(0,proc.length-l.passo):0;
+    const sepOk=sepF||(tot>0&&!fm),procOk=!temP||procF||!fp;
+    return {fm,fp,sepF,procF,temP,sepOk,procOk,pode:sepOk&&procOk&&!(sepF&&(!temP||procF)),tudoF:sepF&&(!temP||procF)};};
   f.innerHTML=`<div class="fh"><b>Formulação e Modo de Fazer · ${esc(l.p)}</b><small>${futuro?'Adiantando a separação · ':''}${esc(t.id)}${l.lote?' · lote '+esc(l.lote):''} · ${nl(l.vol)} L · ${ok} de ${tot} separadas</small><div class="acao sec ico fhcalc" data-calc title="Calculadora">${ICALC}</div><span class="x" id="fX">×</span></div>
   <div class="fb"><div class="box"><h3>Separação das matérias-primas <span>previsto para ${nl(l.vol)} L · água não pesa: completa no tanque</span></h3><div class="bb"><table class="t form"><thead><tr><th>Matéria-prima</th><th>Previsto</th><th>Separado</th><th>Lote da MP</th><th></th></tr></thead><tbody>
     ${(l.mp||[]).map((m,i)=>{const v=r.itens[m.nome]||{};
@@ -1127,16 +1133,21 @@ function abrirForm(t,aba,lk){const l=loteDe(t,lk);if(!l)return toast('Sem lote n
     ${r.ext.map((a,j)=>`<tr class="ajr"><td><b class="ajn">${esc(a.nome)}</b><small>MP de ajuste</small></td><td class="m">—</td><td><input class="in" inputmode="decimal" data-ex="${j}" data-c="kg" value="${esc(a.kg||'')}" placeholder="kg"></td><td><input class="in" data-ex="${j}" data-c="lote" value="${esc(a.lote||'')}" placeholder="lote"></td><td><span class="ck" data-exx="${j}" title="tirar">×</span></td></tr>`).join('')}
     ${modoAj||ehAmanha()?'':`<tr class="addr"><td colspan="5"><span class="addaj" id="fAj">+ MP de ajuste</span></td></tr>`}
     </tbody></table><div class="fdica">Para cada matéria-prima: digite o <b>lote</b> e o <b>peso que você separou</b> (o da balança) e toque no ✓ para confirmar. A linha fica riscada. Pode corrigir quando quiser: mexeu no que digitou, o ✓ sai e você confirma de novo.</div></div>
-      <div class="bfoot">${(()=>{const fm=tot-ok;
-        if(l.tq&&l.tq.sepFechou)return `<span class="bft ok">Separação concluída${l.tq.sepPor?' por '+esc(l.tq.sepPor):''}${l.tq.sepH?' às '+esc(l.tq.sepH):''}</span>`;
-        return `<span class="bft ${fm?'':'ok'}" id="fSepTx">${fm?('Falta'+(fm>1?'m ':' ')+fm+' matéria'+(fm>1?'s':'')+'-prima'+(fm>1?'s':'')):'Todas separadas'}</span><span style="flex:1"></span>
-          <div class="acao ${modoAj?'mau':(fm?'go':'fim')}" id="fS">${modoAj?'Lançar ajuste':(fm?'Salvar':'Concluir separação')}</div>`;})()}</div></div>
+</div>
   <div class="box"><h3>Modo de Fazer <span>${s==='prep'&&proc.length?'passo '+Math.min(l.passo+1,proc.length)+' de '+proc.length:'começa no Iniciar preparo'}</span></h3><div class="bb"><ol class="modo">${proc.map((p,i)=>`<li class="${i<l.passo?'feito':''}" data-p="${i}"><em>${i<l.passo?'✓':i+1}</em><div>${esc(p)}</div></li>`).join('')||'<li style="color:var(--ink3)">Sem modo de fazer cadastrado para este produto.</li>'}</ol></div>
-      ${proc.length&&!futuro?`<div class="bfoot">${(()=>{const fp=Math.max(0,proc.length-l.passo);
-        if(l.tq&&l.tq.procFechou)return `<span class="bft ok">Modo de fazer concluído${l.tq.procPor?' por '+esc(l.tq.procPor):''}${l.tq.procH?' às '+esc(l.tq.procH):''}</span>`;
-        return `<span class="bft ${fp?'':'ok'}">${fp?('Falta'+(fp>1?'m ':' ')+fp+' passo'+(fp>1?'s':'')):'Todos os passos marcados'}</span><span style="flex:1"></span>
-          <div class="acao ${fp?'go':'fim'}" id="fP">${fp?'Salvar':'Concluir modo de fazer'}</div>`;})()}</div>`:''}
       </div></div>
+  <div class="ff">${(()=>{
+    /* v6.3.1: um Salvar e um Concluir para a tela toda. Salvar guarda do jeito que estiver, sem PIN.
+       Concluir só acende com tudo completo (separação e, quando o lote tem, o modo de fazer)
+       e conclui os dois juntos, com um PIN. Lote adiantado não tem modo de fazer aqui: conclui só a separação. */
+    const st=estadoConc();
+    const txS=st.sepF?`<span class="bft ok">Separação concluída${l.tq.sepPor?' por '+esc(l.tq.sepPor):''}</span>`
+      :`<span class="bft ${st.fm?'':'ok'}" id="fSepTx">${st.fm?('Falta'+(st.fm>1?'m ':' ')+st.fm+' matéria'+(st.fm>1?'s':'')+'-prima'+(st.fm>1?'s':'')):'Todas separadas'}</span>`;
+    const txP=!st.temP?'':st.procF?`<span class="bft ok">Modo de fazer concluído${l.tq.procPor?' por '+esc(l.tq.procPor):''}</span>`
+      :`<span class="bft ${st.fp?'':'ok'}">${st.fp?('Falta'+(st.fp>1?'m ':' ')+st.fp+' passo'+(st.fp>1?'s':'')):'Todos os passos marcados'}</span>`;
+    if(modoAj)return `${txS}<span style="flex:1"></span><div class="acao mau" id="fS">Lançar ajuste</div>`;
+    return `${txS}${txP?'<span class="bft sep">·</span>'+txP:''}<span style="flex:1"></span>
+      ${st.tudoF?'':`<div class="acao go" id="fS">Salvar</div><div class="acao ${st.pode?'fim':'off'}" id="fC">Concluir</div>`}`;})()}</div>
 `;
   f.classList.add('on');f.querySelector('#fX').onclick=()=>{
     const sujo=JSON.stringify([r.itens,r.aj,r.ext])!==r.ini;
@@ -1151,7 +1162,7 @@ function abrirForm(t,aba,lk){const l=loteDe(t,lk);if(!l)return toast('Sem lote n
      Mexeu numa linha já confirmada: o ✓ sai e ele confirma de novo. */
   const rodape=()=>{const okN=Object.values(r.itens).filter(v=>v.ok).length,fm=tot-okN;
     const tx=f.querySelector('#fSepTx');if(tx){tx.textContent=fm?('Falta'+(fm>1?'m ':' ')+fm+' matéria'+(fm>1?'s':'')+'-prima'+(fm>1?'s':'')):'Todas separadas';tx.classList.toggle('ok',!fm);}
-    const bt=f.querySelector('#fS');if(bt&&!modoAj){bt.textContent=fm?'Salvar':'Concluir separação';bt.classList.toggle('fim',!fm);bt.classList.toggle('go',!!fm);}
+    const bc=f.querySelector('#fC');if(bc){const st=estadoConc();bc.classList.toggle('fim',st.pode);bc.classList.toggle('off',!st.pode);}
     const sm=f.querySelector('.fh small');if(sm)sm.textContent=sm.textContent.replace(/\d+ de \d+ separadas/,okN+' de '+tot+' separadas');};
   f.querySelectorAll('input[data-i]').forEach(e=>e.oninput=()=>{
     const i=+e.dataset.i, v=r.itens[nomes[i]];
@@ -1189,20 +1200,25 @@ function abrirForm(t,aba,lk){const l=loteDe(t,lk);if(!l)return toast('Sem lote n
     const feitos2=Object.values(r.itens).filter(v=>v.ok).length;
     const faltaMP=Math.max(0,tot-feitos2);
     const fecha=()=>{delete RASC[l.k];kbFecha();f.classList.remove('on');atualiza();desenha();};
-    if(faltaMP){
-      /* enquanto falta matéria-prima o botão só guarda: sem PIN.
+    if(true){
+      /* v6.3.1: o Salvar sempre só guarda, mesmo com tudo marcado: concluir é no botão Concluir.
+         (texto antigo) enquanto falta matéria-prima o botão só guarda: sem PIN.
          E fecha a tela, porque o operador vai cuidar de outro tanque. */
       /* v6.2.9: o núcleo assina toda gravação com um PIN. O Salvar parcial vai com o PIN de quem
          abriu o tablet, sem perguntar de novo; se ele não valer mais, aí sim pede o PIN. */
       const dados={itens:r.itens,total:tot,parcial:true,quem:OPER};
-      const avisa=()=>toast('Salvo. Ainda falta'+(faltaMP>1?'m ':' ')+faltaMP+' matéria'+(faltaMP>1?'s':'')+'-prima'+(faltaMP>1?'s':'')+(semCk?' ('+semCk+' digitada'+(semCk>1?'s':'')+' sem o ✓)':''));
+      const msgSalvo=()=>{const st=estadoConc();if(st.pode)return 'Salvo. Tudo pronto: toque em Concluir.';
+        const p=[];if(!st.sepOk)p.push('falta'+(st.fm>1?'m ':' ')+st.fm+' matéria'+(st.fm>1?'s':'')+'-prima'+(st.fm>1?'s':'')+(semCk?' ('+semCk+' digitada'+(semCk>1?'s':'')+' sem o ✓)':''));
+        if(!st.procOk)p.push('falta'+(st.fp>1?'m ':' ')+st.fp+' passo'+(st.fp>1?'s':''));return 'Salvo.'+(p.length?' Ainda '+p.join(' e ')+'.':'');};
+      const avisa=()=>toast(msgSalvo());
+      if(l.tq&&l.tq.sepFechou){avisa();return fecha();}   /* separação já assinada: não regrava */
       const res=N.tqAcao(l.k,'sep',dados,OPER_PIN);
       if(res&&res.erro){
         if(!res.pin)return toast(res.erro);
         return pedirPin(t.id+' · Salvar separação',pin=>{const r2=N.tqAcao(l.k,'sep',dados,pin);
           if(r2&&r2.erro)return toast(r2.erro);
           OPER_PIN=pin;avisa();r.ini=JSON.stringify([r.itens,r.aj,r.ext]);fecha();});}
-      toast('Salvo. Ainda falta'+(faltaMP>1?'m ':' ')+faltaMP+' matéria'+(faltaMP>1?'s':'')+'-prima'+(faltaMP>1?'s':'')+(semCk?' ('+semCk+' digitada'+(semCk>1?'s':'')+' sem o ✓)':''));
+      avisa();
       r.ini=JSON.stringify([r.itens,r.aj,r.ext]);
       return fecha();}
     /* todas separadas: o PIN assina o fechamento da separação */
@@ -1210,15 +1226,21 @@ function abrirForm(t,aba,lk){const l=loteDe(t,lk);if(!l)return toast('Sem lote n
       const okSep=exec(t,'sep',pin,{itens:r.itens,total:tot,fechar:true});
       if(okSep&&ex.length){const n=T.find(z=>z.id===t.id);if(n)exec(n,'mpExtra',pin,{itens:ex});}
       if(okSep)fecha();});};}
-  /* o modo de fazer fecha por conta própria, com o seu próprio PIN */
-  {const bP=f.querySelector('#fP');
-   if(bP)bP.onclick=()=>{
-     const fp=Math.max(0,(proc||[]).length-l.passo);
-     const fecha=()=>{kbFecha();f.classList.remove('on');atualiza();desenha();};
-     if(fp){toast('Salvo. Ainda falta'+(fp>1?'m ':' ')+fp+' passo'+(fp>1?'s':''));return fecha();}
-     pedirPin(t.id+' · Concluir modo de fazer',pin=>{
-       const okP=exec(t,'proc',pin,{passos:l.passo});
-       if(okP)fecha();});};}
+  {const bC=f.querySelector('#fC');
+   if(bC)bC.onclick=()=>{
+     const st=estadoConc();
+     if(!st.pode){const p=[];if(!st.sepOk)p.push('separar '+st.fm+' matéria'+(st.fm>1?'s':'')+'-prima'+(st.fm>1?'s':'')+' (com o ✓)');
+       if(!st.procOk)p.push('marcar '+st.fp+' passo'+(st.fp>1?'s':'')+' do modo de fazer');
+       return toast('Para concluir, falta '+p.join(' e ')+'.');}
+     const ex=r.ext.filter(a=>a.nome&&a.kg);if(r.ext.length&&(ex.length!==r.ext.length||(D&&D.rastro&&ex.some(a=>!a.lote))))return toast('Preencha '+(D&&D.rastro?'o lote e ':'')+'o peso da MP de ajuste (ou tire a linha).');
+     const fecha=()=>{delete RASC[l.k];kbFecha();f.classList.remove('on');atualiza();desenha();};
+     const o=[];if(!st.sepF)o.push('separação');if(st.temP&&!st.procF)o.push('modo de fazer');
+     pedirPin(t.id+' · Concluir '+o.join(' e '),pin=>{
+       let ok=true;
+       if(!st.sepF){ok=!!exec(t,'sep',pin,{itens:r.itens,total:tot,fechar:true});
+         if(ok&&ex.length){const n2=T.find(z=>z.id===t.id);if(n2)exec(n2,'mpExtra',pin,{itens:ex});}}
+       if(ok&&st.temP&&!st.procF){const n3=T.find(z=>z.id===t.id)||t;ok=!!exec(n3,'proc',pin,{passos:l.passo});}
+       if(ok)fecha();});};}
 }
 
 /* ---------- análise ---------- */

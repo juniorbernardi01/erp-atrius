@@ -1,13 +1,13 @@
 {
- "v": "v630",
- "versao": "6.3.0",
+ "v": "v631",
+ "versao": "6.3.1",
  "data": "07/12/2026",
- "titulo": "Compras: a tela para de pular e piscar, e a busca de ordens vale para todas",
+ "titulo": "Tablet dos tanques: um Salvar e um Concluir para a tela toda",
  "notas": [
-  "A página de compras pulava a cada redesenho: a tarja do dólar sumia, voltava 60 ms depois e ia buscar a cotação de novo, e tudo embaixo subia e descia uns 6 cm. Agora a mesma tarja volta na hora, antes da tela ser pintada.",
-  "Na nova ordem, digitar na busca de item redesenhava a página inteira a cada letra. Agora mexe só no bloco de itens; fornecedor, frete, pagamento e a tarja ficam parados.",
-  "A caixa de sugestões de fornecedor não some e volta mais a cada letra: só troca o conteúdo.",
-  "A busca da lista de ordens olhava só as 50 da página aberta e não atualizava abas, páginas e total. Agora vale para todas as ordens.",
-  "Depois de salvar uma ordem, e ao abrir uma ordem nova, a lista não fica mais presa na busca anterior (ex.: buscou INJETADOS, salvou, e a lista continuava só com eles)."
+  "Na Formulação e Modo de Fazer saem os botões de cada bloco. Fica um rodapé só com Salvar e Concluir.",
+  "Salvar guarda do jeito que estiver, sem PIN, e nunca conclui nada.",
+  "Concluir fica apagado até tudo estar completo: todas as matérias-primas com ✓ e todos os passos do modo de fazer marcados. Aí ele conclui os dois juntos com um PIN. Tocado antes da hora, diz o que falta.",
+  "Lote adiantado (separando matéria-prima de um lote seguinte) não mostra modo de fazer: ali o Concluir fecha só a separação.",
+  "A trava de não concluir o preparo sem a separação e o modo de fazer assinados continua igual."
  ]
 }
