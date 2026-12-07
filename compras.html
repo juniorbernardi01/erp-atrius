@@ -1288,8 +1288,14 @@ function ligaLista(lista){
   if($('bNova'))$('bNova').onclick=()=>novaOC();
   if($('bImpT'))$('bImpT').onclick=importarOCsTiny;
   if($('bImpA'))$('bImpA').onclick=importarOCsTinyAPI;
-  buscaViva('q','#app .r[data-oc]', r=>r.textContent);
-  $('q').addEventListener('input',e=>{LST.q=e.target.value;});
+  /* v6.3.0: a busca vale para TODAS as ordens, não só para as 50 da página que está na tela.
+     Antes ela só escondia linhas da página aberta e não atualizava as abas, as páginas nem o total:
+     buscar "injetado" em Concluída achava 2 de 8, e a contagem ficava velha até clicar numa aba.
+     Agora, parou de digitar por um instante, a lista inteira é refeita e o cursor volta para a busca. */
+  $('q').oninput=e=>{const v=e.target.value;clearTimeout(LST._tq);
+    LST._tq=setTimeout(()=>{if(LST.q===v)return;LST.q=v;re();
+      const i=$('q');if(i){i.focus();const n=i.value.length;try{i.setSelectionRange(n,n);}catch(x){}}},250);};
+  $('q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(LST._tq);if(LST.q!==e.target.value){LST.q=e.target.value;re();const i=$('q');if(i){i.focus();const n=i.value.length;try{i.setSelectionRange(n,n);}catch(x){}}}}};
   document.querySelectorAll('[data-sit]').forEach(b=>b.onclick=()=>{LST.sit=b.dataset.sit;re();});
   /* v5.9.7: o filtro vale em todas as paginas; este botao e o jeito de tirar ele. */
   if($('bLimpaT'))$('bLimpaT').onclick=()=>{LST.q='';LST.sit='todas';LST.per={m:'sem'};LST.fil={mk:[],comp:''};LST.pag=1;re();};
@@ -1395,6 +1401,7 @@ function ocVazia(){
 function novaOC(dados){
   const oc=Object.assign(ocVazia(),dados||{});
   LST.sit='ras';   /* v517: a ordem nova nasce rascunho; a lista volta nessa aba */
+  LST.q='';LST.pag=1;   /* v6.3.0: ordem nova não herda a busca da lista (ex.: "injetado" da ordem anterior) */
   ED={oc,nova:true,orig:null,aberto:new Set(),pTab:false,lock:false};
   if(!oc.pag.categoria)oc.pag.categoria=categoriaSugerida(oc);
   if(oc.itens.length&&!oc.pag.parcelas.length)gerarParcelas(oc,oc.pag.cond);
@@ -1788,6 +1795,8 @@ function salvarOC(){
   else{const o=ED.orig;const mud=diferencas(o,oc);Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,oc);if(mud)hist(o,'Editou a ordem',mud);}
   /* o nome no fornecedor e a caixa ficam no vínculo, para a próxima ordem */
   oc.itens.forEach(it=>{if(oc.forn&&(it.nomeForn||it.codForn))garanteVinculo(oc.forn.id,it.sku,{nome:it.nomeForn||undefined,cod:it.codForn||undefined});});
+  /* v6.3.0: depois de salvar, a lista volta sem a busca anterior, para a ordem recém-salva aparecer */
+  LST.q='';LST.pag=1;
   salvar();ED=null;toast('Ordem salva.');ir('ordens');
 }
 function diferencas(a,b){
@@ -1842,10 +1851,11 @@ function abreCalendario(inp){
 function buscaLista(input,achar,escolher,rodape){
   const caixa=input.parentNode;caixa.classList.add('rel');let lista=null,res=[];
   const fecha=()=>{if(lista){lista.remove();lista=null;}};
-  const mostra=()=>{fecha();const q=input.value.trim().toLowerCase();res=achar(q);
-    lista=document.createElement('div');lista.className='lista-sug';
+  const mostra=()=>{const q=input.value.trim().toLowerCase();res=achar(q);
+    /* v6.3.0: a caixa de sugestões fica onde está e só troca o conteúdo; antes ela sumia e voltava a cada letra */
+    if(!lista||!lista.isConnected){lista=document.createElement('div');lista.className='lista-sug';}
     lista.innerHTML=(res.length?res.map((x,i)=>`<button data-i="${i}"><b>${esc(x.t)}</b>${x.s?`<small>${x.raw?x.s:esc(x.s)}</small>`:''}</button>`).join(''):'<div class="nada">nada encontrado</div>')+(rodape?`<div class="nada">${esc(rodape)}</div>`:'');
-    caixa.appendChild(lista);
+    if(lista.parentNode!==caixa)caixa.appendChild(lista);
     lista.querySelectorAll('[data-i]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();const x=res[+b.dataset.i];input.value='';fecha();escolher(x.v);});};
   input.addEventListener('input',mostra);input.addEventListener('focus',mostra);
   input.addEventListener('blur',()=>setTimeout(fecha,150));
@@ -4429,13 +4439,17 @@ ligaCalendarios=function(raiz){
   function poe(){
     /* v5.4.0: a tarja do dólar fica em toda a página das compras — lista, dentro da ordem (nova/editar) e necessidade — pra fazer os cálculos sem ela sumir */
     try{const {pag,arg}=lerHash();if(!(pag==='ordens'||pag==='necessidade'))return;void arg;
-      const app=document.getElementById('app');if(!app||document.getElementById('fx499'))return;
+      const app=document.getElementById('app');if(!app)return;const ja=document.getElementById('fx499');if(ja&&app.contains(ja))return;
       const h=app.querySelector('h1');if(!h)return;let topo=h.closest('.topo,.ed-top,.q1top,.p8top')||h.parentElement;
-      FX.aberta=false;FX.per='1d';const el=document.createElement('div');el.id='fx499';topo.insertAdjacentElement('afterend',el);pinta();
+      /* v6.3.0: a tela redesenhada recebe de volta a MESMA tarja, com a cotação que já estava nela.
+         Antes ela sumia, voltava 60 ms depois e ia buscar a cotação de novo: a página inteira subia e
+         descia a cada letra digitada. */
+      if(FX.el){topo.insertAdjacentElement('afterend',FX.el);return;}
+      FX.aberta=false;FX.per='1d';const el=document.createElement('div');el.id='fx499';FX.el=el;topo.insertAdjacentElement('afterend',el);pinta();
       vai('1d');
     }catch(e){console.warn('[fx499]',e);}
   }
-  let tm=null;const ob=new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(poe,60);});
+  const ob=new MutationObserver(()=>poe());   /* v6.3.0: na hora, antes da tela ser pintada */
   const ini=()=>{const app=document.getElementById('app');if(!app)return setTimeout(ini,300);ob.observe(app,{childList:true});poe();};ini();
   setInterval(()=>{if(document.visibilityState!=='visible'||!document.getElementById('fx499'))return;delete FX.dados['1d'];delete FX.dados[FX.per];vai('1d');if(FX.per!=='1d')vai(FX.per);},5*60000);
   const s=document.createElement('style');s.textContent=`
@@ -4695,6 +4709,10 @@ ligaCalendarios=function(raiz){
   function rr(){if(S.rrT)return;S.rrT=setTimeout(()=>{S.rrT=null;if(!ED||!ED.oc)return;if(S.down){S.pend=true;return;}
     if(!S.foco){const k=chaveEl(document.activeElement);if(k&&document.activeElement.closest&&document.activeElement.closest('#app'))S.foco=k;}
     const y=window.scrollY;telaOC(ED.nova?'nova':ED.oc.id);window.scrollTo(0,y);},0);}
+  /* v6.3.0: digitar na busca de item mexe só na lista de sugestões. Redesenha o bloco de itens e
+     mais nada: fornecedor, frete, pagamento e a tarja do dólar ficam parados. */
+  function rrBloco(){if(!ED||!ED.oc)return;const r0=document.querySelector('.o5bl');const bl=r0&&r0.closest('.bloco');if(!bl)return rr();
+    const y=window.scrollY;bl.innerHTML=blocoHTML(ED.oc,ED.lock);liga(ED.oc,ED.lock);if(window.scrollY!==y)window.scrollTo(0,y);}
   function soft(oc){
     const raiz=document.querySelector('.o5bl');if(!raiz)return rr();
     const tmp=document.createElement('div');tmp.innerHTML=blocoHTML(oc,ED.lock);const nb=tmp.querySelector('.o5bl');const a=document.activeElement;
@@ -4732,7 +4750,7 @@ ligaCalendarios=function(raiz){
     Q('[data-o5sx]').forEach(b=>b.onclick=()=>{tiraSub(oc,b.dataset.o5sx);try{recalc();}catch(e){}rr();});
     Q('[data-o5sa]').forEach(b=>b.onclick=()=>{const it=itDe(oc,b.dataset.o5sa);it._sn={q:''};if(b.dataset.o5sa!=='n')S.ed=+b.dataset.o5sa;S.foco=`[data-o5sb="${b.dataset.o5sa}"]`;rr();});
     Q('[data-o5sbx]').forEach(b=>b.onclick=()=>{const it=itDe(oc,b.dataset.o5sbx);delete it._sn;rr();});
-    Q('[data-o5sb]').forEach(x=>{x.oninput=()=>{const it=itDe(oc,x.dataset.o5sb);it._sn={q:x.value};const p=x.selectionStart;S.foco=`[data-o5sb="${x.dataset.o5sb}"]`;S.cur=p;rr();};
+    Q('[data-o5sb]').forEach(x=>{x.oninput=()=>{const it=itDe(oc,x.dataset.o5sb);it._sn={q:x.value};const p=x.selectionStart;S.foco=`[data-o5sb="${x.dataset.o5sb}"]`;S.cur=p;rrBloco();};
       x.onkeydown=e=>{if(e.key==='Enter'){const o=raiz.querySelector(`[data-o5spk^="${x.dataset.o5sb}|"]`);if(o)o.onmousedown({preventDefault(){}});}if(e.key==='Escape'){const it=itDe(oc,x.dataset.o5sb);delete it._sn;rr();}};});
     Q('[data-o5spk]').forEach(o=>o.onmousedown=e=>{e.preventDefault();const [i,sku]=o.dataset.o5spk.split('|');const it=itDe(oc,i);delete it._sn;poeSub(oc,it,sku);const ci=comps(it).findIndex(c=>c.sku===sku),ei=envsDe(it).findIndex(c=>c.sku===sku);S.foco=ci>=0?`[data-o5s="${i}|c|${ci}|q"]`:`[data-o5s="${i}|i|${ei}|q"]`;rr();});
     Q('[data-o5sg]').forEach(o=>o.onclick=()=>{const [i,sku]=o.dataset.o5sg.split('|');poeSub(oc,itDe(oc,i),sku);if(i!=='n')S.ed=+i;rr();});
@@ -4740,7 +4758,7 @@ ligaCalendarios=function(raiz){
     if($('o5I'))$('o5I').onclick=()=>{S.nv={aberto:true,ind:true,q:''};S.foco='#o5B';rr();};
     if($('o5X'))$('o5X').onclick=()=>{S.nv={aberto:false};rr();};
     if($('o5Sw'))$('o5Sw').onclick=()=>{S.nv={aberto:true,ind:!S.nv.ind,q:''};S.foco='#o5B';rr();};
-    const b=$('o5B');if(b){b.oninput=()=>{S.nv.q=b.value;S.cur=b.selectionStart;S.foco='#o5B';rr();};
+    const b=$('o5B');if(b){b.oninput=()=>{S.nv.q=b.value;S.cur=b.selectionStart;S.foco='#o5B';rrBloco();};
       b.onkeydown=e=>{if(e.key==='Enter'){const o=raiz.querySelector('[data-o5pk]');if(o)o.onmousedown({preventDefault(){}});}if(e.key==='Escape'){S.nv={aberto:false};rr();}};}
     Q('[data-o5pk]').forEach(o=>o.onmousedown=e=>{e.preventDefault();escolhe(oc,o.dataset.o5pk);});
     Q('[data-o5n]').forEach(x=>{x.oninput=()=>{const k=x.dataset.o5n;if(k==='qtdInd'){const it=S.nv.it;const ant=+it.qtd||0;it.qtd=num(x.value);}else S.nv[k]=x.value;};

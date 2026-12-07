@@ -1,11 +1,13 @@
 {
- "v": "v629",
- "versao": "6.2.9",
- "data": "04/12/2026",
- "titulo": "Tablet dos tanques: salvar a separação pela metade sem pedir PIN",
+ "v": "v630",
+ "versao": "6.3.0",
+ "data": "07/12/2026",
+ "titulo": "Compras: a tela para de pular e piscar, e a busca de ordens vale para todas",
  "notas": [
-  "Salvar a separação pela metade dava 'PIN não encontrado'. O sistema assina toda gravação com um PIN e a tela mandava o salvamento sem nenhum. Agora o salvamento parcial vai assinado com o PIN de quem abriu o tablet, sem perguntar de novo.",
-  "Se esse PIN não valer mais, a tela pede o PIN na hora, em vez de recusar.",
-  "Concluir a separação continua pedindo o PIN, como antes."
+  "A página de compras pulava a cada redesenho: a tarja do dólar sumia, voltava 60 ms depois e ia buscar a cotação de novo, e tudo embaixo subia e descia uns 6 cm. Agora a mesma tarja volta na hora, antes da tela ser pintada.",
+  "Na nova ordem, digitar na busca de item redesenhava a página inteira a cada letra. Agora mexe só no bloco de itens; fornecedor, frete, pagamento e a tarja ficam parados.",
+  "A caixa de sugestões de fornecedor não some e volta mais a cada letra: só troca o conteúdo.",
+  "A busca da lista de ordens olhava só as 50 da página aberta e não atualizava abas, páginas e total. Agora vale para todas as ordens.",
+  "Depois de salvar uma ordem, e ao abrir uma ordem nova, a lista não fica mais presa na busca anterior (ex.: buscou INJETADOS, salvou, e a lista continuava só com eles)."
  ]
 }
