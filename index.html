@@ -5595,7 +5595,7 @@ function faltaNoFrasco(oc){
 const M=id=>document.getElementById(id);
 /* Sem isto não há como saber, olhando a tela, se o que está no ar é o arquivo
    novo ou o cache antigo do navegador. Subiu versão: mude esta linha. */
-const VERSAO_APP='v633';const VERSAO_DATA='08/12/2026';
+const VERSAO_APP='v634';const VERSAO_DATA='08/12/2026';
 /* número que aparece na tela: v438 → v4.3.8 (por dentro continua v438, que é o que as versões comparam) */
 const csRotVer=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=3?'v'+d.slice(0,-2)+'.'+d.slice(-2,-1)+'.'+d.slice(-1):String(v||'');};
 const VERSAO_ROTULO=csRotVer(VERSAO_APP)+' · '+VERSAO_DATA;
@@ -44192,7 +44192,19 @@ try{window.__V585={obrig,obrigDe,embLinhas,numKg};}catch(e){}
       }
       if(o.t==='set'&&o.p.length===1){           /* trava 2 */
         const tinha=new Set(base.map(J));
-        for(const e of meu)if(!tinha.has(J(e)))fora.push({t:'add',p:['estoqueLog'],v:e});
+        /* v6.3.4: a linha que ganhou uid DEPOIS de gravada (csEUids) não é linha nova.
+           Comparar o texto inteiro fazia cada aparelho mandar de novo a mesma linha:
+           era daí que vinham as cópias repetidas no razão (até 8, uma por aparelho). */
+        const semU=e=>{try{const c={...e};delete c.uid;return J(c);}catch(x){return J(e);}};
+        const uidsBase=new Set(base.map(e=>e&&e.uid).filter(Boolean).map(String));
+        const semUidBase=new Map();base.forEach(e=>{if(e&&!e.uid){const k=semU(e);semUidBase.set(k,(semUidBase.get(k)||0)+1);}});
+        for(const e of meu){
+          if(tinha.has(J(e)))continue;
+          if(e&&e.uid&&uidsBase.has(String(e.uid)))continue;
+          const k=semU(e),n=semUidBase.get(k)||0;
+          if(n>0){semUidBase.set(k,n-1);continue;}
+          fora.push({t:'add',p:['estoqueLog'],v:e});
+        }
         cortouTudo++; continue;
       }
       fora.push(o);
@@ -44318,6 +44330,39 @@ try{
       return _e627.apply(this,arguments);};
   }
 }catch(e){}
+</script>
+<script>
+/* ============ v6.3.4 · LIBERAÇÃO QUE CONTINUA NO DIA SEGUINTE · 08/12 ============
+   Fim de turno passa a OP para o dia seguinte. A chave da batelada tem a data,
+   então no dia novo o lote aparecia como "não liberado" e o gestor tinha que
+   liberar de novo (lote 416 amaciante azul, lote 1615 desinfetante lavanda).
+   Antes de 04/12 isso era resolvido MIGRANDO a liberação para a chave nova,
+   e foi essa migração (gravando, entre aparelhos) que entrou em laço.
+   Aqui é só leitura: se a batelada de hoje não tem liberação, mas o MESMO lote
+   do MESMO produto e tanque foi liberado num dia em que esta OP teve fim de
+   turno (ou teve a data trocada), a batelada aparece liberada. Não grava nada,
+   não move chave, não mexe na fila nem na baixa de matéria-prima. */
+(function(){
+  if(window.CS_LIBSEGUE634)return; window.CS_LIBSEGUE634=true;
+  if(typeof bateladas!=='function'||typeof csChavesAntigas!=='function'||typeof APONTA==='undefined')return;
+  const _bt=bateladas;
+  bateladas=function(){
+    const l=_bt.apply(this,arguments);
+    try{(l||[]).forEach(b=>{
+      if(!b||b.origem==='saldo'||b.status!=='aguardando'||b.liberadoEm)return;
+      if(!b.lote||String(b.lote).includes(','))return;
+      if((APONTA[b.chave]||{}).liberadoEm)return;
+      for(const k of csChavesAntigas(b)){
+        const a=APONTA[k];
+        if(!a||!a.liberadoEm||String(a.lote||'')!==String(b.lote))continue;
+        b.liberadoEm=a.liberadoEm;b.liberadoPor=a.liberadoPor||'';b.analise=b.analise||a.analise||null;
+        b.status='liberado';b.liberacaoDe=k;
+        break;
+      }
+    });}catch(e){try{console.warn('[634] liberação que continua',e);}catch(x){}}
+    return l;
+  };
+})();
 </script>
 </body>
 </html>

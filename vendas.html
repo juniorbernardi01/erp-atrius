@@ -790,6 +790,9 @@ function telaPedidos(){
   $('bPer').onclick=ev=>{ev.stopPropagation();abrirPeriodo(ev.currentTarget,V.per,{prev:true,campos:[['pedido','Data do pedido'],['faturamento','Data do faturamento']]},st=>{V.per=st;V.pagina=0;telaPedidos();});};
   /* v5.9.7: o filtro vale em todas as paginas; este botao e o jeito de tirar ele. */
   $('bLimpa').onclick=()=>{V.q='';V.per={m:'sem'};V.aba='todas';V.pagina=0;V.sel.clear();telaPedidos();};
+  /* v6.3.4: a busca procura enquanto digita (nº, cliente, CNPJ, cidade, vendedor); só a lista se redesenha, o campo não pula */
+  {const q=$('q');let tq=0;const vai=()=>{const v=q.value.trim();if(v===V.q)return;V.q=v;V.pagina=0;V.sel.clear();carregar();};
+   q.oninput=()=>{clearTimeout(tq);tq=setTimeout(vai,350);};q.onkeydown=e=>{if(e.key==='Enter'){clearTimeout(tq);vai();}};}
   $('bAtu').onclick=async()=>{$('bAtu').disabled=true;$('bAtu').textContent='Lendo o Tiny…';
     try{const r=await fn({acao:'vendas_atualizar'});toast(`${r.lidos||0} pedido(s) alterados lidos do Tiny.`);}catch(e){toast('Tiny: '+e.message,true);}
     $('bAtu').disabled=false;$('bAtu').textContent='⟳ Atualizar do Tiny';carregar();status();};
@@ -3138,7 +3141,7 @@ th .cfsort{font-size:10px;margin-left:3px;color:#1D4ED8}
    Pedidos válidos pelas mesmas situações da Performance. Só lê: não grava nada. */
 (function(){
   const hojeS=perHoje();
-  const PC={gerado:false,filAberto:false,por:'cli',vis:'grupo',rep:'',med:'valor',ciclo:30,st:'todos',q:'',
+  const PC={base:'ped',gerado:false,filAberto:false,por:'cli',vis:'grupo',rep:'',med:'valor',ciclo:30,st:'todos',q:'',
     de:hojeS.slice(0,4)+'-01',ate:hojeS.slice(0,7),cmp:'',
     G:null,D:null,ck:'',carregando:null,JC:new Map()};
   const MESF=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -3323,14 +3326,14 @@ th .cfsort{font-size:10px;margin-left:3px;color:#1D4ED8}
     if(PC.carregando&&PC.carregando.ck<=ck)return PC.carregando.p;
     const p=(async()=>{const [d]=await Promise.all([fn({acao:'perf_pedidos',de,ate,itens:true}),gruposCad()]);try{pfAplicaRep(d.pedidos);}catch(e){}return d;})();
     PC.carregando={ck,p};
-    try{const d=await p;PC.D=indexa(d,de);PC.ck=ck;PC.JC.clear();return PC.D;}finally{PC.carregando=null;}
+    try{const d=await p;PC.raw=d;PC.D=indexa(d,de);PC.ck=ck;PC.JC.clear();return PC.D;}finally{PC.carregando=null;}
   }
   /* grupos econômicos: o do Cadastro (Clientes e fornecedores › Grupos econômicos) manda;
      sem grupo no cadastro, as filiais do mesmo CNPJ (8 primeiros dígitos) viram um grupo só */
   const dg=s=>String(s||'').replace(/\D/g,'');
   async function gruposCad(){if(PC.G)return PC.G;const G={porDoc:new Map(),porRaiz:new Map(),nome:new Map()};
     try{const c=await N.ler('cadastros');const gs=(c&&c.grupos)||[];gs.forEach(g=>G.nome.set('g:'+g.id,g.nome));
-      ((c&&c.contatos)||[]).forEach(x=>{const d=dg(x.doc);if(x.grupo&&G.nome.has('g:'+x.grupo)&&d){G.porDoc.set(d,'g:'+x.grupo);if(d.length===14)G.porRaiz.set(d.slice(0,8),'g:'+x.grupo);}});}catch(e){}
+      ((c&&c.contatos)||[]).forEach(x=>{const d=dg(x.doc);if(x.grupo&&G.nome.has('g:'+x.grupo)&&d){G.porDoc.set(d,'g:'+x.grupo);}});}catch(e){}
     PC.G=G;return G;}
   function grupoDe(c){const d=dg(c.doc);const G=PC.G||{porDoc:new Map()};if(d&&G.porDoc.has(d))return G.porDoc.get(d);if(d.length===14)return (G.porRaiz&&G.porRaiz.get(d.slice(0,8)))||'r:'+d.slice(0,8);return null;}
   /* junta os clientes de cada grupo num só (meses, datas e itens somados) */
@@ -3350,20 +3353,22 @@ th .cfsort{font-size:10px;margin-left:3px;color:#1D4ED8}
   /* o mesmo representante com razão social trocada (ex.: "LEONARDO - E. G. MATOS…" e "LEONARDO - E G CONSULTORIA…") conta como um só:
      a chave é o nome antes do " - "; aparece o nome do pedido mais recente */
   const repKey=n=>{const s=semAc(n||'');return s.includes(' - ')?s.split(' - ')[0].trim():s;};
+  /* Considerar: vendido = data do pedido; faturado = data do faturamento (o que foi entregue ao cliente) */
+  const dtP=p=>String((PC.base==='fat'?p.data_faturamento:p.data_pedido)||'').slice(0,10);
   function indexa(d,de){
-    const ok=new Map();(d.pedidos||[]).forEach(p=>{if(p.data_pedido&&p.data_pedido>=de&&pfValido(p))ok.set(String(p.id),p);});
+    const ok=new Map();(d.pedidos||[]).forEach(p=>{const t=dtP(p);if(t&&t>=de&&t<=perHoje()&&pfValido(p))ok.set(String(p.id),p);});
     const cli=new Map();
     ok.forEach(p=>{const k=p.cliente_doc||p.cliente;if(!k)return;let c=cli.get(k);
       if(!c){c={k,nome:p.cliente||k,doc:p.cliente_doc||'',cid:'',uf:'',rep:'',repDt:'',mes:{},datas:[],it:{}};cli.set(k,c);}
-      const ym=p.data_pedido.slice(0,7);const m=c.mes[ym]||(c.mes[ym]={v:0,cx:0,lt:0,n:0,sk:new Set()});m.v+=+p.total||0;m.n++;c.datas.push(p.data_pedido);
-      if(p.data_pedido>=c.repDt){c.repDt=p.data_pedido;c.rep=p.vendedor||'Sem representante';if(p.cidade){c.cid=p.cidade;c.uf=p.uf||'';}if(p.cliente)c.nome=p.cliente;}});
+      const t=dtP(p),ym=t.slice(0,7);const m=c.mes[ym]||(c.mes[ym]={v:0,cx:0,lt:0,n:0,sk:new Set()});m.v+=+p.total||0;m.n++;c.datas.push(t);
+      if(t>=c.repDt){c.repDt=t;c.rep=p.vendedor||'Sem representante';if(p.cidade){c.cid=p.cidade;c.uf=p.uf||'';}if(p.cliente)c.nome=p.cliente;}});
     (d.itens||[]).forEach(i=>{const p=ok.get(String(i.pedido_id));if(!p)return;const c=cli.get(p.cliente_doc||p.cliente);if(!c)return;
-      const ym=p.data_pedido.slice(0,7);const q=+i.quantidade||0,v=q*(+i.valor_unitario||0);const sku=String(i.sku||i.descricao);
+      const ym=dtP(p).slice(0,7);const q=+i.quantidade||0,v=q*(+i.valor_unitario||0);const sku=String(i.sku||i.descricao);
       let t=c.it[sku];if(!t){const pr=prodDe(sku);t=c.it[sku]={sku,nome:(pr&&pr.descricao)||i.descricao||sku,lpc:pr?(+pr.un_cx||1)*(+pr.litragem||0):0,mes:{}};}
       const l=q*t.lpc;const m=t.mes[ym]||(t.mes[ym]={v:0,q:0,l:0});m.v+=v;m.q+=q;m.l+=l;const cm=c.mes[ym];cm.cx+=q;cm.lt+=l;cm.sk.add(sku);});
-    const rn=new Map();ok.forEach(p=>{const n=p.vendedor||'Sem representante';const k=repKey(n);const r=rn.get(k);if(!r||p.data_pedido>=r.d)rn.set(k,{n,d:p.data_pedido});});
+    const rn=new Map();ok.forEach(p=>{const n=p.vendedor||'Sem representante';const k=repKey(n);const r=rn.get(k),t=dtP(p);if(!r||t>=r.d)rn.set(k,{n,d:t});});
     cli.forEach(c=>{c.datas.sort();const r=rn.get(repKey(c.rep));if(r)c.rep=r.n;});
-    return {cli,de};
+    return {cli,de,base:PC.base};
   }
   const val=m=>m?(PC.med==='valor'?m.v:PC.med==='caixas'?m.cx:m.lt):0;
   const valIt=m=>m?(PC.med==='valor'?m.v:PC.med==='caixas'?m.q:m.l):0;
@@ -3414,8 +3419,8 @@ th .cfsort{font-size:10px;margin-left:3px;color:#1D4ED8}
     return [...nome.values()].sort((a,b)=>a.localeCompare(b,'pt'));}
   const sel=(id,ops,cur)=>`<select id="${id}">${ops.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(cur)?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
   /* filtros: mudar um campo não recarrega nada; só o botão Gerar aplica (como no relatório do Tiny) */
-  const CAMPOS=['por','vis','rep','de','ate','cmp','med','ciclo'];
-  const PADRAO=()=>({por:'cli',vis:'grupo',rep:'',de:perHoje().slice(0,4)+'-01',ate:perHoje().slice(0,7),cmp:'',med:'valor',ciclo:30});
+  const CAMPOS=['por','vis','rep','base','de','ate','cmp','med','ciclo'];
+  const PADRAO=()=>({por:'cli',vis:'grupo',rep:'',de:perHoje().slice(0,4)+'-01',ate:perHoje().slice(0,7),cmp:'',med:'valor',ciclo:30,base:'ped'});
   let F=null;const sujo=()=>F&&CAMPOS.some(k=>String(F[k])!==String(PC[k]));
   function barra(){
     const b=$('pcBar');if(!b)return;if(!F){F={};CAMPOS.forEach(k=>F[k]=PC[k]);}
@@ -3425,7 +3430,8 @@ th .cfsort{font-size:10px;margin-left:3px;color:#1D4ED8}
       <div class="pcfb"><div class="pcf pcf2"><label>Buscar</label><span class="pcbus2">⌕<input id="pcQ" placeholder="${PC.por==='rep'?'Buscar representante':PC.por==='prod'?'Buscar produto por nome ou código':'Buscar cliente por nome, cidade ou CNPJ'}" value="${esc(PC.q)}" autocomplete="off"><button id="pcQx" title="limpar a busca" style="${PC.q?'':'display:none'}">✕</button></span></div>
       <div class="pcf"><label>Agrupar por</label>${sel('pcPor',[['cli','Cliente'],['rep','Representante'],['prod','Produto']],F.por)}</div>
       <div class="pcf"><label>Ver cliente</label>${F.por==='cli'?sel('pcVis',[['grupo','Por grupo econômico'],['loja','Loja a loja']],F.vis):'<select disabled><option>—</option></select>'}</div>
-      <div class="pcf pcf2"><label>Representante</label>${sel('pcRep',[['','Todos'],...reps().map(r=>[r,r])],F.rep)}</div>
+      <div class="pcf"><label>Representante</label>${sel('pcRep',[['','Todos'],...reps().map(r=>[r,r])],F.rep)}</div>
+      <div class="pcf"><label>Considerar</label>${sel('pcBase',[['ped','Data do pedido'],['fat','Data do faturamento']],F.base)}</div>
       <div class="pcf pcf2"><label>Período</label><span class="pcper">${sel('pcDe',opMeses(),F.de)}<em>até</em>${sel('pcAte',opMeses(),F.ate)}</span></div>
       <div class="pcf"><label>Ver</label>${sel('pcCmp',[['','Mês a mês'],['ano','Comparar com o ano anterior']],F.cmp)}</div>
       <div class="pcf"><label>Medir por</label>${sel('pcMed',MED,F.med)}</div>
@@ -3434,7 +3440,7 @@ th .cfsort{font-size:10px;margin-left:3px;color:#1D4ED8}
     $('pcFtg').onclick=()=>{const ab=b.classList.contains('fechado');PC.filAberto=ab;b.classList.toggle('fechado',!ab);$('pcFtg').firstChild.textContent=ab?'Ocultar filtros ':'Mostrar filtros ';};
     const marca=()=>{const s=sujo()&&PC.gerado;const c=$('pcCorpo');if(c)c.classList.toggle('pcvelho',s);};
     const liga=(id,k,num)=>{const e=$(id);if(e)e.onchange=()=>{F[k]=num?+e.value:e.value;if(k==='por')barra();else marca();};};
-    liga('pcPor','por');liga('pcVis','vis');liga('pcRep','rep');liga('pcDe','de');liga('pcAte','ate');liga('pcCmp','cmp');liga('pcMed','med');liga('pcCic','ciclo',1);
+    liga('pcPor','por');liga('pcVis','vis');liga('pcRep','rep');liga('pcBase','base');liga('pcDe','de');liga('pcAte','ate');liga('pcCmp','cmp');liga('pcMed','med');liga('pcCic','ciclo',1);
     $('pcLim').onclick=()=>{F=PADRAO();PC.q='';PC.gerado=false;PC.filAberto=false;barra();$('pcCorpo').innerHTML=`<div class="pcvz pcini">Escolha os filtros e clique em <b>Gerar</b>.</div>`;};
     const q=$('pcQ'),qx=$('pcQx');let tm=0;
     q.oninput=()=>{qx.style.display=q.value?'':'none';clearTimeout(tm);tm=setTimeout(()=>{PC.q=q.value;filtraGrade($('pcGrade'),PC.q);},120);};
@@ -3442,6 +3448,7 @@ th .cfsort{font-size:10px;margin-left:3px;color:#1D4ED8}
     $('pcGer').onclick=async()=>{if(F.de>F.ate){const t=F.de;F.de=F.ate;F.ate=t;}
       const mudouRep=F.rep!==PC.rep||F.por!==PC.por;CAMPOS.forEach(k=>PC[k]=F[k]);if(mudouRep)PC.st='todos';PC.gerado=true;PC.filAberto=false;barra();
       if(!PC.D||PC.ck>ymAdd(meses().ms[0],-Math.max(meses().ms.length,12))+'-01'){$('pcCorpo').innerHTML=carregandoH();try{await carrega();}catch(e){$('pcCorpo').innerHTML=`<div class="pcvz">${esc(e.message)}</div>`;return;}}
+      else if(PC.D.base!==PC.base&&PC.raw){PC.D=indexa(PC.raw,PC.D.de);PC.JC.clear();}
       corpo();};
     marca();
   }
@@ -3466,7 +3473,7 @@ th .cfsort{font-size:10px;margin-left:3px;color:#1D4ED8}
     const ve=l.filter(x=>x.ve);
     const perTxt=rotMs(P.ms);
     const kp=`<div class="pck pck4">
-      <div class="pckp"><span>Venda no período</span><b>${nVu(T)}</b><small>${TP?pcT(T,TP)+' contra '+nVu(TP)+contra:perTxt}</small></div>
+      <div class="pckp"><span>${PC.base==='fat'?'Faturado no período':'Vendido no período'}</span><b>${nVu(T)}</b><small>${TP?pcT(T,TP)+' contra '+nVu(TP)+contra:perTxt}</small></div>
       <div class="pckp"><span>Clientes que compraram</span><b>${nf(comp)} <small style="font-size:13px;font-weight:500">de ${nf(l.length)}</small></b><small>${compP?pcT(comp,compP)+' contra '+nf(compP)+contra:''}</small></div>
       <div class="pckp"><span>${PC.med==='valor'?'Ticket médio':'Média por pedido'}</span><b>${ped&&PC.med==='valor'?'R$ '+nf(T/ped,2):ped?nVu(T/ped):'—'}</b><small>${nf(ped)} pedidos no período</small></div>
       <div class="pckp risco"><span>Sem compra há mais de ${PC.ciclo} dias</span><b>${nf(ve.length)} ${PC.vis==='grupo'&&PC.por==='cli'?'clientes e grupos':'clientes'}</b><small>compravam ${nVu(ve.reduce((s,x)=>s+(x.tp+x.pp)/(2*N),0))} por mês</small></div></div>`;

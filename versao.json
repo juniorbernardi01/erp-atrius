@@ -1,10 +1,13 @@
 {
- "v": "v633",
- "versao": "6.3.3",
+ "v": "v634",
+ "versao": "6.3.4",
  "data": "08/12/2026",
- "titulo": "Raio-X Comercial ocupa a tela inteira",
+ "titulo": "Lote não pede liberação de novo depois do fim de turno; razão sem cópias; busca dos pedidos de venda",
  "notas": [
-  "O Raio-X Comercial agora usa toda a largura do monitor, sem a sobra branca do lado. Em tela grande aparecem mais meses lado a lado.",
-  "Nada mudou nas outras telas do sistema."
+  "Fim de turno: o lote que já foi liberado continua liberado no dia seguinte. O gestor não precisa liberar de novo.",
+  "Razão do estoque: um lançamento não é mais gravado de novo por cada aparelho aberto. As cópias que já existiam foram tiradas.",
+  "Pedidos de venda: a busca procura enquanto digita, por número, cliente, CNPJ, cidade ou vendedor.",
+  "Raio-X Comercial: novo filtro Considerar (data do pedido ou data do faturamento).",
+  "Raio-X Comercial: o grupo econômico do cadastro vale só para as lojas que estão nele."
  ]
 }
