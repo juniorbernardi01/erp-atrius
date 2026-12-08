@@ -1,13 +1,14 @@
 {
- "v": "v631",
- "versao": "6.3.1",
- "data": "07/12/2026",
- "titulo": "Tablet dos tanques: um Salvar e um Concluir para a tela toda",
+ "v": "v632",
+ "versao": "6.3.2",
+ "data": "08/12/2026",
+ "titulo": "Raio-X Comercial em Vendas › Relatórios",
  "notas": [
-  "Na Formulação e Modo de Fazer saem os botões de cada bloco. Fica um rodapé só com Salvar e Concluir.",
-  "Salvar guarda do jeito que estiver, sem PIN, e nunca conclui nada.",
-  "Concluir fica apagado até tudo estar completo: todas as matérias-primas com ✓ e todos os passos do modo de fazer marcados. Aí ele conclui os dois juntos com um PIN. Tocado antes da hora, diz o que falta.",
-  "Lote adiantado (separando matéria-prima de um lote seguinte) não mostra modo de fazer: ali o Concluir fecha só a separação.",
-  "A trava de não concluir o preparo sem a separação e o modo de fazer assinados continua igual."
+  "Novo relatório Raio-X Comercial: venda mês a mês por cliente, grupo econômico, representante ou produto, com curva ABC, ciclo de compra e última compra.",
+  "A tela abre vazia: escolhe os filtros e clica em Gerar. Depois do Gerar os filtros recolhem e abrem de novo em Mostrar filtros.",
+  "Medir por valor, caixas ou litros. Ver mês a mês ou comparar com o ano anterior.",
+  "Abas: todos, sem compra há mais do ciclo escolhido, compraram menos que no período anterior e clientes novos.",
+  "Clicando no cliente abre o detalhe com gráfico, lojas do grupo, itens, oportunidade de mix e registros das conversas com o cliente.",
+  "Nada mudou nas outras telas do sistema."
  ]
 }

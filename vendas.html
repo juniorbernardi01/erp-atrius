@@ -3128,4 +3128,666 @@ th .cfsort{font-size:10px;margin-left:3px;color:#1D4ED8}
 })();
 
 </script>
+<script data-v632="painel">
+/* ===================== v6.3.2 · VENDAS › RELATÓRIOS › RAIO-X COMERCIAL =====================
+   No formato do relatório de vendas do Tiny: agrupar por cliente (grupo econômico ou loja a loja),
+   representante ou produto, no período do filtro de data do ERP, um mês por coluna (do mais antigo
+   à esquerda ao mais recente à direita) com a variação contra o mês anterior. Medir por valor, caixas
+   ou litros. Curva ABC pelo total do período. Última compra em vermelho quando passa do ciclo de
+   compra escolhido. Clique abre em camadas: representante → cliente → item; produto → cliente.
+   Pedidos válidos pelas mesmas situações da Performance. Só lê: não grava nada. */
+(function(){
+  const hojeS=perHoje();
+  const PC={gerado:false,filAberto:false,por:'cli',vis:'grupo',rep:'',med:'valor',ciclo:30,st:'todos',q:'',
+    de:hojeS.slice(0,4)+'-01',ate:hojeS.slice(0,7),cmp:'',
+    G:null,D:null,ck:'',carregando:null,JC:new Map()};
+  const MESF=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const ymAdd=(ym,n)=>{const [a,m]=ym.split('-').map(Number);const d=new Date(a,m-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
+  const ymRot=ym=>{const [a,m]=ym.split('-');return MESF[+m-1]+' de '+a;};
+  const ymCab=ym=>{const [a,m]=ym.split('-');return `${MESF[+m-1]}<br><small>${a}</small>`;};
+  const dias=(a,b)=>Math.round((perD(b)-perD(a))/864e5);
+  const prodDe=sku=>{try{return N.produto&&N.produto(sku);}catch(e){return null;}};
+  const MED=[['valor','Valor (R$)'],['caixas','Caixas'],['litros','Litros']];
+  /* números no padrão do sistema: valor com centavos, caixas e litros inteiros */
+  const nV=v=>PC.med==='valor'?nf(v,2):nf(Math.round(v));
+  const nVu=v=>PC.med==='valor'?'R$ '+nf(v,2):PC.med==='caixas'?nf(Math.round(v))+' cx':nf(Math.round(v))+' L';
+  const dV=(v,a)=>{if(a==null||isNaN(a)||!a)return '';if(!v)return '<i class="dn">▼ 100%</i>';const d=v/a-1;if(Math.abs(d)<0.005)return '<i class="eq">0%</i>';return `<i class="${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${nf(Math.abs(d)*100,0)}%</i>`;};
+  const pcT=(a,b)=>{if(!b)return '';const d=a/b-1;return `<span class="${d>=0?'up':'dn'}">${d>=0?'▲':'▼'} ${nf(Math.abs(d)*100,0)}%</span>`;};
+  const semTxt=s=>s==null?'—':s===0?'hoje':s===1?'ontem':s+' dias';
+
+  try{const s=document.createElement('style');s.textContent=`
+.pcw{max-width:1480px}
+.pcbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:4px 0 16px}
+.pcbar label{display:block;font-size:11.5px;color:var(--ink3);margin:0 0 5px;font-weight:500}
+.pcbar select{height:38px;border-radius:10px;font-size:13.5px;padding:0 12px;min-width:170px}
+.pcmes{display:inline-flex;align-items:center;height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.pcmes button{width:34px;height:100%;color:var(--ink2);font-size:16px}.pcmes button:hover{background:var(--line3)}.pcmes button:disabled{opacity:.3;cursor:default}
+.pcmes b{min-width:104px;text-align:center;font-size:13.5px;font-weight:600}
+.pcseg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;height:38px;background:#fff}
+.pcseg button{padding:0 14px;font-weight:600;color:var(--ink2);font-size:13px}.pcseg button.on{background:#0E1B33;color:#fff}
+.pck{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.pckp{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;min-width:0}
+.pckp span{font:600 11px Inter;color:var(--ink3);letter-spacing:.5px;text-transform:uppercase;display:block}
+.pckp b{display:block;font:750 23px Inter;margin:7px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px}
+.pckp small{color:var(--ink3);font-size:12px}.pckp .up{color:#15803D;font-weight:650}.pckp .dn{color:#B3261E;font-weight:650}
+.pckp.risco{border-color:#F3C9C5;background:linear-gradient(180deg,#FFF8F7,#fff)}.pckp.risco b{color:#B3261E}
+.pcchips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pcchip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:#fff;font-weight:600;font-size:13px;color:var(--ink2)}
+.pcchip i{font-style:normal;font-weight:700;color:var(--ink)}.pcchip u{width:8px;height:8px;border-radius:50%;display:inline-block}
+.pcchip.on{border-color:#0E1B33;background:#0E1B33;color:#fff}.pcchip.on i{color:#fff}
+.pcbus{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:0 14px;height:34px;background:#fff;margin-left:auto;width:280px;color:var(--ink3)}
+.pcbus input{border:0;height:30px;padding:0;flex:1;box-shadow:none!important;font-size:13px}
+.pct{border:1px solid var(--line);border-radius:14px;overflow:auto;background:#fff}
+.pct table{width:100%;border-collapse:collapse;font-size:13px}
+.pct th{font:600 11px Inter;color:var(--ink3);letter-spacing:.4px;text-transform:uppercase;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);background:#FAFAF8;white-space:nowrap;position:sticky;top:0;z-index:1}
+.pct th[data-o]{cursor:pointer;user-select:none}.pct th[data-o]:hover{color:var(--ink)}.pct th.on{color:#1D6FE8}
+.pct td{padding:9px 12px;border-bottom:1px solid #F1F0EC;white-space:nowrap}.pct .n{text-align:right;font-variant-numeric:tabular-nums}
+.pct tbody tr.cl{cursor:pointer}.pct tbody tr.cl:hover td{background:#F7F9FD}
+.pct td.nm{white-space:normal;min-width:220px}.pct td.nm b{font-weight:600;display:block}.pct td.nm small{color:var(--ink3);font-size:11.5px}
+.pcst{display:inline-block;border-radius:999px;padding:3px 9px;font:650 11.5px Inter;white-space:nowrap}
+.pccv{display:inline-grid;place-items:center;width:24px;height:22px;border-radius:6px;font:750 12px Inter}
+.pccv.A{background:#E6F4EA;color:#15803D}.pccv.B{background:#EFF4FD;color:#1B4F9C}.pccv.C{background:#FDF3E3;color:#B45309}
+.pcvar{font-weight:650}.pcvar.up{color:#15803D}.pcvar.dn{color:#B3261E}
+.pcsp{display:block}
+.pcmix{display:flex;align-items:center;gap:8px}.pcmix .t{width:54px;height:6px;border-radius:3px;background:#EEEDE8;overflow:hidden}.pcmix .t i{display:block;height:100%;background:#1D6FE8;border-radius:3px}
+.pcgr{display:inline-block;font:700 10px Inter;letter-spacing:.4px;text-transform:uppercase;color:#6B21A8;background:#F3E8FF;border-radius:5px;padding:2px 6px;margin-right:7px;vertical-align:1px}
+.pcl{max-height:calc(100vh - 150px)}.pcl td.nm{min-width:300px;max-width:360px}
+.pcl td.m{text-align:right;padding:9px 10px;font-size:12.5px;font-variant-numeric:tabular-nums;position:relative;min-width:74px}
+.pcl td.m i{position:absolute;right:3px;top:50%;width:4px;height:4px;border-radius:50%;margin-top:-2px}
+.pcl td.m.z{color:#C9C7BF;text-align:center}.pcl td.ref,.pcl th.ref{box-shadow:inset 1px 0 0 #C7D5EE,inset -1px 0 0 #C7D5EE}.pcl th.ref{color:#1D6FE8}
+.pcl td.tw{background:#FAFAF8;box-shadow:inset -1px 0 0 #EFEEE9;min-width:110px}
+.pcl .fx{position:sticky;left:0;background:#fff;z-index:2;box-shadow:1px 0 0 #EFEEE9}.pcl thead .fx{background:#FAFAF8;z-index:3}
+.pcl tbody tr.cl:hover td.fx{background:#F7F9FD}
+.pcl tfoot td{position:sticky;bottom:0;background:#F5F4F0;border-top:1px solid var(--line);font-weight:650;padding:10px 12px;z-index:1}.pcl tfoot td.m{font-weight:650;color:var(--ink)}.pcl tfoot .fx{background:#F5F4F0;z-index:3}
+.pcl table{font-size:13px}.pcl td,.pcl th{padding:9px 10px}
+.pcl td.nm{white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis;min-width:240px;font-weight:500}.pcl td.nm small{color:var(--ink3);font-weight:400;font-size:12px}
+.pcl td.rp{color:var(--ink2);max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.pcl th.c,.pcl td.c{text-align:center}
+.pcl td.mm{padding-right:4px;min-width:86px}.pcl td.mm.z{color:#C9C7BF}
+.pcl td.dv{padding-left:0;padding-right:12px;width:56px;font-size:11px;white-space:nowrap;text-align:left}
+.pcl td.dv i{font-style:normal;font-weight:600}.pcl td.dv i.up{color:#15803D}.pcl td.dv i.dn{color:#B3261E}.pcl td.dv i.eq{color:var(--ink3)}.pcl td.dv i.nv{color:#1B4F9C;font-weight:500}
+.pcl th.mm{text-align:center}.pcl .ref{background:#F7FAFF}.pcl th.ref{color:#1D6FE8}
+.pcl td.tw{font-weight:650;background:#FAFAF8}
+.pcs{font-size:12px;font-weight:600}.pcs.ok{color:#15803D}.pcs.at{color:#B45309}.pcs.pr{color:#B3261E}.pcs.nv{color:#6B21A8}
+.pcvz{border:1px dashed var(--line);border-radius:14px;padding:46px 20px;text-align:center;color:var(--ink3);font-size:14px;background:#FCFCFB}
+.pcload{display:flex;align-items:center;gap:10px;color:var(--ink3);padding:40px 4px;font-size:13.5px}
+.pcload i{width:16px;height:16px;border-radius:50%;border:2px solid #D7DCE5;border-top-color:#1D6FE8;animation:pcgira .8s linear infinite}
+@keyframes pcgira{to{transform:rotate(360deg)}}
+/* cliente */
+.pchd{display:flex;align-items:flex-start;gap:14px;margin:2px 0 16px}
+.pchd h1{margin:0;font-size:22px;letter-spacing:-.3px}.pchd .sub{color:var(--ink3);font-size:13px;margin-top:4px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pcgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;margin-bottom:14px}
+.pcbox{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 16px;min-width:0}
+.pcbox h3{font:650 13px Inter;margin:0 0 10px;display:flex;align-items:center;gap:8px}.pcbox h3 small{font-weight:500;color:var(--ink3);font-size:12px}
+.pcop{display:flex;flex-direction:column;gap:6px}
+.pcop div{display:grid;grid-template-columns:minmax(0,1fr) 92px 86px;gap:10px;align-items:center;padding:7px 10px;border-radius:10px;background:#FAFAF8;font-size:12.5px}
+.pcop div b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcop div span{color:var(--ink3);text-align:right;font-variant-numeric:tabular-nums}.pcop div em{font-style:normal;text-align:right;font-weight:650;color:#15803D;font-variant-numeric:tabular-nums}
+.pcop .cab{background:none;padding:0 10px;font-size:10.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.4px;font-weight:600}.pcop .cab span,.pcop .cab em{color:var(--ink3);font-weight:600}
+.pcit td.m{text-align:center;padding:8px 2px;min-width:44px;font-size:11.5px;font-variant-numeric:tabular-nums}.pcit th{padding:10px 6px}.pcit td{padding:8px 8px}.pcit td.nm{min-width:190px!important;font-size:12.5px}
+.pcit td.m.z{color:#C9C7BF}.pcit td.m.ref{box-shadow:inset 1px 0 0 #C7D5EE,inset -1px 0 0 #C7D5EE}.pcit th.ref{color:#1D6FE8}
+.pcit tr.it{cursor:pointer}.pcit tr.it:hover td{background:#F7F9FD}
+.pcit tr.det td{background:#FAFBFD;padding:10px 12px 14px;white-space:normal}
+.pcdet{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;font-size:11.5px}
+.pcdet div{background:#fff;border:1px solid #ECEBE6;border-radius:8px;padding:6px 6px;text-align:center}
+.pcdet div small{display:block;color:var(--ink3);font-size:10.5px;margin-bottom:3px}.pcdet div b{display:block;font-weight:650}.pcdet div span{display:block;color:var(--ink2)}
+.pcdet div.ref{border-color:#9DB8E8}.pcdet .pu{color:#15803D}.pcdet .pd{color:#B3261E}
+.pcleg{display:flex;gap:14px;color:var(--ink3);font-size:11.5px;margin-top:8px}.pcleg u{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media(max-width:1250px){.pck{grid-template-columns:repeat(3,minmax(0,1fr))}.pcgrid{grid-template-columns:1fr}}
+@media(max-width:700px){.pck{grid-template-columns:1fr 1fr}.pcbus{width:100%;margin-left:0}}
+`;document.head.appendChild(s);}catch(e){}
+  try{const s=document.createElement('style');s.textContent=`
+.pcbar .perb2{height:38px;border-radius:10px}
+.pcl table{font-size:13px}.pcl td,.pcl th{padding:9px 10px}
+.pcl th{vertical-align:bottom;line-height:1.25}.pcl th small{font-size:10.5px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink3)}
+.pcl td.nm{white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis;min-width:240px;font-weight:500}.pcl td.nm small{color:var(--ink3);font-weight:400;font-size:12px}
+.pcl td.rp{color:var(--ink2);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcl th.c,.pcl td.c{text-align:center}
+.pcl td.mm{padding-right:4px;min-width:86px;text-align:right;font-variant-numeric:tabular-nums}.pcl td.mm.z{color:#C9C7BF}
+.pcl td.dv{padding-left:2px;padding-right:12px;width:56px;font-size:11px;white-space:nowrap;text-align:left}
+.pcl td.dv i{font-style:normal;font-weight:600}.pcl i.up,.pck .up{color:#15803D}.pcl i.dn,.pck .dn{color:#B3261E}.pcl i.eq{color:var(--ink3)}
+.pcl th.mm{text-align:center}.pcl .ref{background:#F7FAFF}
+.pcl td.tw{font-weight:650;background:#FAFAF8;text-align:right}
+.pcl td.sem{text-align:right}.pcl td.sem.ve{color:#B3261E;font-weight:650}
+.pcgr{display:inline-block;font:700 10px Inter;letter-spacing:.4px;text-transform:uppercase;color:#6B21A8;background:#F3E8FF;border-radius:5px;padding:2px 6px;margin-right:7px;vertical-align:1px}
+.pcfx{position:sticky;left:0;background:#fff;z-index:2;box-shadow:1px 0 0 #EFEEE9}.pcl thead .pcfx{background:#FAFAF8;z-index:3}.pcl tbody tr.cl:hover td.pcfx{background:#F7F9FD}
+.pcl tfoot td{position:sticky;bottom:0;background:#F5F4F0;border-top:1px solid var(--line);font-weight:650;z-index:1}.pcl tfoot .pcfx{background:#F5F4F0;z-index:3}
+.pcl{max-height:calc(100vh - 140px)}
+.pck4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pcchip.ve u{background:#B3261E}
+.pcitd td{white-space:nowrap}
+.pcbar{display:block!important;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:4px 0 14px!important}
+.pcfb{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 14px;align-items:end;padding:14px 0 4px;border-top:1px solid #F1F0EC;margin-top:8px}.pcbar{padding:8px 16px 12px!important}.pcbar.fechado{padding:8px 16px!important}
+.pcbar.fechado .pcfb{display:none}
+.pcfh{display:flex;align-items:center}
+.pcfs{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-width:0}.pcfs span{font-size:12px;color:var(--ink2);background:#F5F4F0;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.pcftg{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:9px;font-weight:600;font-size:13px;color:#1D6FE8;white-space:nowrap}.pcftg:hover{background:#EFF4FD}.pcftg b{font-size:10px;transition:transform .15s}.pcbar.fechado .pcftg b{transform:rotate(-90deg)}
+.pcini{padding:60px 20px;font-size:14.5px}
+.pcbar .pcf{min-width:0}.pcbar .pcf2{grid-column:span 2}.pcbar label{margin:0 0 5px!important}
+.pcbar select{width:100%;min-width:0!important}.pcbar select:disabled{background:#F6F5F2;color:var(--ink3)}
+.pcbar .pcper{width:100%;box-sizing:border-box}.pcbar .pcper select{flex:1}
+.pcbar .pcbus2{width:100%;box-sizing:border-box}
+.pcbar .pcac{display:flex;gap:6px;align-items:center;padding-top:0;grid-column:span 1}.pcbar .pcger{min-width:120px;flex:1}.pcbar .pclim{white-space:nowrap}
+.pcres{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:12px;overflow:hidden}
+.pcresh{display:flex;align-items:center;gap:8px;width:100%;padding:11px 16px;font:650 13px Inter;color:var(--ink);text-align:left}.pcresh small{font-weight:500;color:var(--ink3);font-size:12px}
+.pcresb{padding:0 12px 12px}.pcres.fechado .pcresb{display:none}.pcres.fechado .pcseta{transform:rotate(-90deg)}
+.pcresb .pck{margin:0;gap:10px}.pcresb .pckp{padding:11px 14px;border-radius:11px;background:#FAFAF8;border-color:#EFEEE9}.pcresb .pckp b{font-size:20px;margin:5px 0 2px}.pcresb .pckp.risco{background:#FFF8F7}
+.pctabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:2px 0 12px;overflow-x:auto}
+.pctab{display:inline-flex;align-items:center;gap:7px;padding:9px 14px 10px;font-weight:600;font-size:13px;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.pctab u{width:7px;height:7px;border-radius:50%;display:inline-block}.pctab i{font-style:normal;font-weight:650;font-size:11.5px;color:var(--ink3);background:#F1F0EC;border-radius:999px;padding:1px 7px}
+.pctab:hover{color:var(--ink)}.pctab.on{color:#0E1B33;border-bottom-color:#1D6FE8}.pctab.on i{background:#E6EEFB;color:#1D6FE8}
+@media(max-width:1200px){.pcbar{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pcbq{margin-left:auto;display:flex;flex-direction:column}.pcbq label{display:block}
+.pcbus2{display:flex;align-items:center;gap:8px;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 10px 0 12px;background:#fff;width:300px;color:var(--ink3)}
+.pcbus2 input{border:0!important;box-shadow:none!important;height:34px;padding:0;flex:1;font-size:13.5px;min-width:0}.pcbus2 button{color:var(--ink3);font-size:12px;padding:2px 4px;border-radius:5px}.pcbus2 button:hover{background:var(--line3)}
+.pcbqw{display:flex;align-items:flex-end;gap:8px}
+.pcac{display:flex;gap:8px;align-items:flex-end;padding-top:19px}
+.pcger{height:38px;padding:0 22px;border-radius:10px;background:#1D6FE8;color:#fff;font-weight:650;font-size:13.5px}.pcger:hover{background:#1660CC}
+.pclim{height:38px;padding:0 12px;border-radius:10px;color:var(--ink2);font-weight:600;font-size:13px}.pclim:hover{background:var(--line3)}
+.pcvelho{opacity:.45;pointer-events:none;transition:opacity .15s}
+.pcrh{cursor:pointer;user-select:none}.pcseta{display:inline-block;width:14px;color:var(--ink3);font-size:11px;transition:transform .15s}
+.pcbox.fechado .pcbd{display:none}.pcbox.fechado .pcseta{transform:rotate(-90deg)}.pcbox.fechado>h3{margin-bottom:0;padding-bottom:12px!important}
+.pcga{display:grid;align-items:end;height:190px;margin-top:6px}
+.pcga>div{height:100%;display:flex;flex-direction:column;align-items:center;cursor:pointer;position:relative}.pcga>div:hover .br{background:#F7F9FD}
+.pcga .br{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-radius:6px}
+.pcga .br i{display:block;width:30%;max-width:22px;border-radius:3px 3px 0 0;min-height:0}.pcga .br i.a{background:#D6D3CB}.pcga .br i.b{background:#1D6FE8}
+.pcga small{font-size:11px;color:var(--ink3);margin-top:6px}.pcga .pcmk{position:absolute;bottom:-4px;width:6px;height:6px;border-radius:50%;background:#6B21A8}
+.pcta{display:grid;gap:0;margin-top:10px;border-top:1px solid #EFEEE9;font-size:11.5px;font-variant-numeric:tabular-nums}
+.pcta span{padding:5px 3px;text-align:center;white-space:nowrap;border-bottom:1px solid #F4F3EF}.pcta span.r{text-align:left;color:var(--ink3);font-weight:600}
+.pcta span.a{color:#8B93A1}.pcta span.b{color:#1D6FE8;font-weight:650}.pcta span.r.b{color:#1D6FE8}.pcta i{font-style:normal;font-weight:650}.pcta i.up{color:#15803D}.pcta i.dn{color:#B3261E}.pcta i.eq{color:var(--ink3)}
+.pcper{display:inline-flex;align-items:center;height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 4px}
+.pcper select{border:0!important;box-shadow:none!important;height:34px;min-width:0!important;padding:0 8px;background-color:transparent;font-weight:500}
+.pcper em{font-style:normal;color:var(--ink3);font-size:12.5px;padding:0 2px}
+.pca td.ma{text-align:right;white-space:nowrap;line-height:1.25;min-width:118px}.pca td.ma b{display:block;font-weight:600}.pca td.ma small{display:block;font-size:11px;color:var(--ink3)}
+.pca th.ma{text-align:right}.pca th.ma small{display:block}
+.pca td.cr{white-space:nowrap}.pca td.cr i{font-style:normal;font-weight:650;font-size:12px}.pca i.up{color:#15803D}.pca i.dn{color:#B3261E}.pca i.eq{color:var(--ink3)}.pca i.nv2{color:#6B21A8;font-weight:600}
+.pca th{white-space:normal;max-width:150px}.pca th small{display:block;font-weight:500;text-transform:none;letter-spacing:0;font-size:10.5px;color:var(--ink3)}
+`;document.head.appendChild(s);}catch(e){}
+
+  try{REL_LISTA.unshift({cat:'Análise',k:'clientes',t:'Raio-X Comercial',d:'Venda mês a mês por cliente, grupo econômico, representante ou produto, com curva ABC, ciclo de compra e última compra.',ic:'pes'});}catch(e){}
+  try{const _tr=telaRelatorios;telaRelatorios=function(arg){const a=String(arg||'').split('/');if(a[0]==='clientes'){let k='';try{k=decodeURIComponent(a.slice(1).join('/'));}catch(e){k=a.slice(1).join('/');}return k?telaCliente(k):telaCarteira();}return _tr.apply(this,arguments);};}catch(e){}
+
+  /* ---------- período: meses do filtro (no máximo 24) ---------- */
+  function meses(){const h=perHoje();const hm=h.slice(0,7);let de=PC.de,ate=PC.ate>hm?hm:PC.ate;if(de>ate)de=ate;
+    const ms=[];for(let ym=de;ym<=ate;ym=ymAdd(ym,1))ms.push(ym);
+    const fim=ate===hm?h:perYmd(new Date(+ate.slice(0,4),+ate.slice(5),0));return {ms:ms.slice(-24),fim,corte:ms.length>24};}
+  /* rótulo de um conjunto de meses: "2025", "janeiro a novembro de 2026", "novembro de 2026" */
+  function rotMs(ms){const a=ms[0],b=ms[ms.length-1];if(a===b)return ymRot(a);
+    if(a.slice(0,4)===b.slice(0,4)){if(a.endsWith('-01')&&b.endsWith('-12'))return a.slice(0,4);return MESF[+a.slice(5)-1]+' a '+MESF[+b.slice(5)-1]+' de '+a.slice(0,4);}
+    return ymRot(a)+' a '+ymRot(b);}
+  const msAnt=ms=>ms.map(ym=>ymAdd(ym,-12));
+
+  /* ---------- dados: do período anterior (ou 12 meses antes, para o ciclo) até hoje ---------- */
+  async function carrega(){
+    const {ms}=meses();const de=ymAdd(ms[0],-Math.max(ms.length,12))+'-01',ate=perHoje();const ck=de;
+    if(PC.D&&PC.ck<=ck)return PC.D;
+    if(PC.carregando&&PC.carregando.ck<=ck)return PC.carregando.p;
+    const p=(async()=>{const [d]=await Promise.all([fn({acao:'perf_pedidos',de,ate,itens:true}),gruposCad()]);try{pfAplicaRep(d.pedidos);}catch(e){}return d;})();
+    PC.carregando={ck,p};
+    try{const d=await p;PC.D=indexa(d,de);PC.ck=ck;PC.JC.clear();return PC.D;}finally{PC.carregando=null;}
+  }
+  /* grupos econômicos: o do Cadastro (Clientes e fornecedores › Grupos econômicos) manda;
+     sem grupo no cadastro, as filiais do mesmo CNPJ (8 primeiros dígitos) viram um grupo só */
+  const dg=s=>String(s||'').replace(/\D/g,'');
+  async function gruposCad(){if(PC.G)return PC.G;const G={porDoc:new Map(),porRaiz:new Map(),nome:new Map()};
+    try{const c=await N.ler('cadastros');const gs=(c&&c.grupos)||[];gs.forEach(g=>G.nome.set('g:'+g.id,g.nome));
+      ((c&&c.contatos)||[]).forEach(x=>{const d=dg(x.doc);if(x.grupo&&G.nome.has('g:'+x.grupo)&&d){G.porDoc.set(d,'g:'+x.grupo);if(d.length===14)G.porRaiz.set(d.slice(0,8),'g:'+x.grupo);}});}catch(e){}
+    PC.G=G;return G;}
+  function grupoDe(c){const d=dg(c.doc);const G=PC.G||{porDoc:new Map()};if(d&&G.porDoc.has(d))return G.porDoc.get(d);if(d.length===14)return (G.porRaiz&&G.porRaiz.get(d.slice(0,8)))||'r:'+d.slice(0,8);return null;}
+  /* junta os clientes de cada grupo num só (meses, datas e itens somados) */
+  function junta(lista){
+    const por=new Map(),soltos=[];lista.forEach(c=>{const g=grupoDe(c);if(!g)return soltos.push(c);(por.get(g)||por.set(g,[]).get(g)).push(c);});
+    const out=[...soltos];
+    por.forEach((ms,g)=>{if(ms.length===1&&g.startsWith('r:'))return out.push(ms[0]);
+      const u={k:g,grupo:true,membros:ms,nome:'',doc:g.startsWith('r:')?g.slice(2).replace(/^(\d{2})(\d{3})(\d{3})$/,'$1.$2.$3'):'',cid:ms.length+' lojas',uf:'',rep:'',repDt:'',mes:{},datas:[],it:{}};
+      const nomes={};ms.forEach(c=>{nomes[c.nome]=(nomes[c.nome]||0)+1;
+        if(c.repDt>=u.repDt){u.repDt=c.repDt;}
+        Object.entries(c.mes).forEach(([ym,m])=>{const a=u.mes[ym]||(u.mes[ym]={v:0,cx:0,lt:0,n:0,sk:new Set()});a.v+=m.v;a.cx+=m.cx;a.lt+=m.lt||0;a.n+=m.n;m.sk.forEach(x=>a.sk.add(x));});
+        u.datas.push(...c.datas);
+        Object.values(c.it).forEach(t=>{const a=u.it[t.sku]||(u.it[t.sku]={sku:t.sku,nome:t.nome,lpc:t.lpc,mes:{}});Object.entries(t.mes).forEach(([ym,m])=>{const b=a.mes[ym]||(a.mes[ym]={v:0,q:0,l:0});b.v+=m.v;b.q+=m.q;b.l+=m.l||0;});});});
+      const reps=[...new Set(ms.map(c=>c.rep))];u.rep=reps.length===1?reps[0]:reps.length+' representantes';
+      u.nome=(PC.G&&PC.G.nome.get(g))||Object.entries(nomes).sort((a,b)=>b[1]-a[1])[0][0];u.datas.sort();out.push(u);});
+    return out;}
+  /* o mesmo representante com razão social trocada (ex.: "LEONARDO - E. G. MATOS…" e "LEONARDO - E G CONSULTORIA…") conta como um só:
+     a chave é o nome antes do " - "; aparece o nome do pedido mais recente */
+  const repKey=n=>{const s=semAc(n||'');return s.includes(' - ')?s.split(' - ')[0].trim():s;};
+  function indexa(d,de){
+    const ok=new Map();(d.pedidos||[]).forEach(p=>{if(p.data_pedido&&p.data_pedido>=de&&pfValido(p))ok.set(String(p.id),p);});
+    const cli=new Map();
+    ok.forEach(p=>{const k=p.cliente_doc||p.cliente;if(!k)return;let c=cli.get(k);
+      if(!c){c={k,nome:p.cliente||k,doc:p.cliente_doc||'',cid:'',uf:'',rep:'',repDt:'',mes:{},datas:[],it:{}};cli.set(k,c);}
+      const ym=p.data_pedido.slice(0,7);const m=c.mes[ym]||(c.mes[ym]={v:0,cx:0,lt:0,n:0,sk:new Set()});m.v+=+p.total||0;m.n++;c.datas.push(p.data_pedido);
+      if(p.data_pedido>=c.repDt){c.repDt=p.data_pedido;c.rep=p.vendedor||'Sem representante';if(p.cidade){c.cid=p.cidade;c.uf=p.uf||'';}if(p.cliente)c.nome=p.cliente;}});
+    (d.itens||[]).forEach(i=>{const p=ok.get(String(i.pedido_id));if(!p)return;const c=cli.get(p.cliente_doc||p.cliente);if(!c)return;
+      const ym=p.data_pedido.slice(0,7);const q=+i.quantidade||0,v=q*(+i.valor_unitario||0);const sku=String(i.sku||i.descricao);
+      let t=c.it[sku];if(!t){const pr=prodDe(sku);t=c.it[sku]={sku,nome:(pr&&pr.descricao)||i.descricao||sku,lpc:pr?(+pr.un_cx||1)*(+pr.litragem||0):0,mes:{}};}
+      const l=q*t.lpc;const m=t.mes[ym]||(t.mes[ym]={v:0,q:0,l:0});m.v+=v;m.q+=q;m.l+=l;const cm=c.mes[ym];cm.cx+=q;cm.lt+=l;cm.sk.add(sku);});
+    const rn=new Map();ok.forEach(p=>{const n=p.vendedor||'Sem representante';const k=repKey(n);const r=rn.get(k);if(!r||p.data_pedido>=r.d)rn.set(k,{n,d:p.data_pedido});});
+    cli.forEach(c=>{c.datas.sort();const r=rn.get(repKey(c.rep));if(r)c.rep=r.n;});
+    return {cli,de};
+  }
+  const val=m=>m?(PC.med==='valor'?m.v:PC.med==='caixas'?m.cx:m.lt):0;
+  const valIt=m=>m?(PC.med==='valor'?m.v:PC.med==='caixas'?m.q:m.l):0;
+
+  /* ---------- um cliente (ou grupo) no período ---------- */
+  function calcCli(c,P){
+    const {ms,fim}=P;const N=ms.length;
+    const r={c,sp:ms.map(ym=>val(c.mes[ym])),ant:val(c.mes[ymAdd(ms[0],-1)]),pp:0,n:0,mix:new Set()};
+    for(let i=1;i<=N;i++)r.pp+=val(c.mes[ymAdd(ms[0],-i)]);
+    ms.forEach(ym=>{const m=c.mes[ym];if(m){r.n+=m.n;m.sk.forEach(s=>r.mix.add(s));}});
+    r.tp=r.sp.reduce((a,b)=>a+b,0);
+    r.spA=ms.map(ym=>val(c.mes[ymAdd(ym,-12)]));r.ta=r.spA.reduce((a,b)=>a+b,0);r.mixA=new Set();
+    ms.forEach(ym=>{const m=c.mes[ymAdd(ym,-12)];if(m)m.sk.forEach(s=>r.mixA.add(s));});
+    r.ent=[...r.mix].filter(s=>!r.mixA.has(s)).length;r.sai=[...r.mixA].filter(s=>!r.mix.has(s)).length;
+    r.pb=PC.cmp==='ano'?r.ta:r.pp;
+    const ds=c.datas.filter(d=>d<=fim);r.ult=ds[ds.length-1]||'';r.sem=r.ult?dias(r.ult,fim):null;
+    const ini=ymAdd(fim.slice(0,7),-11)+'-01';const u=[...new Set(ds.filter(d=>d>=ini))];r.int=u.length>=2?dias(u[0],u[u.length-1])/(u.length-1):0;
+    r.novo=!c.datas.some(d=>d<ms[0]+'-01')&&r.tp>0;
+    r.ve=r.sem!=null&&r.sem>PC.ciclo;
+    return r;
+  }
+  const curvas=(l,f)=>{const s=[...l].sort((a,b)=>f(b)-f(a));const tot=s.reduce((x,y)=>x+f(y),0)||1;let ac=0;s.forEach(x=>{const p=f(x)/tot*100;x.cv=f(x)>0?(ac<80?'A':ac<95?'B':'C'):'';ac+=p;});};
+  /* clientes do período: compraram no período ou nos 12 meses até o fim dele */
+  function ativos(rep){const {ms,fim}=meses();const ini=ymAdd(fim.slice(0,7),-11);const a=ms[0]<ini?ms[0]:ini,b=fim.slice(0,7);
+    return [...PC.D.cli.values()].filter(c=>(!rep||c.rep===rep)&&Object.keys(c.mes).some(ym=>ym>=a&&ym<=b));}
+  function entidades(lista,vis,ck){if(vis!=='grupo')return lista;const k=PC.ck+'|'+JSON.stringify(meses().ms)+'|'+ck;let e=PC.JC.get(k);if(!e){e=junta(lista);PC.JC.set(k,e);}return e;}
+  function clientesDe(rep,vis){const P=meses();const l=entidades(ativos(rep),vis,rep||'').map(c=>calcCli(c,P));curvas(l,x=>x.tp);return l;}
+
+  const migalha=extra=>`<div class="migalha"><a href="#performance" class="mlk">Vendas</a> › <a href="#relatorios" class="mlk">Relatórios</a> › ${extra}</div>`;
+  const carregandoH=()=>`<div class="pcload"><i></i>Lendo os pedidos…</div>`;
+
+  /* ======================= PÁGINA ======================= */
+  async function telaCarteira(){
+    try{if(!PF.vend||!PF.vend.length)PF.vend=await pfVendedores();}catch(e){}
+    $('app').innerHTML=`<div class="pcw">${migalha('Raio-X Comercial')}
+      <div class="v8top"><h1>Raio-X Comercial</h1></div>
+      <div class="pcbar" id="pcBar"></div>
+      <div id="pcCorpo"></div></div>`;
+    barra();
+    if(PC.gerado&&PC.D)corpo();else $('pcCorpo').innerHTML=`<div class="pcvz pcini">Escolha os filtros e clique em <b>Gerar</b>.</div>`;
+  }
+  /* representantes: os ativos do cadastro e, de quem já saiu, só quem tem venda no período escolhido */
+  function ativosCad(){try{return new Set((PF.vend||[]).map(v=>repKey(v.nome)));}catch(e){return new Set();}}
+  function reps(){const at=ativosCad();const nome=new Map();const {ms}=meses();
+    if(PC.D)PC.D.cli.forEach(c=>{if(!c.rep)return;const k=repKey(c.rep);if(at.has(k)||ms.some(ym=>c.mes[ym]&&c.mes[ym].v))nome.set(k,c.rep);});
+    try{(PF.vend||[]).forEach(v=>{const k=repKey(v.nome);if(!nome.has(k))nome.set(k,v.nome);});}catch(e){}
+    if(PC.rep&&!nome.has(repKey(PC.rep)))nome.set(repKey(PC.rep),PC.rep);
+    return [...nome.values()].sort((a,b)=>a.localeCompare(b,'pt'));}
+  const sel=(id,ops,cur)=>`<select id="${id}">${ops.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(cur)?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+  /* filtros: mudar um campo não recarrega nada; só o botão Gerar aplica (como no relatório do Tiny) */
+  const CAMPOS=['por','vis','rep','de','ate','cmp','med','ciclo'];
+  const PADRAO=()=>({por:'cli',vis:'grupo',rep:'',de:perHoje().slice(0,4)+'-01',ate:perHoje().slice(0,7),cmp:'',med:'valor',ciclo:30});
+  let F=null;const sujo=()=>F&&CAMPOS.some(k=>String(F[k])!==String(PC[k]));
+  function barra(){
+    const b=$('pcBar');if(!b)return;if(!F){F={};CAMPOS.forEach(k=>F[k]=PC[k]);}
+    const rs=()=>{const t=[{cli:'Cliente',rep:'Representante',prod:'Produto'}[PC.por]+(PC.por==='cli'?(PC.vis==='grupo'?' por grupo econômico':' loja a loja'):''),PC.rep||'Todos os representantes',rotMs(meses().ms),PC.cmp==='ano'?'Comparando com o ano anterior':'Mês a mês',MED.find(x=>x[0]===PC.med)[1]];if(PC.por!=='prod')t.push('Ciclo de '+PC.ciclo+' dias');return t.map(s=>`<span>${esc(s)}</span>`).join('');};
+    b.classList.toggle('fechado',!!PC.gerado&&!PC.filAberto);
+    b.innerHTML=`<div class="pcfh"><button class="pcftg" id="pcFtg">${b.classList.contains('fechado')?'Mostrar filtros':'Ocultar filtros'} <b>▾</b></button></div>
+      <div class="pcfb"><div class="pcf pcf2"><label>Buscar</label><span class="pcbus2">⌕<input id="pcQ" placeholder="${PC.por==='rep'?'Buscar representante':PC.por==='prod'?'Buscar produto por nome ou código':'Buscar cliente por nome, cidade ou CNPJ'}" value="${esc(PC.q)}" autocomplete="off"><button id="pcQx" title="limpar a busca" style="${PC.q?'':'display:none'}">✕</button></span></div>
+      <div class="pcf"><label>Agrupar por</label>${sel('pcPor',[['cli','Cliente'],['rep','Representante'],['prod','Produto']],F.por)}</div>
+      <div class="pcf"><label>Ver cliente</label>${F.por==='cli'?sel('pcVis',[['grupo','Por grupo econômico'],['loja','Loja a loja']],F.vis):'<select disabled><option>—</option></select>'}</div>
+      <div class="pcf pcf2"><label>Representante</label>${sel('pcRep',[['','Todos'],...reps().map(r=>[r,r])],F.rep)}</div>
+      <div class="pcf pcf2"><label>Período</label><span class="pcper">${sel('pcDe',opMeses(),F.de)}<em>até</em>${sel('pcAte',opMeses(),F.ate)}</span></div>
+      <div class="pcf"><label>Ver</label>${sel('pcCmp',[['','Mês a mês'],['ano','Comparar com o ano anterior']],F.cmp)}</div>
+      <div class="pcf"><label>Medir por</label>${sel('pcMed',MED,F.med)}</div>
+      <div class="pcf"><label>Ciclo de compra</label>${F.por!=='prod'?sel('pcCic',[15,20,30,45,60,90].map(d=>[d,d+' dias']),F.ciclo):'<select disabled><option>—</option></select>'}</div>
+      <div class="pcf pcac"><button class="pcger" id="pcGer">Gerar</button><button class="pclim" id="pcLim">Limpar filtros</button></div></div>`;
+    $('pcFtg').onclick=()=>{const ab=b.classList.contains('fechado');PC.filAberto=ab;b.classList.toggle('fechado',!ab);$('pcFtg').firstChild.textContent=ab?'Ocultar filtros ':'Mostrar filtros ';};
+    const marca=()=>{const s=sujo()&&PC.gerado;const c=$('pcCorpo');if(c)c.classList.toggle('pcvelho',s);};
+    const liga=(id,k,num)=>{const e=$(id);if(e)e.onchange=()=>{F[k]=num?+e.value:e.value;if(k==='por')barra();else marca();};};
+    liga('pcPor','por');liga('pcVis','vis');liga('pcRep','rep');liga('pcDe','de');liga('pcAte','ate');liga('pcCmp','cmp');liga('pcMed','med');liga('pcCic','ciclo',1);
+    $('pcLim').onclick=()=>{F=PADRAO();PC.q='';PC.gerado=false;PC.filAberto=false;barra();$('pcCorpo').innerHTML=`<div class="pcvz pcini">Escolha os filtros e clique em <b>Gerar</b>.</div>`;};
+    const q=$('pcQ'),qx=$('pcQx');let tm=0;
+    q.oninput=()=>{qx.style.display=q.value?'':'none';clearTimeout(tm);tm=setTimeout(()=>{PC.q=q.value;filtraGrade($('pcGrade'),PC.q);},120);};
+    qx.onclick=()=>{q.value='';PC.q='';qx.style.display='none';filtraGrade($('pcGrade'),'');q.focus();};
+    $('pcGer').onclick=async()=>{if(F.de>F.ate){const t=F.de;F.de=F.ate;F.ate=t;}
+      const mudouRep=F.rep!==PC.rep||F.por!==PC.por;CAMPOS.forEach(k=>PC[k]=F[k]);if(mudouRep)PC.st='todos';PC.gerado=true;PC.filAberto=false;barra();
+      if(!PC.D||PC.ck>ymAdd(meses().ms[0],-Math.max(meses().ms.length,12))+'-01'){$('pcCorpo').innerHTML=carregandoH();try{await carrega();}catch(e){$('pcCorpo').innerHTML=`<div class="pcvz">${esc(e.message)}</div>`;return;}}
+      corpo();};
+    marca();
+  }
+  function opMeses(){const h=perHoje().slice(0,7);const l=[];for(let ym=h;ym>='2020-01';ym=ymAdd(ym,-1))l.push([ym,ymRot(ym)]);return l;}
+  /* linhas de representante e de produto */
+  function linhasRep(){const P=meses();const m=new Map();
+    ativos(PC.rep).forEach(c=>{const x=calcCli(c,P);let r=m.get(c.rep);if(!r){r={k:'rep:'+c.rep,nome:c.rep,sp:Array(P.ms.length).fill(0),ant:0,comp:0,cart:0,ve:0,ta:0,compA:0,spA:Array(P.ms.length).fill(0)};m.set(c.rep,r);}
+      x.sp.forEach((v,i)=>r.sp[i]+=v);r.ant+=x.ant;r.cart++;if(x.tp)r.comp++;if(x.ve)r.ve++;r.ta+=x.ta;if(x.ta)r.compA++;x.spA.forEach((v,i)=>r.spA[i]+=v);});
+    const at=ativosCad();return [...m.values()].map(r=>({...r,tp:r.sp.reduce((a,b)=>a+b,0)})).filter(r=>r.tp>0||at.has(repKey(r.nome)));}
+  function linhasProd(){const P=meses();const m=new Map();const antYm=ymAdd(P.ms[0],-1);
+    ativos(PC.rep).forEach(c=>Object.values(c.it).forEach(t=>{let p=m.get(t.sku);if(!p){p={k:'prod:'+t.sku,sku:t.sku,nome:t.nome,sp:Array(P.ms.length).fill(0),ant:0,comp:new Set(),ta:0,compA:new Set(),spA:Array(P.ms.length).fill(0)};m.set(t.sku,p);}
+      P.ms.forEach((ym,i)=>{const v=valIt(t.mes[ym]);if(v){p.sp[i]+=v;p.comp.add(c.k);}const a=valIt(t.mes[ymAdd(ym,-12)]);if(a){p.ta+=a;p.compA.add(c.k);p.spA[i]+=a;}});p.ant+=valIt(t.mes[antYm]);}));
+    const l=[...m.values()].map(p=>({...p,comp:p.comp.size,compA:p.compA.size,tp:p.sp.reduce((a,b)=>a+b,0)})).filter(p=>p.tp>0||(PC.cmp==='ano'&&p.ta>0));curvas(l,x=>x.tp);return l;}
+
+  let LC=null,RES_F=false;
+  function corpo(){
+    const el=$('pcCorpo');if(!el||!PC.D)return;const P=meses();const N=P.ms.length;
+    const vis=PC.por==='cli'?PC.vis:'grupo';LC=clientesDe(PC.rep,vis);const l=LC;
+    const T=l.reduce((s,x)=>s+x.tp,0),TP=l.reduce((s,x)=>s+x.pb,0);
+    const comp=l.filter(x=>x.tp>0).length,compP=l.filter(x=>x.pb>0).length;
+    const contra=PC.cmp==='ano'?' em '+rotMs(msAnt(P.ms)):' no período anterior';const ped=l.reduce((s,x)=>s+x.n,0);
+    const ve=l.filter(x=>x.ve);
+    const perTxt=rotMs(P.ms);
+    const kp=`<div class="pck pck4">
+      <div class="pckp"><span>Venda no período</span><b>${nVu(T)}</b><small>${TP?pcT(T,TP)+' contra '+nVu(TP)+contra:perTxt}</small></div>
+      <div class="pckp"><span>Clientes que compraram</span><b>${nf(comp)} <small style="font-size:13px;font-weight:500">de ${nf(l.length)}</small></b><small>${compP?pcT(comp,compP)+' contra '+nf(compP)+contra:''}</small></div>
+      <div class="pckp"><span>${PC.med==='valor'?'Ticket médio':'Média por pedido'}</span><b>${ped&&PC.med==='valor'?'R$ '+nf(T/ped,2):ped?nVu(T/ped):'—'}</b><small>${nf(ped)} pedidos no período</small></div>
+      <div class="pckp risco"><span>Sem compra há mais de ${PC.ciclo} dias</span><b>${nf(ve.length)} ${PC.vis==='grupo'&&PC.por==='cli'?'clientes e grupos':'clientes'}</b><small>compravam ${nVu(ve.reduce((s,x)=>s+(x.tp+x.pp)/(2*N),0))} por mês</small></div></div>`;
+    const cli=PC.por==='cli';
+    const cnt={todos:l.length,ve:ve.length,menos:l.filter(x=>x.pb&&x.tp<x.pb*0.8).length,novo:l.filter(x=>x.novo).length};
+    const chips=[['todos','Todos',''],['ve',`Sem compra há mais de ${PC.ciclo} dias`,'#B3261E'],['menos',PC.cmp==='ano'?'Compraram menos que no ano anterior':'Compraram menos que no período anterior','#B45309'],['novo','Clientes novos','#6B21A8']];
+    el.innerHTML=`${cli?`<div class="pctabs" id="pcChips">${chips.map(([k,t,c])=>`<button class="pctab ${PC.st===k?'on':''}" data-s="${k}">${c?`<u style="background:${c}"></u>`:''}${t}<i>${nf(cnt[k])}</i></button>`).join('')}</div>`:''}
+      <div class="pcres ${RES_F?'fechado':''}"><button class="pcresh"><b class="pcseta">▾</b>Resumo <small>${perTxt}${PC.cmp==='ano'?' x '+rotMs(msAnt(P.ms)):''}</small></button><div class="pcresb">${kp}</div></div>
+      <div id="pcGrade"></div>
+      <div class="pcleg">${perTxt}${P.corte?' (mostrando os últimos 24 meses)':''}. ${PC.cmp==='ano'?'Comparado com '+rotMs(msAnt(P.ms))+'. Mix: quantos itens diferentes comprou; entrou e saiu: itens que passou a comprar ou deixou de comprar.':'Ao lado de cada mês, a variação contra o mês anterior.'} Curva ABC pelo total do período.${cli?` Última compra em vermelho: mais de ${PC.ciclo} dias sem pedido. Ciclo de compra: média de dias entre um pedido e outro do cliente.`:''}</div>`;
+    el.querySelectorAll('#pcChips .pctab').forEach(b=>b.onclick=()=>{PC.st=b.dataset.s;el.querySelectorAll('#pcChips .pctab').forEach(x=>x.classList.toggle('on',x===b));desenhaGrade();});
+    el.querySelector('.pcresh').onclick=()=>{RES_F=!RES_F;el.querySelector('.pcres').classList.toggle('fechado',RES_F);};
+    desenhaGrade();
+  }
+  function desenhaGrade(){
+    const g=$('pcGrade');if(!g)return;
+    if(PC.por==='rep')return grade(g,linhasRep(),'rep',{semMes:true});
+    if(PC.por==='prod')return grade(g,linhasProd(),'prod',{semMes:true});
+    let l=LC;const st=PC.st;
+    if(st==='ve')l=l.filter(x=>x.ve);else if(st==='menos')l=l.filter(x=>x.pb&&x.tp<x.pb*0.8);else if(st==='novo')l=l.filter(x=>x.novo);
+    grade(g,l,'cli',{rep:!PC.rep,semMes:true});
+  }
+
+  /* ======================= A TABELA (a mesma para cliente, representante e produto) ======================= */
+  function grade(el,lista,tipo,o){
+    if(PC.cmp==='ano')return gradeAno(el,lista,tipo,o);el._ano=false;
+    const P=meses();const ms=P.ms;const N=ms.length;
+    const st=el._st||(el._st={ord:'tp',dir:-1});if(el._tipo!==tipo){st.ord='tp';st.dir=-1;}
+    const nome=x=>tipo==='cli'?x.c.nome:x.nome;
+    const cols=[['nome',o.item?'Item':tipo==='cli'?'Cliente':tipo==='rep'?'Representante':'Produto','t pcfx']];
+    if(tipo==='cli'&&o.rep)cols.push(['rep','Representante','t']);
+    if(tipo!=='rep')cols.push(['cv','Curva','c']);
+    cols.push(['tp','Total do período','n']);
+    ms.forEach((ym,i)=>cols.push(['m'+i,ymCab(ym),'n mm'+(i===N-1?' ref':'')]));
+    if(tipo==='cli'&&!o.item)cols.push(['int','Ciclo de compra','n'],['sem','Última compra','n']);
+    else if(tipo==='rep')cols.push(['comp','Clientes que compraram','n'],['cart','Clientes na carteira','n'],['ve',`Sem compra há mais de ${PC.ciclo} dias`,'n']);
+    else cols.push(['comp','Clientes que compraram','n']);
+    const key={nome:x=>nome(x),rep:x=>x.c.rep,cv:x=>x.cv||'Z',tp:x=>x.tp,int:x=>x.int||99999,sem:x=>x.sem==null?99999:x.sem,comp:x=>x.comp,cart:x=>x.cart,ve:x=>x.ve}[st.ord]||(/^m\d/.test(st.ord)?(x=>x.sp[+st.ord.slice(1)]||0):(x=>x.tp));
+    const l=[...lista].sort((a,b)=>{const A=key(a),B=key(b);return (typeof A==='string'?A.localeCompare(B,'pt'):A-B)*st.dir;});
+    const head=cols.map(([k,t,c])=>`<th data-o="${k}" class="${c} ${st.ord===k?'on':''}" ${/mm/.test(c)?'colspan="2"':''}>${t}${st.ord===k?(st.dir<0?' ↓':' ↑'):''}</th>`).join('');
+    const linha=x=>{const vs=x.sp;
+      const busca=tipo==='cli'?semAc(x.c.nome+' '+x.c.cid+' '+x.c.doc+' '+x.c.rep+' '+(x.c.membros||[]).map(m=>m.nome+' '+m.cid).join(' ')):semAc(x.nome+' '+(x.sku||''));
+      let h=`<tr class="cl" data-k="${esc(tipo==='cli'?x.c.k:x.k)}" data-q="${esc(busca.replace(/\s+/g,' '))}"><td class="t pcfx nm">${tipo==='cli'&&x.c.grupo?'<span class="pcgr">Grupo</span>':''}${esc(nome(x))}${tipo==='cli'&&!x.c.grupo&&x.c.cid?`<small> · ${esc(x.c.cid)}</small>`:''}</td>`;
+      if(tipo==='cli'&&o.rep)h+=`<td class="t rp">${esc(x.c.rep)}</td>`;
+      if(tipo!=='rep')h+=`<td class="c">${x.cv?`<span class="pccv ${x.cv}">${x.cv}</span>`:''}</td>`;
+      h+=`<td class="n tw">${nV(x.tp)}</td>`;
+      vs.forEach((v,i)=>{h+=`<td class="n mm${i===N-1?' ref':''} ${v?'':'z'}">${v?nV(v):'—'}</td><td class="dv${i===N-1?' ref':''}">${dV(v,i?vs[i-1]:x.ant)}</td>`;});
+      if(tipo==='cli'&&!o.item)h+=`<td class="n">${x.int?Math.round(x.int)+' dias':'—'}</td><td class="n sem ${x.ve?'ve':''}">${semTxt(x.sem)}</td>`;
+      else if(tipo==='rep')h+=`<td class="n">${nf(x.comp)}</td><td class="n">${nf(x.cart)}</td><td class="n" style="${x.ve?'color:#B3261E;font-weight:600':''}">${nf(x.ve)}</td>`;
+      else h+=`<td class="n">${nf(x.comp)}</td>`;
+      return h+'</tr>';};
+    el.innerHTML=`<div class="pct pcl"><table><thead><tr>${head}</tr></thead><tbody>${l.map(linha).join('')||`<tr><td colspan="${cols.length+N}"><div class="pcvz" style="border:0">Nada nesse filtro.</div></td></tr>`}</tbody><tfoot></tfoot></table></div>`;
+    el._l=l;el._tipo=tipo;el._o=o;el._lista=lista;
+    el.querySelectorAll('th[data-o]').forEach(h=>h.onclick=()=>{const k=h.dataset.o;if(st.ord===k)st.dir*=-1;else{st.ord=k;st.dir=k==='nome'||k==='rep'||k==='cv'?1:-1;}grade(el,lista,tipo,o);});
+    el.querySelector('tbody').onclick=e=>{const tr=e.target.closest('tr.cl');if(!tr)return;const k=tr.dataset.k;
+      if(tipo==='cli')(o.abre||abreCli)(k);else if(tipo==='rep')abreRep(k.slice(4));else abreProd(k.slice(5),el._l.find(y=>y.k===k));};
+    filtraGrade(el,el.id==='pcGrade'?PC.q:'');
+  }
+  /* busca: acha o texto em qualquer parte; sem espaço, acha também palavras coladas a partir do começo de uma palavra ("superviza" acha "SUPER VIZA") */
+  function bate(d,q){if(!q)return true;if(d.includes(q))return true;const qs=q.replace(/ /g,'');if(qs.length<4)return false;const t=d.split(' ');
+    for(let i=0;i<t.length;i++){let s='';for(let j=i;j<t.length&&s.length<qs.length;j++)s+=t[j];if(s.startsWith(qs))return true;}return false;}
+  /* busca: só mostra e esconde linhas; o rodapé soma o que está à vista */
+  function filtraGrade(el,q){if(!el||!el._l)return;q=semAc(q||'');const vis=new Set();const tipo=el._tipo;
+    el.querySelectorAll('tbody tr.cl').forEach(tr=>{const ok=bate(tr.dataset.q,q);tr.style.display=ok?'':'none';if(ok)vis.add(tr.dataset.k);});
+    if(el._ano)return rodapeAno(el,vis);
+    const N=meses().ms.length;const l=el._l.filter(x=>vis.has(tipo==='cli'?x.c.k:x.k));
+    const sm=i=>l.reduce((a,x)=>a+(i<0?x.ant:x.sp[i]),0);
+    let h=`<tr><td class="t pcfx nm">Total · ${nf(l.length)}</td>`;if(tipo==='cli'&&el._o.rep)h+='<td></td>';if(tipo!=='rep')h+='<td></td>';
+    h+=`<td class="n tw">${nV(l.reduce((a,x)=>a+x.tp,0))}</td>`;for(let i=0;i<N;i++)h+=`<td class="n mm${i===N-1?' ref':''}">${nV(sm(i))}</td><td class="dv${i===N-1?' ref':''}">${dV(sm(i),sm(i-1))}</td>`;
+    h+=tipo==='cli'?(el._o.item?'':'<td></td><td></td>'):tipo==='rep'?'<td></td><td></td><td></td>':'<td></td>';
+    el.querySelector('tfoot').innerHTML=h+'</tr>';}
+
+
+  /* ======================= COMPARATIVO COM O ANO ANTERIOR ======================= */
+  function cresc(a,b){if(!b&&!a)return '';if(!b)return '<i class="eq">—</i>';const d=a/b-1;if(Math.abs(d)<0.005)return '<i class="eq">0%</i>';return `<i class="${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${nf(Math.abs(d)*100,0)}%</i>`;}
+  function colsAno(tipo,o){const P=meses();const cab=ms=>{const a=ms[0],b=ms[ms.length-1];if(a.slice(0,4)!==b.slice(0,4))return rotMs(ms);const r=rotMs(ms);return a.slice(0,4)+(r===a.slice(0,4)?'':`<small>${r.replace(/ de \d{4}$/,'')}</small>`);};
+    const rA=cab(msAnt(P.ms)),rN=cab(P.ms);const yA=msAnt(P.ms)[0].slice(0,4),yN=P.ms[0].slice(0,4);
+    const c=[['nome',o.item?'Item':tipo==='cli'?'Cliente':tipo==='rep'?'Representante':'Produto','t pcfx']];
+    if(tipo==='cli'&&o.rep)c.push(['rep','Representante','t']);if(tipo!=='rep')c.push(['cv','Curva','c']);
+    c.push(['ta',rA,'n'],['tp',rN,'n tw'],['dif','Diferença','n'],['cr','Crescimento','n']);
+    if(!o.semMes)P.ms.forEach((ym,i)=>c.push(['m'+i,`${MESF[+ym.slice(5)-1]} ${ym.slice(0,4)}<small>x ${ymAdd(ym,-12).slice(0,4)}</small>`,'n ma']));
+    if(o.item)c.push(['si','No mix','t']);
+    else if(tipo==='cli')c.push(['mixA','Mix '+yA,'n'],['mixN','Mix '+yN,'n'],['ent','Entraram no mix','n'],['sai','Saíram do mix','n'],['sem','Última compra','n']);
+    else c.push(['compA','Clientes '+yA,'n'],['comp','Clientes '+yN,'n']);
+    return c;}
+  const siIt=x=>!x.ta&&x.tp?['Entrou','#6B21A8']:x.ta&&!x.tp?['Saiu','#B3261E']:x.tp>x.ta*1.005?['Cresceu','#15803D']:x.tp<x.ta*0.995?['Caiu','#B45309']:['Igual','#545C69'];
+  function gradeAno(el,lista,tipo,o){
+    el._ano=true;const st=el._st||(el._st={ord:'tp',dir:-1});if(el._tipo!==tipo||el._ano2!==true){st.ord='tp';st.dir=-1;}el._ano2=true;
+    const cols=colsAno(tipo,o);const nome=x=>tipo==='cli'?x.c.nome:x.nome;
+    const key=/^m\d/.test(st.ord)?(x=>x.sp[+st.ord.slice(1)]||0):{nome:x=>nome(x),rep:x=>x.c.rep,cv:x=>x.cv||'Z',ta:x=>x.ta,tp:x=>x.tp,dif:x=>x.tp-x.ta,cr:x=>x.ta?x.tp/x.ta-1:(x.tp?9e9:-9e9),mixA:x=>x.mixA.size,mixN:x=>x.mix.size,ent:x=>x.ent,sai:x=>x.sai,sem:x=>x.sem==null?99999:x.sem,compA:x=>x.compA,comp:x=>x.comp,si:x=>siIt(x)[0]}[st.ord]||(x=>x.tp);
+    const l=[...lista].sort((a,b)=>{const A=key(a),B=key(b);return (typeof A==='string'?A.localeCompare(B,'pt'):A-B)*st.dir;});
+    const spA=x=>x.spA||(x.spA=meses().ms.map(()=>0));
+    const linha=x=>{const busca=tipo==='cli'?semAc(x.c.nome+' '+(x.c.cid||'')+' '+(x.c.doc||'')+' '+(x.c.rep||'')+' '+(x.c.membros||[]).map(m=>m.nome+' '+m.cid).join(' ')):semAc(x.nome+' '+(x.sku||''));const d=x.tp-x.ta;
+      let h=`<tr class="cl" data-k="${esc(tipo==='cli'?x.c.k:x.k)}" data-q="${esc(busca.replace(/\s+/g,' '))}"><td class="t pcfx nm">${tipo==='cli'&&x.c.grupo?'<span class="pcgr">Grupo</span>':''}${esc(nome(x))}${tipo==='cli'&&!x.c.grupo&&x.c.cid?`<small> · ${esc(x.c.cid)}</small>`:''}</td>`;
+      if(tipo==='cli'&&o.rep)h+=`<td class="t rp">${esc(x.c.rep)}</td>`;
+      if(tipo!=='rep')h+=`<td class="c">${x.cv?`<span class="pccv ${x.cv}">${x.cv}</span>`:''}</td>`;
+      h+=`<td class="n">${x.ta?nV(x.ta):'—'}</td><td class="n tw">${x.tp?nV(x.tp):'—'}</td><td class="n" style="color:${d>0?'#15803D':d<0?'#B3261E':'inherit'}">${d?(d>0?'+':'')+nV(d):'—'}</td><td class="n cr">${cresc(x.tp,x.ta)}</td>`;
+      if(!o.semMes){const a=spA(x);x.sp.forEach((v,i)=>{h+=`<td class="n ma"><b>${v?nV(v):'—'}</b><small>${a[i]?nV(a[i]):'—'} ${cresc(v,a[i])}</small></td>`;});}
+      if(o.item){const s=siIt(x);h+=`<td class="t"><span class="pcs" style="color:${s[1]}">${s[0]}</span></td>`;}
+      else if(tipo==='cli')h+=`<td class="n">${x.mixA.size||'—'}</td><td class="n">${x.mix.size||'—'}</td><td class="n" style="${x.ent?'color:#6B21A8;font-weight:600':''}">${x.ent||'—'}</td><td class="n" style="${x.sai?'color:#B3261E;font-weight:600':''}">${x.sai||'—'}</td><td class="n sem ${x.ve?'ve':''}">${semTxt(x.sem)}</td>`;
+      else h+=`<td class="n">${nf(x.compA)}</td><td class="n">${nf(x.comp)}</td>`;
+      return h+'</tr>';};
+    el.innerHTML=`<div class="pct pcl pca"><table><thead><tr>${cols.map(([k,t,c])=>`<th data-o="${k}" class="${c} ${st.ord===k?'on':''}">${t}${st.ord===k?(st.dir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${l.map(linha).join('')||`<tr><td colspan="${cols.length}"><div class="pcvz" style="border:0">Nada nesse filtro.</div></td></tr>`}</tbody><tfoot></tfoot></table></div>`;
+    el._l=l;el._tipo=tipo;el._o=o;el._lista=lista;
+    el.querySelectorAll('th[data-o]').forEach(h=>h.onclick=()=>{const k=h.dataset.o;if(st.ord===k)st.dir*=-1;else{st.ord=k;st.dir=k==='nome'||k==='rep'||k==='cv'||k==='si'?1:-1;}gradeAno(el,lista,tipo,o);});
+    el.querySelector('tbody').onclick=e=>{const tr=e.target.closest('tr.cl');if(!tr)return;const k=tr.dataset.k;
+      if(tipo==='cli')(o.abre||abreCli)(k);else if(tipo==='rep')abreRep(k.slice(4));else abreProd(k.slice(5),el._l.find(y=>y.k===k));};
+    filtraGrade(el,el.id==='pcGrade'?PC.q:'');
+  }
+  function rodapeAno(el,vis){const tipo=el._tipo,o=el._o;const l=el._l.filter(x=>vis.has(tipo==='cli'?x.c.k:x.k));
+    const A=l.reduce((s,x)=>s+x.ta,0),T=l.reduce((s,x)=>s+x.tp,0),d=T-A;
+    let h=`<tr><td class="t pcfx nm">Total · ${nf(l.length)}</td>`;if(tipo==='cli'&&o.rep)h+='<td></td>';if(tipo!=='rep')h+='<td></td>';
+    h+=`<td class="n">${nV(A)}</td><td class="n tw">${nV(T)}</td><td class="n" style="color:${d>0?'#15803D':d<0?'#B3261E':'inherit'}">${(d>0?'+':'')+nV(d)}</td><td class="n cr">${cresc(T,A)}</td>`;
+    if(!o.semMes){const N=meses().ms.length;for(let i=0;i<N;i++){const v=l.reduce((s,x)=>s+(x.sp[i]||0),0),a=l.reduce((s,x)=>s+((x.spA||[])[i]||0),0);h+=`<td class="n ma"><b>${nV(v)}</b><small>${nV(a)} ${cresc(v,a)}</small></td>`;}}
+    const n=colsAno(tipo,o).length-(1+(tipo==='cli'&&o.rep?1:0)+(tipo!=='rep'?1:0)+4)-(o.semMes?0:meses().ms.length);for(let i=0;i<n;i++)h+='<td></td>';
+    el.querySelector('tfoot').innerHTML=h+'</tr>';}
+  /* ======================= CAMADAS (abrem uma por cima da outra) ======================= */
+  try{const s=document.createElement('style');s.textContent=`
+.pcfu{position:fixed;inset:0;background:rgba(14,27,51,.28);z-index:60;opacity:0;transition:opacity .18s}.pcfu.on{opacity:1}
+.pccm{position:fixed;top:0;right:0;bottom:0;background:#fff;border-left:1px solid var(--line);box-shadow:-18px 0 40px rgba(14,27,51,.14);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s cubic-bezier(.2,.7,.2,1)}
+.pccm.on{transform:none}.pccm.atras{cursor:pointer}.pccm.atras>*{pointer-events:none}.pccm.atras:after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.35)}
+.pccm .cmh{display:flex;align-items:flex-start;gap:14px;padding:18px 26px 14px;border-bottom:1px solid var(--line2)}
+.pccm .cmh .tt{flex:1;min-width:0}.pccm .cmh h2{font-size:20px;font-weight:650;letter-spacing:-.3px;margin:3px 0 0}
+.pccm .cmh .sub{color:var(--ink3);font-size:12.5px;margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pccm .cmm{font-size:12px;color:var(--ink3)}.pccm .cmm a{color:var(--ink3);text-decoration:none;cursor:pointer}.pccm .cmm a:hover{color:#1D6FE8}
+.pccm .x{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--ink2);font-size:18px;flex:none}.pccm .x:hover{background:var(--line3)}
+.pccm .cmb{flex:1;overflow:auto;padding:18px 26px 40px}
+.pcit td.nm{min-width:260px!important;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcit td.m{text-align:right!important;padding:8px 8px!important;white-space:nowrap}.pcit td.m i{font-style:normal;font-size:9px;margin-left:3px}.pcit td.m i.up{color:#15803D}.pcit td.m i.dn{color:#B3261E}.pcit td.m.ref{background:#F7FAFF}
+.pccm .pcgrid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.pccm .pcbox h3{flex-wrap:wrap;row-gap:2px}
+.pccm .pcop div{grid-template-columns:minmax(0,1fr) 84px 84px}
+`;document.head.appendChild(s);}catch(e){}
+  const P=[];
+  function fundo(){let f=document.getElementById('pcFu');if(!f){f=document.createElement('div');f.id='pcFu';f.className='pcfu';f.onclick=()=>fecha(0);document.body.appendChild(f);requestAnimationFrame(()=>f.classList.add('on'));}return f;}
+  function larg(i){const W=Math.min(1260,innerWidth-64);return Math.max(520,W-i*64);}
+  function camada(o){
+    fundo();const i=P.length;const el=document.createElement('div');el.className='pccm';el.style.zIndex=61+i;el.style.width=larg(i)+'px';
+    const trilha=P.map((c,j)=>`<a data-j="${j}">${esc(c.t)}</a>`).join(' › ');
+    el.innerHTML=`<div class="cmh"><div class="tt">${trilha?`<div class="cmm">${trilha} ›</div>`:''}<h2>${o.titulo}</h2>${o.sub?`<div class="sub">${o.sub}</div>`:''}</div><button class="x" title="fechar (Esc)">✕</button></div><div class="cmb"></div>`;
+    document.body.appendChild(el);P.forEach(c=>c.el.classList.add('atras'));
+    P.push({el,t:o.curto||o.titulo});document.body.style.overflow='hidden';
+    el.querySelector('.x').onclick=()=>fecha(i);
+    el.querySelectorAll('.cmm a').forEach(a=>a.onclick=()=>fecha(+a.dataset.j+1));
+    el.addEventListener('click',e=>{if(el.classList.contains('atras')){e.stopPropagation();fecha(i+1);}},true);
+    requestAnimationFrame(()=>el.classList.add('on'));
+    return el.querySelector('.cmb');
+  }
+  function fecha(n){while(P.length>n){const c=P.pop();c.el.classList.remove('on');setTimeout(()=>c.el.remove(),220);}
+    if(P.length)P[P.length-1].el.classList.remove('atras');
+    else{const f=document.getElementById('pcFu');if(f){f.classList.remove('on');setTimeout(()=>f.remove(),200);}document.body.style.overflow='';}}
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P.length)fecha(P.length-1);});
+  window.addEventListener('hashchange',()=>{if(P.length)fecha(0);});
+
+  async function telaCliente(k){await telaCarteira();if(PC.D)abreCli(k);}
+
+  /* representante: a carteira dele numa camada */
+  function abreRep(rep){const vis=PC.por==='cli'?PC.vis:'grupo';const l=clientesDe(rep,vis);
+    const b=camada({titulo:esc(rep),curto:rep,sub:`<span>${nf(l.filter(x=>x.tp).length)} de ${nf(l.length)} clientes compraram no período</span>`});
+    b.innerHTML='<div></div>';grade(b.firstChild,l,'cli',{rep:false,semMes:true});}
+  /* produto: quem compra, mês a mês */
+  function abreProd(sku,p){const P=meses();const vis=PC.por==='cli'?PC.vis:'grupo';const antYm=ymAdd(P.ms[0],-1);
+    const l=entidades(ativos(PC.rep),vis,PC.rep||'').filter(c=>c.it[sku]).map(c=>{const x=calcCli(c,P);const t=c.it[sku];x.sp=P.ms.map(ym=>valIt(t.mes[ym]));x.ant=valIt(t.mes[antYm]);x.tp=x.sp.reduce((a,b)=>a+b,0);return x;}).filter(x=>x.tp>0);
+    curvas(l,x=>x.tp);
+    const b=camada({titulo:esc((p&&p.nome)||sku),curto:(p&&p.nome)||sku,sub:`<span>${nf(l.length)} clientes compraram no período${PC.rep?' · '+esc(PC.rep):''}</span>`});
+    b.innerHTML='<div></div>';grade(b.firstChild,l,'cli',{rep:!PC.rep,semMes:true});}
+
+  /* ======================= CLIENTE OU GRUPO ======================= */
+  function acha(k){const P=meses();let x=(LC||[]).find(y=>y.c.k===k);if(x)return x;
+    for(const v of ['grupo','loja']){x=clientesDe('',v).find(y=>y.c.k===k);if(x)return x;}
+    const c=PC.D.cli.get(k);return c?calcCli(c,P):null;}
+  function abreCli(k){const x=acha(k);if(!x)return toast('Esse cliente não comprou no período.',true);const c=x.c;
+    const sub=`${x.cv?`<span class="pccv ${x.cv}">${x.cv}</span>`:''}${c.grupo?'<span class="pcgr" style="margin:0">Grupo</span>':''}<span>${esc([c.grupo?c.membros.length+' lojas':c.cid&&(c.cid+(c.uf?'/'+c.uf:'')),c.doc,c.rep].filter(Boolean).join(' · '))}</span>`;
+    desenhaCli(x,camada({titulo:esc(c.nome),curto:c.grupo?c.nome:(c.cid||c.nome),sub}));}
+  function desenhaCli(x,box){
+    const c=x.c;const P=meses();const ms=P.ms;const N=ms.length;const antYm=ymAdd(ms[0],-1);
+    /* itens do cliente no período, com curva pelo total do período */
+    const its=Object.values(c.it).map(t=>{const sp=ms.map(ym=>valIt(t.mes[ym]));const spA=ms.map(ym=>valIt(t.mes[ymAdd(ym,-12)]));const ta=spA.reduce((a,b)=>a+b,0);return {c:{k:t.sku,nome:t.nome},t,sp,spA,ant:valIt(t.mes[antYm]),tp:sp.reduce((a,b)=>a+b,0),ta};}).filter(y=>y.tp>0||(PC.cmp==='ano'&&y.ta>0));
+    curvas(its,y=>y.tp);
+    /* gráfico do período com a média */
+    const vals=x.sp;const ano=PC.cmp==='ano';const vA=x.spA;const med=ano?0:x.tp/N;const mx=Math.max(...vals,...(ano?vA:[]),med,1);const W=Math.max(640,N*50),H=200,bw=W/N;const yb=H-26-(med/mx)*(H-50);
+    const graf=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:230px">${med?`<line x1="0" x2="${W}" y1="${yb}" y2="${yb}" stroke="#B45309" stroke-dasharray="5 4" stroke-width="1.2" opacity=".8"/>`:''}${vals.map((v,i)=>{const h=v?Math.max(3,v/mx*(H-50)):0;const r=i===N-1;
+      return `<g class="pcbar1" data-ym="${ms[i]}" style="cursor:pointer"><rect x="${i*bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>${ano?(()=>{const ha=vA[i]?Math.max(3,vA[i]/mx*(H-50)):0;return `<rect x="${i*bw+bw*0.14}" y="${H-26-ha}" width="${bw*0.34}" height="${ha}" rx="3" fill="#D6D3CB"/><rect x="${i*bw+bw*0.5}" y="${H-26-h}" width="${bw*0.34}" height="${h}" rx="3" fill="#1D6FE8"/>`;})():`<rect x="${i*bw+bw*0.18}" y="${H-26-h}" width="${bw*0.64}" height="${h}" rx="4" fill="${r?'#1D6FE8':'#C9D6EA'}"/>`}<circle class="pcmk" cx="${i*bw+bw/2}" cy="${H-21}" r="3" fill="#6B21A8" style="display:none"/>${false?`<text x="${i*bw+bw/2}" y="${H-31-Math.max(h,vA[i]?Math.max(3,vA[i]/mx*(H-50)):0)}" text-anchor="middle" font-size="9.5" fill="#1D6FE8" font-weight="700">${v?nV(v):'—'}</text><text x="${i*bw+bw/2}" y="${H-42-Math.max(h,vA[i]?Math.max(3,vA[i]/mx*(H-50)):0)}" text-anchor="middle" font-size="9" fill="#8B93A1">${vA[i]?nV(vA[i]):'—'}</text>`:''}${v&&!ano?`<text x="${i*bw+bw/2}" y="${H-31-h}" text-anchor="middle" font-size="10" fill="${r?'#1D6FE8':'#6B7280'}" font-weight="${r?700:500}">${nV(v)}</text>`:''}<text x="${i*bw+bw/2}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="${r?'#1A1D23':'#8B93A1'}" font-weight="${r?700:500}">${MESF[+ms[i].slice(5)-1]}${ms[0].slice(0,4)!==ms[N-1].slice(0,4)&&(ms[i].endsWith('-01')||i===0)?' '+ms[i].slice(0,4):''}</text></g>`;}).join('')}</svg>`;
+    /* oportunidade: o que os clientes de porte parecido compram e ele não */
+    const todos=clientesDe('',PC.por==='cli'?PC.vis:'grupo');const ord=[...todos].sort((a,b)=>b.tp-a.tp);const ix=Math.max(0,ord.findIndex(y=>y.c.k===c.k));const par=ord.slice(Math.max(0,ix-40),ix+41).filter(y=>y.c.k!==c.k&&y.tp>0);
+    const tem=new Set(its.map(y=>y.t.sku));const cont={};
+    par.forEach(y=>y.mix.forEach(s=>{if(tem.has(s))return;const o=cont[s]||(cont[s]={n:0,v:0,nome:''});o.n++;const t=y.c.it[s];if(t){o.nome=o.nome||t.nome;ms.forEach(ym=>o.v+=valIt(t.mes[ym]));}}));
+    const ops=Object.values(cont).map(o=>({nome:o.nome,pct:o.n/(par.length||1),med:o.v/(o.n||1)/N})).filter(o=>o.pct>=0.4).sort((a,b)=>b.pct-a.pct).slice(0,8);
+    const port=new Set();todos.forEach(y=>y.mix.forEach(s=>port.add(s)));
+    const grafAno=ano?`<div class="pcga" style="grid-template-columns:70px repeat(${N},minmax(0,1fr))"><span></span>${ms.map((ym,i)=>{const a=vA[i]/mx*100,b=vals[i]/mx*100;return `<div class="pcbar1" data-ym="${ym}"><div class="br"><i class="a" style="height:${a}%"></i><i class="b" style="height:${b}%"></i></div><small>${MESF[+ym.slice(5)-1]}</small><em class="pcmk" style="display:none"></em></div>`;}).join('')}</div>`:'';
+    const tabAno=ano?`<div class="pcta" style="grid-template-columns:70px repeat(${N},minmax(0,1fr))"><span class="r">${rotMs(msAnt(ms)).replace(/^.* de /,'')}</span>${ms.map((ym,i)=>`<span class="a">${vA[i]?nV(vA[i]):'—'}</span>`).join('')}
+        <span class="r b">${rotMs(ms).replace(/^.* de /,'')}</span>${ms.map((ym,i)=>`<span class="b">${vals[i]?nV(vals[i]):'—'}</span>`).join('')}
+        <span class="r">Variação</span>${ms.map((ym,i)=>`<span>${vA[i]&&vals[i]?cresc(vals[i],vA[i]):vA[i]&&!vals[i]?'<i class="dn">▼ 100%</i>':''}</span>`).join('')}</div>`:'';
+    box.innerHTML=`
+      <div class="pck pck4">
+        <div class="pckp"><span>Total ${rotMs(ms)}</span><b>${nVu(x.tp)}</b><small>${x.pb?pcT(x.tp,x.pb)+' contra '+nVu(x.pb)+(PC.cmp==='ano'?' em '+rotMs(msAnt(ms)):' no período anterior'):nf(x.n)+' pedidos'}</small></div>
+        <div class="pckp"><span>Ciclo de compra</span><b>${x.int?Math.round(x.int)+' dias':'—'}</b><small>${x.int?'média de dias entre um pedido e outro':'só um pedido nos últimos 12 meses'}</small></div>
+        <div class="pckp ${x.ve?'risco':''}"><span>Última compra</span><b>${semTxt(x.sem)}</b><small>${x.ult?perBr(x.ult):''}</small></div>
+        <div class="pckp"><span>Mix no período</span><b>${x.mix.size} itens</b><small>${PC.cmp==='ano'?`${x.mixA.size} em ${rotMs(msAnt(ms))} · <em style="font-style:normal;color:#6B21A8">${x.ent} entraram</em> · <em style="font-style:normal;color:#B3261E">${x.sai} saíram</em>`:'de '+port.size+' itens vendidos no período'}</small></div></div>
+      <div class="pcgrid" ${ano?'style="grid-template-columns:1fr"':''}><div class="pcbox"><h3>Compras mês a mês <small>${MED.find(m=>m[0]===PC.med)[1]}</small>${ano?`<small style="margin-left:auto"><u style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#D6D3CB;vertical-align:-1px"></u> ${ms[0].slice(0,4)-1} &nbsp; <u style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#1D6FE8;vertical-align:-1px"></u> ${ms[0].slice(0,4)}</small>`:''}${med?`<small style="margin-left:auto;color:#B45309;font-weight:600">média ${nVu(med)} por mês</small>`:''}</h3>${ano?grafAno:graf}${tabAno}</div>
+        <div class="pcbox"><h3>Oportunidade de mix <small>o que os clientes de porte parecido compram e este não</small></h3>${ops.length?`<div class="pcop"><div class="cab"><b>Item</b><span>compram</span><em>por mês</em></div>${ops.map(o=>`<div><b title="${esc(o.nome)}">${esc(o.nome)}</b><span>${nf(o.pct*100,0)}%</span><em>${nVu(o.med)}</em></div>`).join('')}</div>`:'<div class="pcvz" style="padding:26px 10px">Ele já compra os itens que os clientes do porte dele costumam levar.</div>'}</div></div>
+      ${c.grupo?'<div class="pcbox" style="padding:0;margin-bottom:14px;overflow:hidden"><h3 style="padding:14px 16px 2px">Lojas do grupo <small>clique na loja para abrir</small></h3><div class="pcLj"></div></div>':''}
+      <div class="pcbox" style="padding:0;overflow:hidden;margin-bottom:14px"><h3 style="padding:14px 16px 2px">${PC.cmp==='ano'?'Itens · '+rotMs(msAnt(ms))+' x '+rotMs(ms):'Itens mês a mês'} <small>clique no item para abrir</small></h3><div class="pcIt"></div></div>`;
+    if(c.grupo){const lj=c.membros.map(m=>calcCli(m,P));curvas(lj,y=>y.tp);lj.forEach(y=>{y.c={...y.c,nome:(y.c.cid||y.c.nome)+(y.c.uf?'/'+y.c.uf:''),cid:''};y.c.k=y.c.k;});
+      const g=box.querySelector('.pcLj');grade(g,lj,'cli',{rep:true,semMes:true,abre:k=>abreCli(k)});}
+    const gi=box.querySelector('.pcIt');grade(gi,its,'cli',{rep:false,item:true,abre:sku=>abreItem(c,c.it[sku])});
+    registros(c,box,its,ms);
+    recolhe(box);
+  }
+  /* cada bloco da camada abre e fecha clicando no título; o que tu fechou fica fechado nos próximos clientes */
+  const FECHADO=new Set();
+  function recolhe(box){box.querySelectorAll(':scope > .pcbox, :scope > .pcgrid > .pcbox').forEach(bx=>{const h=bx.querySelector(':scope > h3');if(!h||bx._rc)return;bx._rc=1;
+    const id=(h.querySelector('span')||h).textContent.split(/ ·| o que| clique| \d/)[0].trim().slice(0,30);
+    const corpo=document.createElement('div');corpo.className='pcbd';while(h.nextSibling)corpo.appendChild(h.nextSibling);bx.appendChild(corpo);
+    const seta=document.createElement('b');seta.className='pcseta';seta.textContent='▾';h.insertBefore(seta,h.firstChild);h.classList.add('pcrh');
+    const aplica=()=>{const f=FECHADO.has(id);bx.classList.toggle('fechado',f);};aplica();
+    h.addEventListener('click',e=>{if(e.target.closest('button'))return;FECHADO.has(id)?FECHADO.delete(id):FECHADO.add(id);aplica();});});}
+
+  /* ======================= REGISTROS DO CLIENTE =======================
+     O que foi conversado sobre o cliente (reunião, visita, ligação), ligado ao mês de que se fala e,
+     se for o caso, aos itens. Tabela cliente_registros no Supabase (cliente_docs guarda os CNPJs:
+     um registro do grupo aparece em cada loja, e o de uma loja aparece no grupo). */
+  try{const s=document.createElement('style');s.textContent=`
+.pcreg h3{justify-content:space-between}.pcreg .nv{height:32px;padding:0 14px;border-radius:9px;background:#0E1B33;color:#fff;font-weight:600;font-size:12.5px}
+.pcrf{border:1px solid var(--line);border-radius:12px;padding:14px;margin:4px 0 14px;background:#FCFCFB;display:none}.pcrf.on{display:block}
+.pcrf .ln{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.pcrf label{display:block;font-size:11.5px;color:var(--ink3);margin-bottom:5px;font-weight:500}
+.pcrf select{height:36px;border-radius:9px;padding:0 10px;font-size:13px;min-width:180px}
+.pcrf textarea{width:100%;min-height:110px;border-radius:10px;padding:10px 12px;font:14px/1.5 Inter;resize:vertical;box-sizing:border-box}
+.pcrf .its{display:flex;flex-wrap:wrap;gap:6px;max-height:96px;overflow:auto}
+.pcrf .its button{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12px;color:var(--ink2)}.pcrf .its button.on{background:#EFF4FD;border-color:#9DB8E8;color:#1B4F9C;font-weight:600}
+.pcrf .ac{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}.pcrf .ac button{height:36px;padding:0 16px;border-radius:9px;font-weight:600;font-size:13px}.pcrf .ac .ok{background:#1D6FE8;color:#fff}.pcrf .ac .cn{border:1px solid var(--line);background:#fff}
+.pcrm{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px}
+.pcrm button{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px;font-weight:600;color:var(--ink2)}.pcrm button.on{background:#0E1B33;border-color:#0E1B33;color:#fff}.pcrm button i{font-style:normal;opacity:.7;margin-left:4px}
+.pcrl{display:flex;flex-direction:column;gap:10px}
+.pcri{border:1px solid #ECEBE6;border-radius:12px;padding:12px 14px;background:#fff}
+.pcri .cb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink3)}.pcri .cb b{color:var(--ink);font-size:13px;font-weight:650}
+.pcri .tp{font:650 11px Inter;border-radius:6px;padding:2px 7px;background:#F3E8FF;color:#6B21A8}.pcri .lj{font:600 11px Inter;border-radius:6px;padding:2px 7px;background:#F1F1EE;color:#545C69}
+.pcri .tx{white-space:pre-wrap;font-size:13.5px;line-height:1.55;margin:8px 0 0;color:var(--ink)}
+.pcri .ic{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pcri .ic span{font-size:11.5px;border-radius:999px;padding:3px 9px;background:#EFF4FD;color:#1B4F9C}
+.pcri .ed{margin-left:auto;display:flex;gap:4px}.pcri .ed button{font-size:12px;color:var(--ink3);padding:3px 8px;border-radius:6px}.pcri .ed button:hover{background:var(--line3);color:var(--ink)}
+`;document.head.appendChild(s);}catch(e){}
+  const TIPOS=['Reunião','Visita','Ligação','WhatsApp','E-mail','Outro'];
+  async function sbR(path,op){if(!N||!N.sb)throw new Error('Atualize o ERP (Ctrl+Shift+R).');
+    try{return await N.sb(path,op);}catch(e){if(/cliente_registros/i.test(e.message)&&/(does not exist|não existe|42P01|PGRST20)/i.test(e.message))throw new Error('falta criar a tabela de registros no Supabase');throw e;}}
+  const docsDe=c=>[...new Set((c.grupo?c.membros:[c]).map(m=>dg(m.doc)).filter(Boolean))];
+  const quem=()=>{try{const u=N.usuario&&N.usuario();return (u&&(u.nome||u.email))||'';}catch(e){return '';}};
+  function registros(c,box,its,ms){
+    const docs=docsDe(c);const el=document.createElement('div');el.className='pcbox pcreg';box.appendChild(el);
+    const R={l:[],f:'',ed:null};
+    const nomeLoja=r=>{if(!c.grupo||r.cliente_chave===c.k)return '';const m=c.membros.find(x=>dg(x.doc)===r.cliente_chave);return m?(m.cid||m.nome):'';};
+    el.innerHTML=`<h3><span>Registros do cliente <small>o que foi conversado, mês a mês</small></span><button class="nv">+ Novo registro</button></h3>
+      <div class="pcrf"></div><div class="pcrm"></div><div class="pcrl"><div class="pcload" style="padding:14px 4px"><i></i>Lendo os registros…</div></div>`;
+    const fm=el.querySelector('.pcrf'),mf=el.querySelector('.pcrm'),ls=el.querySelector('.pcrl');
+    const marca=()=>{const tem=new Set(R.l.map(r=>r.mes_ref));box.querySelectorAll('.pcbar1').forEach(g=>{const k=g.querySelector('.pcmk');if(k)k.style.display=tem.has(g.dataset.ym)?'':'none';});};
+    function lista(){
+      const meses=[...new Set(R.l.map(r=>r.mes_ref))].sort().reverse();
+      mf.innerHTML=R.l.length?[['','Todos',R.l.length],...meses.map(ym=>[ym,ymRot(ym),R.l.filter(r=>r.mes_ref===ym).length])].map(([k,t,n])=>`<button data-m="${k}" class="${R.f===k?'on':''}">${t}<i>${n}</i></button>`).join(''):'';
+      mf.querySelectorAll('button').forEach(b=>b.onclick=()=>{R.f=b.dataset.m;lista();});
+      const l=R.l.filter(r=>!R.f||r.mes_ref===R.f);
+      ls.innerHTML=l.length?l.map(r=>{const lj=nomeLoja(r);const meu=r.autor&&r.autor===quem();
+        return `<div class="pcri" data-id="${r.id}"><div class="cb"><b>${ymRot(r.mes_ref)}</b><span class="tp">${esc(r.tipo||'Registro')}</span>${lj?`<span class="lj">${esc(lj)}</span>`:''}<span>${esc(r.autor||'')} · ${(()=>{try{const d=new Date(r.criado_em);return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}})()}${r.editado_em?' · editado':''}</span>
+          ${meu?'<span class="ed"><button data-a="e">Editar</button><button data-a="x">Excluir</button></span>':''}</div>
+          <div class="tx">${esc(r.texto)}</div>${(r.itens_nomes||[]).length?`<div class="ic">${r.itens_nomes.map(n=>`<span>${esc(n)}</span>`).join('')}</div>`:''}</div>`;}).join('')
+        :`<div class="pcvz" style="padding:22px 10px">${R.l.length?'Nenhum registro em '+ymRot(R.f)+'.':'Nenhum registro ainda. Use "Novo registro" para guardar o que foi conversado com o cliente.'}</div>`;
+      ls.querySelectorAll('.pcri .ed button').forEach(b=>b.onclick=async()=>{const id=b.closest('.pcri').dataset.id;const r=R.l.find(x=>String(x.id)===id);
+        if(b.dataset.a==='e')return form(r);
+        if(!confirmaPc('Excluir este registro?'))return;
+        try{await sbR('cliente_registros?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:{excluido:true}});R.l=R.l.filter(x=>x!==r);lista();marca();toast('Registro excluído.');}catch(e){toast('Não consegui excluir: '+e.message,true);}});
+      marca();
+    }
+    function form(r){
+      R.ed=r||null;const mesP=(r&&r.mes_ref)||R.f||ms[ms.length-1];
+      const opM=[...new Set([...ms,mesP])].sort().reverse();
+      const sel=new Set((r&&r.itens)||[]);
+      fm.innerHTML=`<div class="ln"><div><label>Sobre o mês</label><select class="fM">${opM.map(ym=>`<option value="${ym}" ${ym===mesP?'selected':''}>${ymRot(ym)}</option>`).join('')}</select></div>
+          <div><label>Tipo</label><select class="fT">${TIPOS.map(t=>`<option ${r&&r.tipo===t?'selected':''}>${t}</option>`).join('')}</select></div>
+          ${c.grupo?`<div><label>Loja</label><select class="fL"><option value="${esc(c.k)}">Grupo todo</option>${c.membros.map(m=>`<option value="${esc(dg(m.doc))}" ${r&&r.cliente_chave===dg(m.doc)?'selected':''}>${esc((m.cid||m.nome)+(m.uf?'/'+m.uf:''))}</option>`).join('')}</select></div>`:''}</div>
+        <label>O que foi conversado</label><textarea class="fX" placeholder="Ex.: comprou menos Desinfetante 5L em novembro porque ficou com estoque da promoção de outubro. Volta a comprar na segunda quinzena.">${esc((r&&r.texto)||'')}</textarea>
+        <label style="margin-top:10px">Itens de que se falou <span style="font-weight:400">(opcional)</span></label><div class="its">${its.map(y=>`<button data-s="${esc(y.t.sku)}" class="${sel.has(y.t.sku)?'on':''}">${esc(y.t.nome)}</button>`).join('')}</div>
+        <div class="ac"><button class="cn">Cancelar</button><button class="ok">${r?'Salvar alteração':'Salvar registro'}</button></div>`;
+      fm.classList.add('on');fm.querySelector('.fX').focus();
+      fm.querySelectorAll('.its button').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+      fm.querySelector('.cn').onclick=()=>{fm.classList.remove('on');fm.innerHTML='';R.ed=null;};
+      fm.querySelector('.ok').onclick=async ev=>{const bt=ev.currentTarget;const texto=fm.querySelector('.fX').value.trim();if(!texto)return toast('Escreva o que foi conversado.',true);
+        const ch=fm.querySelector('.fL')?fm.querySelector('.fL').value:(c.grupo?c.k:(dg(c.doc)||c.k));
+        const itsS=[...fm.querySelectorAll('.its button.on')].map(b=>b.dataset.s);
+        const corpo={mes_ref:fm.querySelector('.fM').value,tipo:fm.querySelector('.fT').value,texto,itens:itsS,itens_nomes:itsS.map(s=>(c.it[s]&&c.it[s].nome)||s)};
+        bt.disabled=true;bt.textContent='Salvando…';
+        try{
+          if(R.ed){const x=await sbR('cliente_registros?id=eq.'+encodeURIComponent(R.ed.id),{method:'PATCH',prefer:'return=representation',body:{...corpo,cliente_chave:ch,editado_em:new Date().toISOString()}});Object.assign(R.ed,(x&&x[0])||corpo);}
+          else{const docsR=ch===c.k?docs:[ch];const x=await sbR('cliente_registros',{method:'POST',prefer:'return=representation',body:{...corpo,cliente_chave:ch,cliente_nome:c.nome,cliente_docs:docsR,autor:quem()}});R.l.unshift((x&&x[0])||{...corpo,cliente_chave:ch,autor:quem(),criado_em:new Date().toISOString()});}
+          R.l.sort((a,b)=>String(b.criado_em).localeCompare(String(a.criado_em)));fm.classList.remove('on');fm.innerHTML='';R.ed=null;R.f=corpo.mes_ref;lista();toast('Registro salvo.');
+        }catch(e){bt.disabled=false;bt.textContent='Salvar registro';toast('Não consegui salvar: '+e.message,true);}};
+    }
+    el.querySelector('.nv').onclick=()=>form(null);
+    box.querySelectorAll('.pcbar1').forEach(g=>g.onclick=()=>{R.f=g.dataset.ym;lista();el.scrollIntoView({behavior:'smooth',block:'start'});});
+    (async()=>{try{if(!docs.length){R.l=[];return lista();}
+      const x=await sbR(`cliente_registros?select=*&excluido=is.false&cliente_docs=ov.{${docs.join(',')}}&order=criado_em.desc&limit=500`);R.l=x||[];lista();}
+      catch(e){ls.innerHTML=`<div class="pcvz" style="padding:18px 10px">${esc(e.message)}</div>`;}})();
+  }
+  const confirmaPc=t=>{try{return window.confirm(t);}catch(e){return true;}};
+
+  /* ======================= ITEM NO CLIENTE ======================= */
+  function abreItem(c,t){
+    const P=meses();const ms=P.ms;const N=ms.length;
+    const L=ms.map(ym=>{const m=t.mes[ym];return {ym,q:m?m.q:0,v:m?m.v:0,l:m?m.l:0,p:m&&m.q?m.v/m.q:0};});
+    const q=L.reduce((s,x)=>s+x.q,0),v=L.reduce((s,x)=>s+x.v,0),lt=L.reduce((s,x)=>s+x.l,0);const pm=q?v/q:0;const ult=[...L].reverse().find(x=>x.q);
+    const b=camada({titulo:esc(t.nome),curto:t.nome,sub:`<span>${esc(c.nome)}${!c.grupo&&c.cid?' · '+esc(c.cid):''}</span>`});
+    const mx=Math.max(...L.map(x=>x.q),1);const W=Math.max(900,N*80),H=180,bw=W/N;
+    const graf=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:220px">${L.map((x,i)=>{const h=x.q?Math.max(3,x.q/mx*(H-50)):0;const r=i===N-1;
+      return `<g><rect x="${i*bw+bw*0.2}" y="${H-26-h}" width="${bw*0.6}" height="${h}" rx="4" fill="${r?'#1D6FE8':'#C9D6EA'}"/>${x.q?`<text x="${i*bw+bw/2}" y="${H-31-h}" text-anchor="middle" font-size="11" fill="${r?'#1D6FE8':'#6B7280'}" font-weight="${r?700:500}">${nf(x.q)}</text>`:''}<text x="${i*bw+bw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="${r?'#1A1D23':'#8B93A1'}" font-weight="${r?700:500}">${MESF[+x.ym.slice(5)-1]}${ms[0].slice(0,4)!==ms[N-1].slice(0,4)&&(x.ym.endsWith('-01')||i===0)?' '+x.ym.slice(0,4):''}</text></g>`;}).join('')}</svg>`;
+    b.innerHTML=`<div class="pck pck4">
+        <div class="pckp"><span>Caixas no período</span><b>${nf(q)} cx</b><small>${lt?nf(Math.round(lt))+' litros · ':''}média de ${nf(q/N,0)} cx por mês</small></div>
+        <div class="pckp"><span>Valor no período</span><b>R$ ${nf(v,2)}</b><small>${nf(L.filter(x=>x.q).length)} de ${N} meses com compra</small></div>
+        <div class="pckp"><span>Preço médio por caixa</span><b>${pm?'R$ '+nf(pm,2):'—'}</b><small>${ult&&pm?'último R$ '+nf(ult.p,2)+' '+pcT(ult.p,pm):''}</small></div>
+        <div class="pckp"><span>Última compra do item</span><b>${ult?ymRot(ult.ym):'—'}</b><small>${ult?nf(ult.q)+' cx':''}</small></div></div>
+      <div class="pcbox" style="margin-bottom:14px"><h3>Caixas por mês</h3>${graf}</div>
+      <div class="pct pcl pcitd"><table><thead><tr><th>Mês</th>${PC.cmp==='ano'?'<th class="n">Caixas um ano antes</th>':''}<th class="n">Caixas</th><th class="n">Litros</th><th class="n">Preço médio por caixa</th><th class="n">Contra o preço médio</th><th class="n">Valor</th></tr></thead><tbody>
+      ${L.map(x=>{const d=pm&&x.p?x.p/pm-1:null;const qa=(t.mes[ymAdd(x.ym,-12)]||{}).q||0;return `<tr><td>${ymRot(x.ym)}</td>${PC.cmp==='ano'?`<td class="n" style="color:var(--ink3)">${qa?nf(qa):'—'}</td>`:''}<td class="n">${x.q?nf(x.q):'—'}${PC.cmp==='ano'&&qa&&x.q?' '+cresc(x.q,qa).replace('<i','<i style="font-style:normal;font-size:11px"'):''}</td><td class="n">${x.l?nf(Math.round(x.l)):'—'}</td><td class="n">${x.p?'R$ '+nf(x.p,2):'—'}</td><td class="n">${d==null?'—':Math.abs(d)<0.005?'<span style="color:var(--ink3)">0%</span>':`<span class="pcvar ${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${nf(Math.abs(d)*100,1)}%</span>`}</td><td class="n">${x.v?'R$ '+nf(x.v,2):'—'}</td></tr>`;}).join('')}
+      </tbody></table></div>`;
+  }
+  try{if(/^#relatorios\/clientes/.test(location.hash||''))render();}catch(e){}
+})();
+
+</script>
 </body></html>
