@@ -1,14 +1,10 @@
 {
- "v": "v632",
- "versao": "6.3.2",
+ "v": "v633",
+ "versao": "6.3.3",
  "data": "08/12/2026",
- "titulo": "Raio-X Comercial em Vendas › Relatórios",
+ "titulo": "Raio-X Comercial ocupa a tela inteira",
  "notas": [
-  "Novo relatório Raio-X Comercial: venda mês a mês por cliente, grupo econômico, representante ou produto, com curva ABC, ciclo de compra e última compra.",
-  "A tela abre vazia: escolhe os filtros e clica em Gerar. Depois do Gerar os filtros recolhem e abrem de novo em Mostrar filtros.",
-  "Medir por valor, caixas ou litros. Ver mês a mês ou comparar com o ano anterior.",
-  "Abas: todos, sem compra há mais do ciclo escolhido, compraram menos que no período anterior e clientes novos.",
-  "Clicando no cliente abre o detalhe com gráfico, lojas do grupo, itens, oportunidade de mix e registros das conversas com o cliente.",
+  "O Raio-X Comercial agora usa toda a largura do monitor, sem a sobra branca do lado. Em tela grande aparecem mais meses lado a lado.",
   "Nada mudou nas outras telas do sistema."
  ]
 }
