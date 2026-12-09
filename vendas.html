@@ -2054,6 +2054,9 @@ async function evFxCarrega(){
   finally{EV.fxCarregando=false;}
 }
 function rcCresc(acum,t2,t1p,per){
+  /* v6.3.5: ano anterior inteiro contra o ano em curso até hoje: % não compara igual com igual; mostra quanto falta para empatar */
+  if(EV._P&&EV._P.cheio&&t1p!=null){const falta=(+t1p||0)-(+t2||0);
+    return `<div class="pfkpi rccresc ${falta<=0?'up':'nv'}"><span>${falta<=0?'Já passou '+EV._P.r1:'Falta para igualar '+EV._P.r1}</span><b>${evRsc(Math.abs(falta))}</b><small>${EV._P.r2} até ${br(EV._P.ate2).slice(0,5)} contra ${EV._P.r1} inteiro</small></div>`;}
   if(acum==null)return `<div class="pfkpi rccresc nv"><span>Crescimento no período</span><b>—</b><small>${per} · sem comparativo em ${EV.a1}</small></div>`;
   const up=acum>=0;
   return `<div class="pfkpi rccresc ${up?'up':'dn'}"><span>Crescimento no período</span><b><i>${up?'▲':'▼'}</i>${evPc(acum)}</b><small>${per} · ${evRsc(Math.abs(t2-t1p))} a ${up?'mais':'menos'} que ${EV.a1}</small></div>`;
@@ -2070,9 +2073,11 @@ function evPer(){
   const umAno=f.de.slice(0,4)===f.ate.slice(0,4);
   const rot=y=>umAno?String(y):`${String(y).slice(2)}/${String(y+1).slice(2)}`;
   /* o que ainda não aconteceu fica fora da soma (mostra o ano de comparação, apagado) */
-  const ateE2=f.ate>h?(h<f.de?f.de:h):f.ate,ateE1=evMudaAno(ateE2,dy);
+  const ateE2=f.ate>h?(h<f.de?f.de:h):f.ate;
+  /* v6.3.5: período que passa de hoje (ex.: dezembro inteiro): o ano de comparação mostra o período INTEIRO, salvo se escolher "até o mesmo dia" */
+  const parcial=f.ate>h,cheio=parcial&&EV.cheio!==false,ateE1=cheio?evMudaAno(f.ate,dy):evMudaAno(ateE2,dy);
   const Y2=+f.ate.slice(0,4),Y1=Y2+dy;
-  return {de2:f.de,ate2:ateE2,ateSel:f.ate,de1,ate1:ateE1,meses,umAno,r2:rot(y2),r1:rot(EV.cmp),Y1,Y2,
+  return EV._P={de2:f.de,ate2:ateE2,ateSel:f.ate,de1,ate1:ateE1,parcial,cheio,meses,umAno,r2:rot(y2),r1:rot(EV.cmp),Y1,Y2,
     an:{de1:Y1+'-01-01',ate1:Y1+'-12-31',de2:Y2+'-01-01',ate2:Y2+'-12-31'>h?h:Y2+'-12-31'},
     txt2:`${br(f.de)} a ${br(ateE2)}`,txt1:`${br(de1)} a ${br(ateE1)}`,curto:`${br(f.de).slice(0,5)} a ${br(ateE2).slice(0,5)}`};
 }
@@ -2111,6 +2116,7 @@ async function evGrpCarrega(P,c,k){
 function evTopoHtml(P,mt){
   const anos=[...new Set([...evAnos(),+P.de2.slice(0,4)-1])].filter(y=>y<+P.de2.slice(0,4)).sort();
   return `<div class="evTopo" style="margin-top:${mt?14:0}px"><div class="evSel"><label>Período</label>${perBotao('evPerB',Object.assign(perNovo('int'),{m:'int',de:P.de2,ate:P.ateSel}))}</div>${evSel('evCmp','Comparar com',anos.map(y=>[y,y]),EV.cmp,'roxo')}${evSel('evBase','Análise sobre',[['V','Pedidos de venda'],['F','Faturamento']],EV.base,'navy')}
+    ${P.parcial?`<div class="evSel"><label>${P.r1}</label><span class="seg" id="evCheio">${[['1','Período inteiro'],['0','Até o mesmo dia']].map(([k,t])=>`<button type="button" data-ch="${k}" class="${(P.cheio?'1':'0')===k?'on':''}">${t}</button>`).join('')}</span></div>`:''}
     <span class="k evpertx">${P.txt2} <b style="color:#1B4F9C">×</b> ${P.txt1}</span></div>`;
 }
 /* ---------- representantes: todos lado a lado no período (quem cresce, quem cai) ---------- */
@@ -2200,6 +2206,7 @@ function evAnalise(c){
     if($('evRep'))$('evRep').onchange=e=>{EV.rep=e.target.value;EV.fx=null;evDesenha();};
     if($('evPerB'))$('evPerB').onclick=ev=>{ev.stopPropagation();abrirPeriodo(ev.currentTarget,EV.per&&EV.per.m!=='sem'?EV.per:Object.assign(perNovo('int'),{de:perHoje().slice(0,4)+'-01-01',ate:perHoje()}),{},st=>{EV.per=st.m==='sem'?null:st;evDesenha();});};
     if($('evCmp'))$('evCmp').onchange=e=>{EV.cmp=+e.target.value;evDesenha();};
+    document.querySelectorAll('#evCheio [data-ch]').forEach(b=>b.onclick=()=>{EV.cheio=b.dataset.ch==='1';evDesenha();});
     if($('evBase'))$('evBase').onchange=e=>{EV.base=e.target.value;evDesenha();};
   };
   if(EV.fil==='cli'&&!EV.cli){c.innerHTML=barra+`<div class="rcvazio"><div class="ic">⌕</div><b>Escolha um cliente</b><span>Digite acima o nome, o CNPJ/CPF ou a cidade. Aparece o que ele comprou em cada mês do período, contra o mesmo período do ano de comparação.</span></div>`;liga();$('rcQ').focus();return;}

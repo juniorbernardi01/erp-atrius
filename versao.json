@@ -1,13 +1,12 @@
 {
- "v": "v634",
- "versao": "6.3.4",
- "data": "08/12/2026",
- "titulo": "Lote não pede liberação de novo depois do fim de turno; razão sem cópias; busca dos pedidos de venda",
+ "v": "v635",
+ "versao": "6.3.5",
+ "data": "09/12/2026",
+ "titulo": "Evolução de vendas: ano anterior com o período inteiro",
  "notas": [
-  "Fim de turno: o lote que já foi liberado continua liberado no dia seguinte. O gestor não precisa liberar de novo.",
-  "Razão do estoque: um lançamento não é mais gravado de novo por cada aparelho aberto. As cópias que já existiam foram tiradas.",
-  "Pedidos de venda: a busca procura enquanto digita, por número, cliente, CNPJ, cidade ou vendedor.",
-  "Raio-X Comercial: novo filtro Considerar (data do pedido ou data do faturamento).",
-  "Raio-X Comercial: o grupo econômico do cadastro vale só para as lojas que estão nele."
+  "Quando o período escolhido passa de hoje (ex.: dezembro inteiro), o ano de comparação mostra o período inteiro, e não só até o mesmo dia.",
+  "Chave Período inteiro / Até o mesmo dia ao lado do período.",
+  "No período inteiro, o quadro de crescimento mostra quanto falta para igualar o ano anterior.",
+  "Nada mudou nas outras telas do sistema."
  ]
 }
