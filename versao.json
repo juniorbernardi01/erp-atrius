@@ -1,12 +1,12 @@
 {
- "v": "v635",
- "versao": "6.3.5",
- "data": "09/12/2026",
- "titulo": "Evolução de vendas: ano anterior com o período inteiro",
+ "v": "v636",
+ "versao": "6.3.6",
+ "data": "10/12/2026",
+ "titulo": "Matéria-prima do lote só baixa uma vez",
  "notas": [
-  "Quando o período escolhido passa de hoje (ex.: dezembro inteiro), o ano de comparação mostra o período inteiro, e não só até o mesmo dia.",
-  "Chave Período inteiro / Até o mesmo dia ao lado do período.",
-  "No período inteiro, o quadro de crescimento mostra quanto falta para igualar o ano anterior.",
+  "A baixa de matéria-prima de um lote olha o razão de todos os aparelhos: se o lote já foi baixado, não baixa de novo (lotes 1049, 286 e 1805 tinham baixado duas vezes).",
+  "Ajuste automático não sai mais para lote que continua no dia seguinte (lote 3656 tinha devolvido 525,6 kg de hipoclorito).",
+  "Ajuste feito pelo gestor na mesma batelada continua funcionando.",
   "Nada mudou nas outras telas do sistema."
  ]
 }

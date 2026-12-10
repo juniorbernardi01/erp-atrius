@@ -5595,7 +5595,7 @@ function faltaNoFrasco(oc){
 const M=id=>document.getElementById(id);
 /* Sem isto não há como saber, olhando a tela, se o que está no ar é o arquivo
    novo ou o cache antigo do navegador. Subiu versão: mude esta linha. */
-const VERSAO_APP='v635';const VERSAO_DATA='09/12/2026';
+const VERSAO_APP='v636';const VERSAO_DATA='10/12/2026';
 /* número que aparece na tela: v438 → v4.3.8 (por dentro continua v438, que é o que as versões comparam) */
 const csRotVer=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=3?'v'+d.slice(0,-2)+'.'+d.slice(-2,-1)+'.'+d.slice(-1):String(v||'');};
 const VERSAO_ROTULO=csRotVer(VERSAO_APP)+' · '+VERSAO_DATA;
@@ -44361,6 +44361,48 @@ try{
       }
     });}catch(e){try{console.warn('[634] liberação que continua',e);}catch(x){}}
     return l;
+  };
+})();
+</script>
+<script>
+/* ============ v6.3.6 · MATÉRIA-PRIMA DO LOTE SÓ BAIXA UMA VEZ · 10/12 ============
+   O que aconteceu entre 04 e 09/12:
+   - lote 1049: baixado na liberação (09:30) e de novo quando a OP concluiu (13:47), num tablet que não tinha a fila;
+   - lotes 286 e 1805: duas pessoas liberaram/concluíram o mesmo tanque no mesmo minuto, cada aparelho baixou;
+   - lote 3656: fim de turno, a batelada ganhou chave nova no dia seguinte e o "ajuste depois da liberação"
+     calculou contra o volume que faltava e DEVOLVEU 525,6 kg de hipoclorito e 4,7 kg de soda.
+   A regra agora é olhar o RAZÃO (que é de todos os aparelhos), não a fila de cada aparelho:
+   - se o lote (mesmo número, mesmo produto) já tem baixa de matéria-prima no razão, outra baixa não sai;
+   - ajuste automático de um lote que já foi baixado em OUTRO dia (continuação de turno) não sai.
+   O ajuste feito na mesma batelada (gestor acrescenta ou tira item depois de liberar) continua funcionando. */
+(function(){
+  if(window.CS_MP636)return;window.CS_MP636=true;
+  if(typeof enfileirar!=='function'||typeof CS_ELOG==='undefined')return;
+  const netLote=(org,prod)=>{let n=0,chs=new Set();
+    CS_ELOG.forEach(x=>{if(!x||x.origem!==org)return;const c=String(x.chave||'');if(!/^lote\|/.test(c))return;
+      if(c.split('|')[3]!==prod)return;const q=+x.qtd||0;
+      if(x.tipo==='S')n+=q;else if(x.tipo==='E')n-=q;
+      if(/\|mp$/.test(c))chs.add(c.split('|').slice(0,5).join('|'));});
+    return {net:Math.round(n*1000)/1000,chs};};
+  const _enf=enfileirar;
+  enfileirar=function(a){
+    try{
+      const ch=String(a&&a.chave||''),org=String(a&&a.origem||'');
+      if(/^lote\|/.test(ch)&&/^Lote \S+$/.test(org)&&a.movs&&a.movs.length){
+        const p=ch.split('|'),suf=p[p.length-1],prod=p[3],base=p.slice(0,5).join('|');
+        const r=netLote(org,prod);
+        const bloqueia=(suf==='mp'&&r.net>0.001)||(/^aj/.test(suf)&&r.chs.size&&!r.chs.has(base));
+        if(bloqueia){
+          try{console.warn('[636] baixa de matéria-prima não repetida',org,prod,ch);}catch(e){}
+          const ja=naFila(ch);if(ja){ja.estado='enviado';ja.noRazao=true;return ja;}
+          const linha={chave:ch,origem:org,rotulo:a.rotulo||'',movs:[],obs:(a.obs||'')+' · não repetida (já baixada)',
+            criado:`${ymd(new Date())} ${relogio()}`,tentativas:0,estado:'enviado',erro:'',noRazao:true};
+          FILA_TINY.push(linha);try{agendarSalvar();}catch(e){}
+          return linha;
+        }
+      }
+    }catch(e){try{console.warn('[636]',e);}catch(x){}}
+    return _enf.apply(this,arguments);
   };
 })();
 </script>
