@@ -5595,7 +5595,7 @@ function faltaNoFrasco(oc){
 const M=id=>document.getElementById(id);
 /* Sem isto não há como saber, olhando a tela, se o que está no ar é o arquivo
    novo ou o cache antigo do navegador. Subiu versão: mude esta linha. */
-const VERSAO_APP='v642';const VERSAO_DATA='11/12/2026';
+const VERSAO_APP='v643';const VERSAO_DATA='11/12/2026';
 /* número que aparece na tela: v438 → v4.3.8 (por dentro continua v438, que é o que as versões comparam) */
 const csRotVer=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=3?'v'+d.slice(0,-2)+'.'+d.slice(-2,-1)+'.'+d.slice(-1):String(v||'');};
 const VERSAO_ROTULO=csRotVer(VERSAO_APP)+' · '+VERSAO_DATA;
@@ -44435,6 +44435,11 @@ try{
    Pedido do Junior: a requisição volta ao formulário da v6.4.0 (o que precisa, quanto tem hoje,
    setor; tem 0 pede motivo), sem categoria. Fica a página única, a prioridade Baixa/Média/Alta
    e entra o filtro por solicitante. Sai do menu Cadastros › Categorias de compra. */
+</script>
+<script>
+/* ============ v6.4.3 · LINK DIRETO erp.atrius.ind.br/requisicoes · 11/12 ============
+   O requisicoes.html aberto fora do ERP manda para /#m/requisicoes/lista (login, se precisar).
+   Aqui só mudou a versão. */
 </script>
 </body>
 </html>

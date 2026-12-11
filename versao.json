@@ -1,9 +1,10 @@
 {
- "v": "v642",
- "versao": "6.4.2",
+ "v": "v643",
+ "versao": "6.4.3",
  "data": "11/12/2026",
- "titulo": "Requisição: formulário da primeira versão",
+ "titulo": "Link direto da requisição",
  "notas": [
+  "O endereço erp.atrius.ind.br/requisicoes abre direto a página de Requisições de compra (pede o login, se precisar).",
   "A Nova requisição volta ao formulário da primeira versão: o que precisa, quanto tem hoje e o setor (sem categoria).",
   "Na lista de requisições, filtro por solicitante no lugar do botão Só as minhas.",
   "Continua tudo numa página só, com prioridade Baixa, Média e Alta.",

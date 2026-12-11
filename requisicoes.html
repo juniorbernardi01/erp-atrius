@@ -1081,7 +1081,10 @@ function render(){
   if(pag==='minhas'){pag='lista';}
   if(pag==='relatorio'){try{window.parent.csIr({mod:'compras',fin:'relatorios'});}catch(e){}pag='lista';}
   PAG=pag;
-  if(!N){$('app').innerHTML='<div class="vazio"><b>Abra esta página pelo ERP.</b></div>';return;}
+  /* aberta direto (erp.atrius.ind.br/requisicoes): leva para dentro do ERP, já nesta página;
+     sem login, o ERP pede o login e depois abre aqui */
+  if(!N){if(window.top===window){location.replace('/#m/requisicoes/'+(pag||'lista')+(arg?'/'+arg:''));return;}
+    $('app').innerHTML='<div class="vazio"><b>Abra esta página pelo ERP.</b></div>';return;}
   fechaMod();fechaMenu();try{gaveta(null);}catch(e){}
   if(N.teste){$('app').innerHTML='<div class="vazio">A requisição de compra precisa do banco online: na versão de teste não abre.</div>';return;}
   if(pag==='setores'){if(!pode('cad.setores'))return semAcesso('Cadastros');return telaCad(CAD.setores);}
