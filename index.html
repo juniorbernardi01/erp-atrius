@@ -5595,7 +5595,7 @@ function faltaNoFrasco(oc){
 const M=id=>document.getElementById(id);
 /* Sem isto não há como saber, olhando a tela, se o que está no ar é o arquivo
    novo ou o cache antigo do navegador. Subiu versão: mude esta linha. */
-const VERSAO_APP='v636';const VERSAO_DATA='10/12/2026';
+const VERSAO_APP='v640';const VERSAO_DATA='11/12/2026';
 /* número que aparece na tela: v438 → v4.3.8 (por dentro continua v438, que é o que as versões comparam) */
 const csRotVer=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=3?'v'+d.slice(0,-2)+'.'+d.slice(-2,-1)+'.'+d.slice(-1):String(v||'');};
 const VERSAO_ROTULO=csRotVer(VERSAO_APP)+' · '+VERSAO_DATA;
@@ -18791,7 +18791,9 @@ const FIN_COB_PAGINAS=[
    ===================================================================== */
 let MODULOS_ERP={financeiro:{estado:'ativo',arquivo:'financeiro.html'},
   compras:{estado:'ativo',arquivo:'compras.html'},estoque:{estado:'ativo',arquivo:'estoque.html'},
-  transportadores:{estado:'ativo',arquivo:'transportadores.html'},vendas:{estado:'ativo',arquivo:'vendas.html'},logistica:{estado:'ativo',arquivo:'logistica.html'},limpeza:{estado:'ativo',arquivo:'limpeza.html'},representante:{estado:'ativo',arquivo:'representante.html'},cadastros:{estado:'ativo',arquivo:'cadastros.html'},tempos:{estado:'ativo',arquivo:'tempos.html'}};
+  transportadores:{estado:'ativo',arquivo:'transportadores.html'},vendas:{estado:'ativo',arquivo:'vendas.html'},logistica:{estado:'ativo',arquivo:'logistica.html'},limpeza:{estado:'ativo',arquivo:'limpeza.html'},representante:{estado:'ativo',arquivo:'representante.html'},cadastros:{estado:'ativo',arquivo:'cadastros.html'},tempos:{estado:'ativo',arquivo:'tempos.html'},
+  /* v6.4.0: nasce "em breve"; publica em Configurações › Dados e versão depois de subir o requisicoes.html e rodar o SQL */
+  requisicoes:{estado:'breve',arquivo:'requisicoes.html'}};
 /* na versão de teste o Financeiro nasce publicado e aponta para o arquivo
    de teste dele, para as 10 páginas darem para testar desde já */
 const MODULOS_TESTE=false;
@@ -18858,7 +18860,9 @@ const PERM_MODS=[
     {k:'compras.cfg',n:'Configurações de compras',acoes:true},
     {k:'compras.nec',n:'Necessidade de compra',acoes:true},
     {k:'compras.cot',n:'Cotações',acoes:true},
-    {k:'compras.rel',n:'Relatórios'}]},
+    {k:'compras.rel',n:'Relatórios'},
+    {k:'compras.req',n:'Requisições de compra (ver todas, dar baixa e relatório)',acoes:true},
+    {k:'compras.req.pedir',n:'Abrir requisição de compra (Preciso comprar) e ver as suas',acoes:true}]},
   {id:'gestao',nome:'Indicadores (no PCP)',itens:[{k:'gestao',n:'Indicadores',acoes:true}]},
   {id:'cadastros',nome:'Cadastros e configurações',itens:[
     {k:'admin',n:'Configurações',acoes:true},
@@ -18867,6 +18871,7 @@ const PERM_MODS=[
     {k:'cad.clientes',n:'Clientes e fornecedores',acoes:true},
     {k:'cad.vend',n:'Vendedores',acoes:true},
     {k:'cad.func',n:'Funcionários',acoes:true},
+    {k:'cad.setores',n:'Setores',acoes:true},
     {k:'cad.bancos',n:'Bancos e FIDCs',acoes:true}]},
   {id:'financeiro',nome:'Financeiro',grupos:[
     {n:'Contas a receber',itens:FIN_COB_PAGINAS.map(p=>({k:'fin.cob.'+p.id,n:p.n})).concat([{k:'vendas.cob',n:'Inadimplência dos clientes (o vendedor vê só os clientes dele)'}])}]}
@@ -19163,7 +19168,7 @@ function csUsuAbaPerm(){
 function csGradeModulos(){
   const el=M('csModPub');if(!el)return;
   const pode=(typeof souMestreAqui==='function'&&souMestreAqui())||!temNuvem();
-  const nomes={financeiro:'Financeiro · Gestão de Cobranças',compras:'Compras',estoque:'Estoque · saldos e inventário',transportadores:'Cadastros › Transportadores',vendas:'Vendas · pedidos lidos do Tiny',cadastros:'Cadastros · clientes, vendedores, funcionários e bancos'};
+  const nomes={financeiro:'Financeiro · Gestão de Cobranças',compras:'Compras',estoque:'Estoque · saldos e inventário',transportadores:'Cadastros › Transportadores',vendas:'Vendas · pedidos lidos do Tiny',cadastros:'Cadastros · clientes, vendedores, funcionários e bancos',requisicoes:'Compras › Requisição de compra · Cadastros › Setores'};
   el.innerHTML=`<div class="espg">${Object.keys(MODULOS_ERP).map(id=>{
     const m=MODULOS_ERP[id],on=m.estado==='ativo';
     return `<div class="espl"><span class="r">${escP(nomes[id]||id)}</span>
@@ -20172,16 +20177,20 @@ const CS_MOD=[
    {n:'Transportadores',mod:'transportadores',fin:'lista',perm:'cad.transp',ic:'com'},
    {n:'Clientes e fornecedores',mod:'cadastros',fin:'clientes',perm:'cad.clientes',ic:'pes'},
    {n:'Vendedores',mod:'cadastros',fin:'vendedores',perm:'cad.vend',ic:'pes'},
-   {n:'Funcionários',mod:'cadastros',fin:'funcionarios',perm:'cad.func',ic:'pes'}]},  /* v381: Bancos e FIDCs mora em Financeiro › Gestão de Cobranças › Carteira */
+   {n:'Funcionários',mod:'cadastros',fin:'funcionarios',perm:'cad.func',ic:'pes'},
+   {n:'Setores',mod:'requisicoes',fin:'setores',perm:'cad.setores',ic:'pes'}]},  /* v381: Bancos e FIDCs mora em Financeiro › Gestão de Cobranças › Carteira */
  {id:'estoque',nome:'Estoque',ic:'est',pgs:[
    {n:'Estoque',mod:'estoque',fin:'saldos',perm:'estoque.saldos',ic:'est'}]},
  {id:'compras',nome:'Compras',ic:'car',pgs:[
    {n:'Ordens de compra',mod:'compras',fin:'ordens',perm:'compras.oc',ic:'car'},
+   {n:'Requisições de compra',mod:'requisicoes',fin:'lista',perm:'compras.req',ic:'nec'},
+   {n:'Minhas requisições',mod:'requisicoes',fin:'minhas',perm:'compras.req.pedir',ic:'car'},
    {n:'Necessidade de compra',mod:'compras',fin:'necessidade',perm:'compras.nec',ic:'nec'},
    {n:'Consumo e venda',mod:'compras',fin:'consumo',perm:'compras.nec',ic:'rel'},
    {n:'Cotações',mod:'compras',fin:'cotacoes',perm:'compras.cot',ic:'cot'},
    {n:'Homologação',mod:'compras',fin:'homologacao',perm:'compras.hom',ic:'qua'},
-   {n:'Relatórios',mod:'compras',fin:'relatorios',perm:'compras.rel',ic:'rel'}]},
+   {n:'Relatórios',mod:'compras',fin:'relatorios',perm:'compras.rel',ic:'rel'},
+   {n:'Relatório de requisições',mod:'requisicoes',fin:'relatorio',perm:'compras.req',ic:'rel'}]},
   /* Configurações: o que se mexe uma vez e fica. */
  {id:'config',nome:'Configurações',ic:'cfg',pgs:[
    {n:'Todas as configurações',page:'admin',aba:'hub',ic:'cfg'},
@@ -34035,7 +34044,7 @@ try{csNucleo.versao='v470';}catch(e){}
     return r;};}catch(e){}
 
   /* ---------- 4) Dados e versão ---------- */
-  const NOMES_MOD={limpeza:'Checklist de limpeza',logistica:'Logística',financeiro:'Financeiro',compras:'Compras',estoque:'Estoque',transportadores:'Logística',vendas:'Vendas',cadastros:'Cadastros',representante:'Representante',tempos:'Tempos'};
+  const NOMES_MOD={limpeza:'Checklist de limpeza',logistica:'Logística',financeiro:'Financeiro',compras:'Compras',estoque:'Estoque',transportadores:'Logística',vendas:'Vendas',cadastros:'Cadastros',representante:'Representante',tempos:'Tempos',requisicoes:'Requisição de compra'};
   let VER_TODOS=false,LISTA=null,STATUS=null;
   const dtBR=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
   const hm=d=>d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}).replace(':','h');
@@ -44405,6 +44414,16 @@ try{
     return _enf.apply(this,arguments);
   };
 })();
+</script>
+<script>
+/* ============ v6.4.0 · REQUISIÇÃO DE COMPRA · 11/12 ============
+   Módulo novo em arquivo próprio (requisicoes.html), no molde do Checklist de limpeza:
+   - Compras › Requisições de compra (perm compras.req) e Minhas requisições (perm compras.req.pedir);
+   - Compras › Relatório de requisições; Cadastros › Setores (perm cad.setores);
+   - nasce "em breve": publica em Configurações › Dados e versão depois de rodar o
+     supabase-v6.4.0-requisicoes.sql e subir o requisicoes.html.
+   Nesta casca só mudaram: MODULOS_ERP, o menu, PERM_MODS, os nomes do módulo e a versão.
+   O núcleo (csNucleo) não mudou: o módulo usa N.sb, N.sbUp e N.sbAssina que já existiam. */
 </script>
 </body>
 </html>

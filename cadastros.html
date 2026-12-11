@@ -1168,10 +1168,15 @@ function fichaSimples(tipo,id){
   const ed=pode(cfg.perm,'editar');const o=id?DB[cfg.lista].find(x=>x.id===id):{id:uid(),ativo:true};if(!o)return;
   const val=k=>k==='admissao'&&o[k]?br(o[k]):(o[k]||'');
   gaveta(`<div class="gt"><h2>${esc(o.nome||('Novo · '+cfg.tit.toLowerCase()))}</h2><button class="btn sm" id="gX" style="margin-left:auto">Fechar ✕</button></div>
-  <div class="gc"><div class="campos">${cfg.campos.map(([k,r,cl])=>`<div class="${cl||''}"><label>${r}</label><input data-k="${k}" value="${esc(val(k))}" ${ed?'':'disabled'}></div>`).join('')}</div></div>
+  <div class="gc"><div class="campos">${cfg.campos.map(([k,r,cl])=>tipo==='func'&&k==='setor'
+    ?`<div class="${cl||''}"><label>${r}</label><select data-k="setor" id="fSetor" ${ed?'':'disabled'}><option value="${esc(val(k))}">${esc(val(k)||'carregando…')}</option></select></div>`
+    :`<div class="${cl||''}"><label>${r}</label><input data-k="${k}" value="${esc(val(k))}" ${ed?'':'disabled'}></div>`).join('')}</div></div>
   ${ed?'<div class="gr"><button class="btn" id="gC">Cancelar</button><button class="btn pri" id="gS">Salvar</button></div>':''}`);
   $('gX').onclick=()=>gaveta(null);if($('gC'))$('gC').onclick=()=>gaveta(null);
+  if(tipo==='func')setorDoFunc(o);
   if($('gS'))$('gS').onclick=()=>{const d={};document.querySelectorAll('#gav [data-k]').forEach(i=>{d[i.dataset.k]=i.value.trim();});
+    /* v6.4.0: o setor vem de Cadastros › Setores; guarda o nome (que as telas já mostram) e o número do setor */
+    if(tipo==='func'&&$('fSetor')&&$('fSetor').tagName==='SELECT'){const op=$('fSetor').selectedOptions[0];d.setorId=op&&op.dataset.id?+op.dataset.id:null;}
     if(!d.nome)return toast('Informe o nome.',true);if(d.admissao)d.admissao=deBR(d.admissao)||d.admissao;
     Object.assign(o,d);if(!id)DB[cfg.lista].push(o);salvar();gaveta(null);render();toast('Salvo.');};
 }
@@ -1852,5 +1857,20 @@ body.c8selon #app{padding-bottom:84px}
 </style>`);
 })();
 
+
+/* ===== v6.4.0 · Funcionário escolhe o setor de Cadastros › Setores =====
+   Antes era texto livre (e estava vazio em todos). Agora é a lista do cadastro de
+   setores, a mesma da requisição de compra, para não nascer setor repetido.
+   Sem a tabela no banco (SQL ainda não rodado), o campo volta a ser texto. */
+async function setorDoFunc(o){
+  const el=$('fSetor');if(!el)return;
+  let l=null;try{l=await N.sb('setores?select=id,nome,ativo&order=nome.asc');}catch(e){l=null;}
+  if(!$('fSetor'))return;
+  if(!Array.isArray(l)){const i=document.createElement('input');i.dataset.k='setor';i.value=o.setor||'';i.disabled=el.disabled;el.replaceWith(i);return;}
+  const atual=o.setorId?l.find(s=>s.id===o.setorId):l.find(s=>semAc(s.nome)===semAc(o.setor||''));
+  const ops=l.filter(s=>s.ativo||s===atual);
+  el.innerHTML=`<option value="" data-id="">Escolha</option>${ops.map(s=>`<option value="${esc(s.nome)}" data-id="${s.id}" ${s===atual?'selected':''}>${esc(s.nome)}${s.ativo?'':' (inativo)'}</option>`).join('')}
+    ${o.setor&&!atual?`<option value="${esc(o.setor)}" data-id="" selected>${esc(o.setor)} (não está no cadastro)</option>`:''}`;
+}
 </script>
 </body></html>

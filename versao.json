@@ -1,12 +1,15 @@
 {
- "v": "v636",
- "versao": "6.3.6",
- "data": "10/12/2026",
- "titulo": "Matéria-prima do lote só baixa uma vez",
+ "v": "v640",
+ "versao": "6.4.0",
+ "data": "11/12/2026",
+ "titulo": "Requisição de compra",
  "notas": [
-  "A baixa de matéria-prima de um lote olha o razão de todos os aparelhos: se o lote já foi baixado, não baixa de novo (lotes 1049, 286 e 1805 tinham baixado duas vezes).",
-  "Ajuste automático não sai mais para lote que continua no dia seguinte (lote 3656 tinha devolvido 525,6 kg de hipoclorito).",
-  "Ajuste feito pelo gestor na mesma batelada continua funcionando.",
+  "Novo módulo Requisição de compra: quem precisa de algo abre em Compras › Minhas requisições (\"Preciso comprar\"), no computador ou no celular, e acompanha se está pendente, em andamento, atendida ou não atendida.",
+  "Ao escolher um item do cadastro, a tela avisa se já tem ordem de compra enviada ao fornecedor a caminho.",
+  "Compras › Requisições de compra: lista em colunas, marcar várias e dar baixa de uma vez (atendida ou compra programada para uma data).",
+  "Botão Ver requisições em Necessidade de compra e em Ordens de compra.",
+  "Cadastros › Setores: novo cadastro, e o setor do funcionário passa a ser escolhido dessa lista.",
+  "Compras › Relatório de requisições: itens mais pedidos, quem mais pede, por setor e quem não pediu nada no período.",
   "Nada mudou nas outras telas do sistema."
  ]
 }
