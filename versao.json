@@ -1,15 +1,14 @@
 {
- "v": "v640",
- "versao": "6.4.0",
+ "v": "v641",
+ "versao": "6.4.1",
  "data": "11/12/2026",
- "titulo": "Requisição de compra",
+ "titulo": "Requisição de compra em página única",
  "notas": [
-  "Novo módulo Requisição de compra: quem precisa de algo abre em Compras › Minhas requisições (\"Preciso comprar\"), no computador ou no celular, e acompanha se está pendente, em andamento, atendida ou não atendida.",
-  "Ao escolher um item do cadastro, a tela avisa se já tem ordem de compra enviada ao fornecedor a caminho.",
-  "Compras › Requisições de compra: lista em colunas, marcar várias e dar baixa de uma vez (atendida ou compra programada para uma data).",
-  "Botão Ver requisições em Necessidade de compra e em Ordens de compra.",
-  "Cadastros › Setores: novo cadastro, e o setor do funcionário passa a ser escolhido dessa lista.",
-  "Compras › Relatório de requisições: itens mais pedidos, quem mais pede, por setor e quem não pediu nada no período.",
+  "Requisições de compra virou uma página só: a lista de todas as requisições e o botão Nova requisição, no computador e no celular.",
+  "A requisição começa pela categoria (Material de escritório, Rótulos e etiquetas...), que dá para escolher ou digitar para achar; embaixo vai o que precisa e o que tem hoje.",
+  "Editar, cancelar (com motivo) e excluir a requisição; aba Cancelada.",
+  "Cadastros › Categorias de compra: novo cadastro, com editar, inativar e excluir.",
+  "O relatório de requisições agora fica em Compras › Relatórios.",
   "Nada mudou nas outras telas do sistema."
  ]
 }

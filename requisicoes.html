@@ -498,7 +498,7 @@ input.sel4{width:120px;font-family:'Inter',monospace}
 
 </style><style id="cs-num401">html body{font-variant-numeric:tabular-nums}</style>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
-<style id="cssReq">/* v6.4.0 · Requisição de compra (desenho aprovado em 11/12/2026) */
+<style id="cssReq">/* v6.4.1 · Requisição de compra · página única (11/12/2026) */
 .btn.azul{background:#1D6FE8;border-color:#1D6FE8;color:#fff}.btn.azul:hover{filter:brightness(1.06)}
 .btn.des{opacity:.45;pointer-events:none}
 .rq-fb{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
@@ -520,6 +520,7 @@ input.sel4{width:120px;font-family:'Inter',monospace}
 .rq-st::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 .st-pendente{background:var(--line3);color:var(--ink2)}.st-andamento{background:#E9F2FF;color:#1D4ED8}
 .st-atendida{background:var(--okbg);color:var(--ok)}.st-nao_atendida{background:var(--dbg);color:var(--danger)}
+.st-cancelada{background:#EEF0F3;color:#545C69}.rq-l small.rq-cat,.rq-cat{display:block;font-size:10.5px;font-weight:600;color:#1B4F9C;text-transform:none;margin:0 0 1px}
 .rq-u{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
 .u-normal{background:#E6F4EA;color:#15803D}.u-urgente{background:#FEF3C7;color:#A16207}.u-parada{background:#DC2626;color:#fff}
 .rq-venc{color:#C2410C!important;font-weight:600}
@@ -544,6 +545,8 @@ input.sel4{width:120px;font-family:'Inter',monospace}
 .rq-qx{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
 .rq-qx input{border:0!important;border-radius:0;text-align:right;box-shadow:none!important;flex:1}
 .rq-qx select,.rq-qx span{border:0;border-left:1px solid var(--line);border-radius:0;background:var(--line3);width:78px;flex:none;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--ink2)}
+.rq-combo{position:relative}.rq-combo input{padding-right:40px!important}
+.rq-seta{position:absolute;right:1px;top:1px;bottom:1px;width:38px;border:0;background:none;color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:0 8px 8px 0}.rq-seta:hover{background:var(--line3)}
 .rq-sug{position:absolute;left:0;right:0;top:40px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(20,24,33,.12);z-index:25;max-height:260px;overflow:auto}
 .rq-sug button{display:block;width:100%;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line2);font-size:13px}
 .rq-sug button:hover{background:var(--sel)}.rq-sug small{display:block;color:var(--ink3);font-size:11.5px}
@@ -975,17 +978,18 @@ function abreCalendario(inp){
 body.imprimindo{}</style>
 <script>
 /* =====================================================================
-   SUPRIMENTOS · v6.4.0 · REQUISIÇÃO DE COMPRA (desenho aprovado em 11/12/2026)
-   #minhas         "Preciso comprar": quem pede abre e acompanha as suas
-   #lista          Compras › Requisições de compra: todas, com baixa em lote
+   SUPRIMENTOS · v6.4.1 · REQUISIÇÃO DE COMPRA · página única (11/12/2026)
+   #lista          Compras › Requisições de compra: todas as requisições e o
+                   botão "Nova requisição". Quem tem compras.req dá baixa.
    #lista/<nº>     a requisição aberta na gaveta
    #setores        Cadastros › Setores (o Funcionário escolhe o setor desta lista)
-   #relatorio      Compras › Relatório de requisições
-   Tabelas do supabase-v6.4.0-requisicoes.sql, pelo núcleo do ERP (N.sb), com o
-   login de quem usa. As travas (requisição não se apaga, histórico não muda,
-   setor com requisição não sai) estão no banco, não só aqui.
+   #categorias     Cadastros › Categorias de compra (Material de escritório, Rótulos...)
+   O relatório mora em Compras › Relatórios (compras.html), não aqui.
+   Tabelas dos supabase-v6.4.0 e v6.4.1, pelo núcleo do ERP (N.sb), com o
+   login de quem usa. Requisição não se apaga: excluir marca "excluida" e ela
+   some das telas, mas fica no banco com o histórico.
    ===================================================================== */
-const PAGINA_INICIAL='minhas';
+const PAGINA_INICIAL='lista';
 const semAc=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 const mesmo=(a,b)=>!!a&&!!b&&semAc(a)===semAc(b);
 const n4=n=>n?String(n).padStart(4,'0'):'—';
@@ -995,52 +999,63 @@ const dh=iso=>iso?br(dIso(iso))+' '+hm(iso):'';
 const eu=()=>usuario();
 const IC_PTS='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
 
-const ST={pendente:'Pendente',andamento:'Em andamento',atendida:'Atendida',nao_atendida:'Não atendida'};
-const ST_COR={pendente:'#8B93A1',andamento:'#1D6FE8',atendida:'#16A34A',nao_atendida:'#B3261E'};
-const URG={normal:'Normal',urgente:'Urgente',parada:'Produção parada'};
+const ST={pendente:'Pendente',andamento:'Em andamento',atendida:'Atendida',nao_atendida:'Não atendida',cancelada:'Cancelada'};
+const ST_COR={pendente:'#8B93A1',andamento:'#1D6FE8',atendida:'#16A34A',nao_atendida:'#B3261E',cancelada:'#545C69'};
+/* prioridade (no banco continua normal/urgente/parada; só o nome na tela mudou em 11/12) */
+const URG={normal:'Baixa',urgente:'Média',parada:'Alta'};
 const ORD_U={parada:0,urgente:1,normal:2};
 /* motivos sempre de lista (regra do sistema) */
 const MOT_ZERO=['Acabou de vez','Quebrou ou estragou','Item novo para o setor','Perdido ou extraviado'];
 const MOT_NAO=['Já tem OC a caminho que atende','Tem estoque suficiente','Pedido em duplicidade','Não é compra, é transferência entre setores','Fora da política de compras'];
-const UNS=['un','cx','pct','rl','pç','kg','L','m'];
+const MOT_CANC=['Não precisa mais','Pedido errado','Pedido em duplicidade','Comprado por outro caminho','Resolvido sem compra'];
 
+const aberta=r=>r.status==='pendente'||r.status==='andamento';
+const fechada=r=>!aberta(r);
 const stPill=s=>`<span class="rq-st st-${s}">${ST[s]||s}</span>`;
 const uTag=u=>`<span class="rq-u u-${u}">${URG[u]||u}</span>`;
 const venc=r=>r.status==='andamento'&&r.compra_programada&&r.compra_programada<hojeY();
 const idade=r=>{const d=Math.round((new Date(hojeY()+'T12:00')-new Date(dIso(r.criado_em)+'T12:00'))/864e5);return d>0?'há '+d+(d>1?' dias':' dia'):'hoje';};
-const qtdTxt=r=>nq(r.tem)+' '+(r.unidade||'un');
+const temTxt=r=>r.tem_txt||(r.tem!=null?nq(r.tem)+' '+(r.unidade||''):'—');
 const setorNome=r=>(r.setor&&r.setor.nome)||(RQ.setores.find(s=>s.id===r.setor_id)||{}).nome||'—';
+const catNome=r=>(r.categoria&&r.categoria.nome)||(RQ.cats.find(c=>c.id===r.categoria_id)||{}).nome||'';
+const meu=r=>mesmo(r.solicitante,eu());
 /* a linha embaixo do status: o que a pessoa precisa saber dele */
-const stSub=r=>{const t=r.status==='andamento'?'programada '+br(r.compra_programada):(r.status==='atendida'||r.status==='nao_atendida')?'em '+br(r.resolvida_em):idade(r);
+const stSub=r=>{const t=r.status==='andamento'?'programada '+br(r.compra_programada):fechada(r)?'em '+br(r.resolvida_em):idade(r);
   return `<small class="${venc(r)?'rq-venc':''}">${t}${venc(r)?' · vencida':''}</small>`;};
 const resposta=r=>r.status==='atendida'?'Atendida em '+br(r.resolvida_em):r.status==='nao_atendida'?'Não atendida em '+br(r.resolvida_em)+' · '+(r.motivo_nao||''):
+  r.status==='cancelada'?'Cancelada em '+br(r.resolvida_em)+' · '+(r.motivo_cancel||''):
   r.status==='andamento'?'Compra programada para '+br(r.compra_programada)+(r.andamento?' · '+r.andamento:''):'Pendente '+idade(r);
 
+/* ---------- quem pode o quê ---------- */
+const ehCompras=()=>pode('compras.req','editar');                    /* dá baixa, programa, edita qualquer uma */
+const podeAbrir=()=>pode('compras.req.pedir','editar')||ehCompras();
+/* quem pediu edita, cancela e exclui a sua enquanto ninguém mexeu (pendente); Compras, enquanto está aberta */
+const podeEditar=r=>aberta(r)&&(ehCompras()||(meu(r)&&r.status==='pendente'&&podeAbrir()));
+const podeExcluir=r=>r.status==='pendente'&&(ehCompras()||(meu(r)&&podeAbrir()));
+
 /* ---------- estado ---------- */
-const RQ={setores:[],lista:null,ocs:null,func:null,erro:'',sel:new Set(),pag:1,
-  fMin:{q:'',per:perNovo('sem'),aberto:false,st:'todas'},
-  fCom:{q:'',per:perNovo('sem'),aberto:true,st:'pendente',setor:'',urg:''},
-  fRel:{per:Object.assign(perNovo('int'),{de:addDias(hojeY(),-89)}),setor:''},
-  sort:{k:'',d:1}};
+const RQ={setores:[],cats:[],lista:null,ocs:null,func:null,sel:new Set(),pag:1,
+  f:{q:'',per:perNovo('sem'),aberto:false,st:'pendente',setor:'',cat:'',urg:'',minhas:false}};
 const POR_PAG=50;
 
 /* ---------- banco ---------- */
 async function sb(path,op){
   if(!N||!N.sb)throw new Error('Atualize o ERP (Ctrl+Shift+R): o núcleo ainda não tem o banco novo.');
   try{return await N.sb(path,op);}
-  catch(e){if(/(requisic|setores|req_ocs|req_func)/i.test(e.message)&&/(does not exist|não existe|42P01|42883|PGRST20|PGRST1)/i.test(e.message))throw new Error('falta rodar o supabase-v6.4.0-requisicoes.sql no Supabase');throw e;}
+  catch(e){if(/(req_categorias|categoria_id|tem_txt|acabou|motivo_cancel)/i.test(e.message))throw new Error('falta rodar o supabase-v6.4.1-requisicoes-categorias.sql no Supabase');
+    if(/(requisic|setores|req_ocs|req_func)/i.test(e.message)&&/(does not exist|não existe|42P01|42883|PGRST20|PGRST1)/i.test(e.message))throw new Error('falta rodar o supabase-v6.4.0-requisicoes.sql no Supabase');throw e;}
 }
-const SEL_REQ='*,setor:setores(nome)';
+const SEL_REQ='*,setor:setores(nome),categoria:req_categorias(nome)';
 async function carregaSetores(){RQ.setores=await sb('setores?select=*&order=nome.asc')||[];return RQ.setores;}
-async function carregaLista(forca){if(RQ.lista&&!forca)return RQ.lista;RQ.lista=await sb(`requisicoes?select=${SEL_REQ}&order=criado_em.desc&limit=5000`)||[];return RQ.lista;}
-async function carregaMinhas(){return await sb(`requisicoes?select=${SEL_REQ}&solicitante=ilike.${encodeURIComponent(eu())}&order=criado_em.desc&limit=2000`)||[];}
+async function carregaCats(){RQ.cats=await sb('req_categorias?select=*&order=nome.asc')||[];return RQ.cats;}
+async function carregaLista(){RQ.lista=await sb(`requisicoes?select=${SEL_REQ}&status=neq.excluida&order=criado_em.desc&limit=5000`)||[];return RQ.lista;}
 /* as OCs em aberto e enviadas, já explodidas por item no banco (leve para o celular) */
 async function carregaOcs(){if(RQ.ocs)return RQ.ocs;try{RQ.ocs=await sb('rpc/req_ocs_abertas',{method:'POST',body:{}})||[];}catch(e){RQ.ocs=[];}return RQ.ocs;}
 async function carregaFunc(){if(RQ.func)return RQ.func;try{RQ.func=await sb('rpc/req_funcionarios',{method:'POST',body:{}})||[];}catch(e){RQ.func=[];}return RQ.func;}
 const ocsDo=sku=>sku?(RQ.ocs||[]).filter(o=>o.sku===sku):[];
 /* uma linha: a OC enviada mais próxima; se só tem em aberto, avisa que não foi enviada */
 function ocLinha(r){
-  if(r.status==='atendida'||r.status==='nao_atendida')return '';
+  if(fechada(r))return '';
   const l=ocsDo(r.item_sku),e=l.filter(o=>o.sit==='env').sort((a,b)=>String(a.prev).localeCompare(String(b.prev))),x=l.filter(o=>o.sit==='ras');
   if(e.length){const o=e[0],a=o.prev&&o.prev<hojeY();return `<span class="rq-oc ${a?'atr':''}">🚚 OC ${esc(o.num)} · ${nq(o.qtd)} ${esc(o.un)} · ${a?'atrasada desde '+br(o.prev):'chega '+br(o.prev)}${e.length>1?' · +'+(e.length-1):''}</span>`;}
   if(x.length)return `<span class="rq-oc ras">OC ${esc(x[0].num)} em aberto, ainda não enviada</span>`;
@@ -1056,46 +1071,37 @@ async function hist(id,oque){try{await sb('requisicoes_hist',{method:'POST',body
 
 /* ---------- roteiro ---------- */
 function render(){
-  const {pag,arg}=lerHash();PAG=pag;
+  let {pag,arg}=lerHash();
+  /* endereços da v6.4.0 (Minhas requisições e relatório próprio) caem na página única */
+  if(pag==='minhas'){pag='lista';}
+  if(pag==='relatorio'){try{window.parent.csIr({mod:'compras',fin:'relatorios'});}catch(e){}pag='lista';}
+  PAG=pag;
   if(!N){$('app').innerHTML='<div class="vazio"><b>Abra esta página pelo ERP.</b></div>';return;}
   fechaMod();fechaMenu();
   if(N.teste){$('app').innerHTML='<div class="vazio">A requisição de compra precisa do banco online: na versão de teste não abre.</div>';return;}
-  if(pag==='setores'){if(!pode('cad.setores'))return semAcesso('Cadastros');return telaSetores();}
-  if(pag==='relatorio'){if(!pode('compras.req'))return semAcesso('Compras');return telaRel();}
-  if(pag==='lista'){if(!pode('compras.req'))return semAcesso('Compras');return telaLista(arg);}
-  if(!pode('compras.req.pedir'))return semAcesso('Compras');
-  telaMinhas(arg);
+  if(pag==='setores'){if(!pode('cad.setores'))return semAcesso('Cadastros');return telaCad(CAD.setores);}
+  if(pag==='categorias'){if(!pode('cad.setores'))return semAcesso('Cadastros');return telaCad(CAD.categorias);}
+  if(!pode('compras.req.pedir')&&!pode('compras.req'))return semAcesso('Compras');
+  telaLista(arg);
 }
 function semAcesso(m){$('app').innerHTML=`<div class="vazio">Você não tem acesso a esta página. Peça para liberar em Configurações › Pessoas e permissões › ${m}.</div>`;}
 const avisoErro=m=>`<div class="aviso erro">⚠ <div>${esc(m)}</div></div>`;
 const carregando=t=>{$('app').innerHTML=`<div class="vazio">${t||'Carregando…'}</div>`;};
 
 /* ---------- filtro: busca que abre e recolhe + Período ---------- */
-function barraFiltro(f,extra,ph,campos){
-  const n=(f.q?1:0)+(f.per&&f.per.m!=='sem'?1:0)+(f.setor?1:0)+(f.urg?1:0);
-  return `<div class="rq-fb"><button class="rq-tg ${f.aberto?'on':''}" id="bTg" type="button">⌕ Buscar e filtrar${n?` <i>${n}</i>`:''}</button>${n?'<button class="btn lk" id="bLimpa" type="button">⊖ limpar filtros</button>':''}</div>
-  ${f.aberto?`<div class="barra"><div class="busca">⌕<input id="q" placeholder="${ph}" value="${esc(f.q)}" autocomplete="off"></div>${perBotao('bPer',f.per)}${extra||''}</div>`:''}`;
-}
-function ligaFiltro(f,redraw,campos){
-  $('bTg').onclick=()=>{f.aberto=!f.aberto;redraw();if(f.aberto&&$('q'))$('q').focus();};
-  if($('bLimpa'))$('bLimpa').onclick=()=>{f.q='';f.per=perNovo('sem');f.setor='';f.urg='';RQ.pag=1;redraw();};
-  /* digitar mexe só na lista, não redesenha a barra (regra de busca do sistema) */
-  if($('q'))$('q').oninput=e=>{f.q=e.target.value;RQ.pag=1;redraw(true);};
-  if($('bPer'))$('bPer').onclick=()=>abrirPeriodo($('bPer'),f.per,{campos},p=>{f.per=p;RQ.pag=1;redraw();});
-  if($('fSet'))$('fSet').onchange=e=>{f.setor=e.target.value;RQ.pag=1;redraw();};
-  if($('fUrg'))$('fUrg').onchange=e=>{f.urg=e.target.value;RQ.pag=1;redraw();};
-}
 const CAMPOS_PER=[['pedido','Data do pedido'],['prog','Compra programada']];
+function nFiltros(f){return (f.q?1:0)+(f.per&&f.per.m!=='sem'?1:0)+(f.setor?1:0)+(f.cat?1:0)+(f.urg?1:0)+(f.minhas?1:0);}
 function passa(r,f){
   const q=semAc(f.q);
-  if(q&&!semAc([n4(r.numero),r.item_nome,r.item_sku,r.solicitante,setorNome(r),r.observacao,r.andamento].join(' ')).includes(q))return false;
+  if(q&&!semAc([n4(r.numero),r.item_nome,r.item_sku,catNome(r),r.solicitante,setorNome(r),r.observacao,r.andamento,r.tem_txt].join(' ')).includes(q))return false;
   if(f.setor&&String(r.setor_id)!==String(f.setor))return false;
+  if(f.cat&&String(r.categoria_id)!==String(f.cat))return false;
   if(f.urg&&r.urgencia!==f.urg)return false;
+  if(f.minhas&&!meu(r))return false;
   if(f.per&&f.per.m!=='sem'){const {de,ate}=perFaixa(f.per);const d=(f.per.campo==='prog')?r.compra_programada:dIso(r.criado_em);if(!d||(de&&d<de)||(ate&&d>ate))return false;}
   return true;
 }
-const abas=(base,atual,attr)=>`<div class="sts">${[...Object.keys(ST),'todas'].map(k=>`<button type="button" ${attr}="${k}" class="${atual===k?'on':''}" style="--cor:${ST_COR[k]||'#1A1D23'}">${ST[k]||'Todas'}<b>${nf(k==='todas'?base.length:base.filter(r=>r.status===k).length)}</b></button>`).join('')}</div>`;
-/* produção parada e urgente primeiro; data programada vencida na frente; depois o mais novo */
+/* prioridade alta e média primeiro; data programada vencida na frente; depois o mais novo */
 const ordena=l=>l.sort((a,b)=>(venc(b)-venc(a))||(ORD_U[a.urgencia]-ORD_U[b.urgencia])||(b.numero-a.numero));
 function pagina(l){const nP=Math.max(1,Math.ceil(l.length/POR_PAG));if(RQ.pag>nP)RQ.pag=nP;return {nP,ls:l.slice((RQ.pag-1)*POR_PAG,RQ.pag*POR_PAG)};}
 function barraPag(total,pag,nPag){
@@ -1106,91 +1112,162 @@ function barraPag(total,pag,nPag){
   vis.forEach(n=>{if(ant&&n>ant+1)btns+='<span class="pgsep">…</span>';btns+=`<button class="pgn${n===pag?' on':''}" data-pg="${n}" type="button">${String(n).padStart(2,'0')}</button>`;ant=n;});
   return `<div class="pgnav"><button class="pgs" data-pg="${pag-1}" type="button" ${pag<=1?'disabled':''}>‹</button>${btns}<button class="pgs" data-pg="${pag+1}" type="button" ${pag>=nPag?'disabled':''}>›</button></div>`;
 }
-function ligaPag(redraw){document.querySelectorAll('.rodfix [data-pg]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pg;if(!n||b.disabled)return;RQ.pag=n;redraw();try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}});}
 
 /* =====================================================================
-   QUEM PEDE · Minhas requisições
+   A PÁGINA ÚNICA · Requisições de compra
    ===================================================================== */
-let MINHAS=[];
-async function telaMinhas(arg){
+async function telaLista(arg){
   carregando();
-  try{await Promise.all([carregaSetores(),carregaOcs()]);MINHAS=await carregaMinhas();}
-  catch(e){$('app').innerHTML=avisoErro(e.message);return;}
-  desenhaMinhas();
-  if(arg){const r=MINHAS.find(x=>String(x.numero)===String(arg));if(r)verReq(r);}
+  try{await Promise.all([carregaSetores(),carregaCats(),carregaLista(),carregaOcs()]);}catch(e){$('app').innerHTML=avisoErro(e.message);return;}
+  desenhaLista();
+  if(arg){const r=RQ.lista.find(x=>String(x.numero)===String(arg));if(r)verReq(r);}
 }
-function desenhaMinhas(soLista){
-  const f=RQ.fMin,base=MINHAS.filter(r=>passa(r,f)),l=ordena(base.filter(r=>f.st==='todas'||r.status===f.st)),{nP,ls}=pagina(l);
-  const g='64px 96px minmax(110px,1fr) minmax(170px,1.8fr) 150px 140px';
-  const pc=`<div class="rq-l rq-pc">${ls.length?`<div class="h" style="grid-template-columns:${g}"><span>Número</span><span>Data</span><span>Setor</span><span>Produto</span><span>Status</span><span>Situação</span></div>
-   ${ls.map(r=>`<div class="r" data-r="${r.id}" style="grid-template-columns:${g}"><span class="num">${n4(r.numero)}</span><span class="dt">${br(dIso(r.criado_em))}<small>${hm(r.criado_em)}</small></span>
-    <span>${esc(setorNome(r))}</span><span class="it"><b>${esc(r.item_nome)}</b><small>tinha ${esc(qtdTxt(r))}${r.motivo_zero?' · '+esc(r.motivo_zero):''}</small>${ocLinha(r)}</span>
-    <span>${stPill(r.status)}${stSub(r)}</span><span>${uTag(r.urgencia)}</span></div>`).join('')}`:'<div class="vazio">Nenhuma requisição aqui.</div>'}</div>`;
+const podeSel=r=>aberta(r);
+function desenhaLista(soLista){
+  const f=RQ.f,base=RQ.lista.filter(r=>passa(r,f)),l=ordena(base.filter(r=>f.st==='todas'||r.status===f.st)),{nP,ls}=pagina(l);
+  [...RQ.sel].forEach(id=>{if(!l.some(r=>r.id===id&&podeSel(r)))RQ.sel.delete(id);});
+  const ed=ehCompras(),vis=ls.filter(podeSel),tudo=vis.length&&vis.every(r=>RQ.sel.has(r.id));
+  const g=`34px ${ed?'24px ':''}58px 88px minmax(100px,1fr) minmax(170px,2fr) 140px 124px`;
+  const pc=`<div class="rq-rol rq-pc"><div class="rq-l" style="min-width:${ed?790:760}px">${ls.length?`<div class="h" style="grid-template-columns:${g}"><span></span>${ed?`<span class="rq-ck ${tudo?'on':''}" id="ckAll" title="Marcar todas desta página"></span>`:''}<span>Número</span><span>Data</span><span>Setor</span><span>Produto</span><span>Status</span><span>Prioridade</span></div>
+   ${ls.map(r=>`<div class="r ${RQ.sel.has(r.id)?'sel':''}" data-r="${r.id}" style="grid-template-columns:${g}"><span><button class="dots" data-menu="${r.id}" type="button">${IC_PTS}</button></span>
+    ${ed?`<span>${podeSel(r)?`<span class="rq-ck ${RQ.sel.has(r.id)?'on':''}" data-ck="${r.id}"></span>`:''}</span>`:''}
+    <span class="num">${n4(r.numero)}</span><span class="dt">${br(dIso(r.criado_em))}<small>${hm(r.criado_em)}</small></span>
+    <span>${esc(setorNome(r))}<small>${esc(r.solicitante)}</small></span>
+    <span class="it">${catNome(r)?`<small class="rq-cat">${esc(catNome(r))}</small>`:''}<b>${esc(r.item_nome)}</b><small>tem ${esc(temTxt(r))}${r.acabou?' · acabou'+(r.motivo_zero?': '+esc(r.motivo_zero):''):''}</small>${ocLinha(r)}</span>
+    <span>${stPill(r.status)}${stSub(r)}</span><span>${uTag(r.urgencia)}</span></div>`).join('')}`:'<div class="vazio">Nenhuma requisição com esses filtros.</div>'}</div></div>`;
   const cel=`<div class="rq-cel">${ls.map(r=>`<div class="rq-mc" data-r="${r.id}"><div class="l1"><b>${esc(r.item_nome)}</b>${stPill(r.status)}</div>
-   <div class="l2">Nº ${n4(r.numero)} · ${dh(r.criado_em)} · ${esc(setorNome(r))} · tinha ${esc(qtdTxt(r))}</div>
+   <div class="l2">${catNome(r)?esc(catNome(r))+' · ':''}Nº ${n4(r.numero)} · ${dh(r.criado_em)}</div>
+   <div class="l2"><b style="color:var(--ink2)">${esc(r.solicitante)}</b> · ${esc(setorNome(r))} · tem ${esc(temTxt(r))}</div>
    <div class="l2" style="margin-top:6px">${uTag(r.urgencia)}</div>
-   <div class="l3 ${venc(r)?'rq-venc':''}">${esc(resposta(r))}${ocLinha(r)}</div></div>`).join('')||'<div class="vazio">Nenhuma requisição aqui.</div>'}</div>`;
-  const rod=`<div class="rodfix">${barraPag(l.length,RQ.pag,nP)}<div><b>${nf(l.length)}</b><span>requisições</span></div></div>`;
-  if(soLista&&$('rqLista')){$('rqLista').innerHTML=pc+cel;$('rqRod').innerHTML=rod;ligaMinhas();return;}
-  $('app').innerHTML=`<div class="migalha">Suprimentos › Minhas requisições</div>
-  <div class="topo"><h1>Minhas requisições</h1><span class="salvo"></span>${pode('compras.req.pedir','editar')?'<button class="btn azul rq-pc" id="bNovo" type="button">＋ Preciso comprar</button>':''}</div>
-  ${pode('compras.req.pedir','editar')?'<button class="btn azul rq-novo rq-so-cel" id="bNovo2" type="button">＋ Preciso comprar</button>':''}
-  ${barraFiltro(f,'','Pesquise por produto, número ou setor')}
-  ${abas(MINHAS.filter(r=>passa(r,f)),f.st,'data-ss')}
-  <div id="rqLista">${pc}${cel}</div><div id="rqRod">${rod}</div>`;
-  if($('bNovo'))$('bNovo').onclick=formNovo;if($('bNovo2'))$('bNovo2').onclick=formNovo;
-  ligaFiltro(f,desenhaMinhas,CAMPOS_PER);
-  document.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{f.st=b.dataset.ss;RQ.pag=1;desenhaMinhas();});
-  ligaMinhas();
+   <div class="l3 ${venc(r)?'rq-venc':''}">${esc(resposta(r))}${ocLinha(r)}</div></div>`).join('')||'<div class="vazio">Nenhuma requisição com esses filtros.</div>'}</div>`;
+  const bl=ed?`<div class="rq-bl rq-pc"><span class="cont">${RQ.sel.size?nf(RQ.sel.size)+(RQ.sel.size>1?' requisições marcadas':' requisição marcada'):'Marque as requisições para dar baixa em várias de uma vez'}</span><span style="flex:1"></span>
+    <button class="btn ${RQ.sel.size?'':'des'}" id="bLProg" type="button">Compra programada</button><button class="btn pri ${RQ.sel.size?'':'des'}" id="bLAt" type="button">✓ Marcar como atendida</button></div>`:'';
+  const rod=`<div class="rodfix">${barraPag(l.length,RQ.pag,nP)}<div><b>${nf(l.length)}</b><span>requisições</span></div><div><b>${nf(l.filter(r=>r.urgencia==='parada'&&aberta(r)).length)}</b><span>prioridade alta</span></div><div><b>${nf(l.filter(venc).length)}</b><span>data vencida</span></div></div>`;
+  if(soLista&&$('rqLista')){$('rqLista').innerHTML=bl+pc+cel;$('rqRod').innerHTML=rod;ligaLista();return;}
+  const n=nFiltros(f);
+  $('app').innerHTML=`<div class="migalha">Suprimentos › Requisições de compra</div>
+  <div class="topo"><h1>Requisições de compra</h1><span class="salvo"></span>${podeAbrir()?'<button class="btn azul rq-pc" id="bNovo" type="button">＋ Nova requisição</button>':''}</div>
+  ${podeAbrir()?'<button class="btn azul rq-novo rq-so-cel" id="bNovo2" type="button">＋ Nova requisição</button>':''}
+  <div class="rq-fb"><button class="rq-tg ${f.aberto?'on':''}" id="bTg" type="button">⌕ Buscar e filtrar${n?` <i>${n}</i>`:''}</button>
+   <button class="rq-tg ${f.minhas?'on':''}" id="bMinhas" type="button">Só as minhas</button>${n?'<button class="btn lk" id="bLimpa" type="button">⊖ limpar filtros</button>':''}</div>
+  ${f.aberto?`<div class="barra"><div class="busca">⌕<input id="q" placeholder="Pesquise por produto, categoria, número, quem pediu ou setor" value="${esc(f.q)}" autocomplete="off"></div>${perBotao('bPer',f.per)}
+   <select id="fCat" style="width:auto"><option value="">Todas as categorias</option>${RQ.cats.map(c=>`<option value="${c.id}" ${String(f.cat)===String(c.id)?'selected':''}>${esc(c.nome)}</option>`).join('')}</select>
+   <select id="fSet" style="width:auto"><option value="">Todos os setores</option>${RQ.setores.map(s=>`<option value="${s.id}" ${String(f.setor)===String(s.id)?'selected':''}>${esc(s.nome)}</option>`).join('')}</select>
+   <select id="fUrg" style="width:auto"><option value="">Toda prioridade</option>${Object.entries(URG).map(([k,v])=>`<option value="${k}" ${f.urg===k?'selected':''}>${v}</option>`).join('')}</select></div>`:''}
+  <div class="sts">${[...Object.keys(ST),'todas'].map(k=>`<button type="button" data-sit="${k}" class="${f.st===k?'on':''}" style="--cor:${ST_COR[k]||'#1A1D23'}">${k==='todas'?'Todas':ST[k]}<b>${nf(k==='todas'?base.length:base.filter(r=>r.status===k).length)}</b></button>`).join('')}</div>
+  <div id="rqLista">${bl}${pc}${cel}</div><div id="rqRod">${rod}</div>`;
+  if($('bNovo'))$('bNovo').onclick=()=>formReq(null);if($('bNovo2'))$('bNovo2').onclick=()=>formReq(null);
+  $('bTg').onclick=()=>{f.aberto=!f.aberto;desenhaLista();if(f.aberto&&$('q'))$('q').focus();};
+  $('bMinhas').onclick=()=>{f.minhas=!f.minhas;RQ.pag=1;desenhaLista();};
+  if($('bLimpa'))$('bLimpa').onclick=()=>{Object.assign(f,{q:'',per:perNovo('sem'),setor:'',cat:'',urg:'',minhas:false});RQ.pag=1;desenhaLista();};
+  /* digitar mexe só na lista, não redesenha a barra (regra de busca do sistema) */
+  if($('q'))$('q').oninput=e=>{f.q=e.target.value;RQ.pag=1;desenhaLista(true);atualizaAbas();};
+  if($('bPer'))$('bPer').onclick=()=>abrirPeriodo($('bPer'),f.per,{campos:CAMPOS_PER},p=>{f.per=p;RQ.pag=1;desenhaLista();});
+  [['fCat','cat'],['fSet','setor'],['fUrg','urg']].forEach(([id,k])=>{if($(id))$(id).onchange=e=>{f[k]=e.target.value;RQ.pag=1;desenhaLista();};});
+  document.querySelectorAll('[data-sit]').forEach(b=>b.onclick=()=>{f.st=b.dataset.sit;RQ.pag=1;desenhaLista();});
+  ligaLista();
 }
-function ligaMinhas(){document.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{const r=MINHAS.find(x=>String(x.id)===e.dataset.r);if(r)verReq(r);});ligaPag(()=>desenhaMinhas(true));}
+/* com a busca digitada, só os números das abas mudam */
+function atualizaAbas(){const f=RQ.f,base=RQ.lista.filter(r=>passa(r,f));
+  document.querySelectorAll('[data-sit]').forEach(b=>{const k=b.dataset.sit,x=b.querySelector('b');if(x)x.textContent=nf(k==='todas'?base.length:base.filter(r=>r.status===k).length);});}
+function ligaLista(){
+  const achou=id=>RQ.lista.find(x=>String(x.id)===String(id));
+  document.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{const r=achou(e.dataset.r);if(r)verReq(r);});
+  document.querySelectorAll('[data-ck]').forEach(c=>c.onclick=ev=>{ev.stopPropagation();const id=+c.dataset.ck;RQ.sel.has(id)?RQ.sel.delete(id):RQ.sel.add(id);desenhaLista(true);});
+  if($('ckAll'))$('ckAll').onclick=()=>{const f=RQ.f,l=ordena(RQ.lista.filter(r=>passa(r,f)&&(f.st==='todas'||r.status===f.st))),{ls}=pagina(l),vis=ls.filter(podeSel),tudo=vis.every(r=>RQ.sel.has(r.id));
+    vis.forEach(r=>tudo?RQ.sel.delete(r.id):RQ.sel.add(r.id));desenhaLista(true);};
+  document.querySelectorAll('[data-menu]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const r=achou(b.dataset.menu);if(r)menuReq(b,r);});
+  if($('bLAt'))$('bLAt').onclick=()=>{if(RQ.sel.size)atenderLote([...RQ.sel]);};
+  if($('bLProg'))$('bLProg').onclick=()=>{if(RQ.sel.size)programar([...RQ.sel]);};
+  document.querySelectorAll('.rodfix [data-pg]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pg;if(!n||b.disabled)return;RQ.pag=n;desenhaLista(true);try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}});
+}
 
-/* ---------- formulário "Preciso comprar" ---------- */
+/* ---------- menu dos três pontinhos ---------- */
+function fechaMenu(){const m=document.getElementById('rqMenu');if(m)m.remove();}
+document.addEventListener('click',e=>{if(!e.target.closest('#rqMenu'))fechaMenu();});
+function abreMenu(bt,tit,op){
+  fechaMenu();const m=document.createElement('div');m.id='rqMenu';m.className='mact';
+  m.innerHTML=`<div class="mh"><i>${IC_PTS}</i><span>${esc(tit)}</span></div>`+op.map((o,i)=>o[0]==='-'?'<div class="sep"></div>':`<button type="button" data-o="${i}" class="${o[2]||''}">${o[0]}</button>`).join('');
+  document.body.appendChild(m);const b=bt.getBoundingClientRect();m.style.top=(window.scrollY+b.bottom+4)+'px';m.style.left=Math.max(8,Math.min(window.innerWidth-290,b.left))+'px';
+  m.querySelectorAll('[data-o]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();fechaMenu();op[+x.dataset.o][1]();});
+}
+function opcoesReq(r){
+  const op=[['Ver requisição',()=>verReq(r)]];
+  if(podeEditar(r))op.push(['Editar',()=>formReq(r)]);
+  if(ehCompras()&&aberta(r))op.push(['-'],['Compra programada',()=>programar([r.id])],['Marcar como atendida',()=>atenderLote([r.id])]);
+  if(ehCompras()&&r.status==='pendente')op.push(['Não atendida',()=>naoAtender(r)]);
+  if(podeEditar(r))op.push(['-'],['Cancelar requisição',()=>cancelar(r),'del']);
+  if(podeExcluir(r))op.push(['Excluir',()=>excluir(r),'del']);
+  return op;
+}
+function menuReq(bt,r){abreMenu(bt,n4(r.numero)+' · '+r.item_nome,opcoesReq(r));}
+
+/* =====================================================================
+   NOVA REQUISIÇÃO / EDITAR
+   Categoria (lista com busca) → o que precisa (texto livre; se for um item
+   do cadastro, liga o código e mostra a OC a caminho) → o que tem hoje.
+   ===================================================================== */
 let F={};
-async function formNovo(){
+async function formReq(r){
   await carregaFunc();
-  /* abre com o setor da ficha do funcionário (Cadastros › Funcionários); sem ficha, com o último setor que a pessoa usou */
-  const fu=(RQ.func||[]).find(x=>mesmo(x.nome,eu()));
-  const ult=MINHAS[0];
-  const st=fu&&fu.setor_id?fu.setor_id:fu&&fu.setor?((RQ.setores.find(s=>mesmo(s.nome,fu.setor))||{}).id||''):ult?ult.setor_id:'';
-  F={sku:'',nome:'',tem:'',un:'un',mot:'',setor:st||'',urg:'normal',obs:'',foto:null,fotoUrl:''};
+  if(r){F={id:r.id,num:r.numero,cat:r.categoria_id||'',sku:r.item_sku||'',nome:r.item_nome||'',tem:r.tem_txt||temTxt(r),acabou:!!r.acabou,mot:r.motivo_zero||'',
+    setor:r.setor_id||'',urg:r.urgencia,obs:r.observacao||'',foto:null,fotoUrl:'',fotoAntiga:r.foto||null,antes:r};}
+  else{
+    /* abre com o setor da ficha do funcionário (Cadastros › Funcionários); sem ficha, com o último setor que a pessoa usou */
+    const fu=(RQ.func||[]).find(x=>mesmo(x.nome,eu()));const ult=RQ.lista.find(meu);
+    const st=fu&&fu.setor_id?fu.setor_id:fu&&fu.setor?((RQ.setores.find(s=>mesmo(s.nome,fu.setor))||{}).id||''):ult?ult.setor_id:'';
+    F={id:null,cat:'',sku:'',nome:'',tem:'',acabou:false,mot:'',setor:st||'',urg:'normal',obs:'',foto:null,fotoUrl:''};
+  }
   desenhaForm();
 }
 function desenhaForm(){
-  const ins=F.sku?(N.insumos()||[]).find(x=>x.sku===F.sku):null,zero=String(F.tem).trim()!==''&&num(F.tem)===0;
-  const ativos=RQ.setores.filter(s=>s.ativo);
-  gaveta(`<div class="gt"><h2>Preciso comprar</h2><button class="btn sm" id="gX" style="margin-left:auto" type="button">Fechar ✕</button></div>
+  const ins=F.sku?(N.insumos()||[]).find(x=>x.sku===F.sku):null,cat=RQ.cats.find(c=>String(c.id)===String(F.cat));
+  const ativos=RQ.setores.filter(s=>s.ativo||String(s.id)===String(F.setor));
+  gaveta(`<div class="gt"><h2>${F.id?'Editar requisição '+n4(F.num):'Nova requisição'}</h2><button class="btn sm" id="gX" style="margin-left:auto" type="button">Fechar ✕</button></div>
   <div class="gc">
-   <div class="rq-cmp rel"><label>O que precisa comprar?<span class="req">*</span></label>
-     <input id="fIt" autocomplete="off" placeholder="Ex.: papel higiênico, fragrância, stretch, peça" value="${esc(ins?ins.nome:F.nome)}"><div id="sug"></div></div>
+   <div class="rq-cmp rel"><label>Categoria<span class="req">*</span></label>
+     <div class="rq-combo"><input id="fCatI" autocomplete="off" placeholder="Escolha ou digite para buscar" value="${esc(cat?cat.nome:'')}"><button type="button" id="fCatSeta" class="rq-seta" aria-label="Abrir categorias" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></div><div id="sugCat"></div></div>
+   <div class="rq-cmp rel"><label>${cat?'Qual '+esc(semAc(cat.nome)==='outros'?'material':cat.nome.toLowerCase())+' precisa?':'O que precisa?'}<span class="req">*</span></label>
+     <input id="fIt" autocomplete="off" placeholder="Ex.: tesoura, clipe, caneta" value="${esc(ins?ins.nome:F.nome)}"><div id="sug"></div>
+     ${ins?`<div class="rq-sec" style="margin:5px 0 0">Item do cadastro: ${esc(ins.sku)} · <button class="btn lk" id="bSolta" type="button" style="height:auto;padding:0">não é este</button></div>`:''}</div>
    <div id="fOc">${ins?avisoOc(ins.sku,'sol'):''}</div>
-   <div class="rq-g2"><div class="rq-cmp"><label>Quanto tem hoje?<span class="req">*</span></label><div class="rq-qx"><input id="fTem" inputmode="decimal" placeholder="0" value="${esc(F.tem)}">
-       ${ins?`<span>${esc(unDe(ins))}</span>`:`<select id="fUn">${UNS.map(u=>`<option ${F.un===u?'selected':''}>${u}</option>`).join('')}</select>`}</div></div>
-     <div class="rq-cmp"><label>Setor<span class="req">*</span></label><select id="fSet"><option value="">Escolha</option>${ativos.map(s=>`<option value="${s.id}" ${String(F.setor)===String(s.id)?'selected':''}>${esc(s.nome)}</option>`).join('')}</select></div></div>
-   <div class="rq-cmp" id="cMot" ${zero?'':'hidden'}><label>Por que zerou?<span class="req">*</span></label><select id="fMot"><option value="">Escolha</option>${MOT_ZERO.map(m=>`<option ${F.mot===m?'selected':''}>${m}</option>`).join('')}</select></div>
-   <div class="rq-cmp"><label>Urgência</label><div class="rq-seg">${Object.entries(URG).map(([k,v])=>`<button type="button" data-ug="${k}" class="${F.urg===k?'on':''} ${k==='parada'?'p':''}">${v}</button>`).join('')}</div></div>
+   <div class="rq-cmp"><label>O que tem hoje?<span class="req">*</span></label><input id="fTem" placeholder="Ex.: 2 canetas, nenhum clipe · meio rolo" value="${esc(F.tem)}"></div>
+   <div class="rq-cmp"><label>Já acabou?</label><div class="rq-seg"><button type="button" data-ac="0" class="${F.acabou?'':'on'}">Ainda tem</button><button type="button" data-ac="1" class="${F.acabou?'on p':''}">Acabou</button></div></div>
+   <div class="rq-cmp" id="cMot" ${F.acabou?'':'hidden'}><label>Por que acabou?<span class="req">*</span></label><select id="fMot"><option value="">Escolha</option>${MOT_ZERO.map(m=>`<option ${F.mot===m?'selected':''}>${m}</option>`).join('')}</select></div>
+   <div class="rq-g2"><div class="rq-cmp"><label>Setor<span class="req">*</span></label><select id="fSet"><option value="">Escolha</option>${ativos.map(s=>`<option value="${s.id}" ${String(F.setor)===String(s.id)?'selected':''}>${esc(s.nome)}</option>`).join('')}</select></div>
+     <div class="rq-cmp"><label>Foto</label><input type="file" id="fFoto" accept="image/*" style="padding-top:7px;height:auto;min-height:38px"></div></div>
+   ${F.fotoUrl?`<img class="rq-foto" src="${F.fotoUrl}" alt="Foto">`:F.fotoAntiga?'<div class="rq-sec">Já tem uma foto. Escolha outra só se quiser trocar.</div>':''}
+   <div class="rq-cmp"><label>Prioridade</label><div class="rq-seg">${Object.entries(URG).map(([k,v])=>`<button type="button" data-ug="${k}" class="${F.urg===k?'on':''} ${k==='parada'?'p':''}">${v}</button>`).join('')}</div></div>
    <div class="rq-cmp"><label>Observação</label><textarea id="fObs" placeholder="Opcional">${esc(F.obs)}</textarea></div>
-   <div class="rq-cmp"><label>Foto</label><input type="file" id="fFoto" accept="image/*" style="padding-top:7px;height:auto;min-height:38px"></div>
-   ${F.fotoUrl?`<img class="rq-foto" src="${F.fotoUrl}" alt="Foto">`:''}
-   <div class="rq-sec">Pedido por <b>${esc(eu())}</b> · ${br(hojeY())}</div>
+   <div class="rq-sec">${F.id?'Pedido por <b>'+esc(F.antes.solicitante)+'</b> em '+dh(F.antes.criado_em):'Pedido por <b>'+esc(eu())+'</b> · '+br(hojeY())}</div>
   </div>
-  <div class="gr"><button class="btn" id="gC" type="button">Cancelar</button><button class="btn azul" id="bEnv" type="button">Enviar</button></div>`);
+  <div class="gr"><button class="btn" id="gC" type="button">Cancelar</button><button class="btn azul" id="bEnv" type="button">${F.id?'Salvar':'Enviar'}</button></div>`);
   $('gX').onclick=$('gC').onclick=()=>gaveta(null);
   document.querySelectorAll('[data-ug]').forEach(b=>b.onclick=()=>{guardaF();F.urg=b.dataset.ug;desenhaForm();});
-  $('fTem').oninput=()=>{const v=$('fTem').value;$('cMot').hidden=!(v.trim()!==''&&num(v)===0);};
+  document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{guardaF();F.acabou=b.dataset.ac==='1';desenhaForm();});
+  if($('bSolta'))$('bSolta').onclick=()=>{guardaF();F.sku='';desenhaForm();};
+  /* categoria: lista que se filtra ao digitar; só vale o que está no cadastro */
+  const ci=$('fCatI'),sc=$('sugCat');
+  const listaCat=()=>{const q=semAc(ci.value),l=RQ.cats.filter(c=>c.ativo&&(!q||semAc(c.nome).includes(q)));
+    sc.innerHTML=`<div class="rq-sug">${l.map(c=>`<button type="button" data-ci="${c.id}">${esc(c.nome)}</button>`).join('')||'<div class="vazio" style="padding:12px">Nenhuma categoria com esse nome. Peça para cadastrar em Cadastros › Categorias de compra.</div>'}</div>`;
+    sc.querySelectorAll('[data-ci]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();guardaF();F.cat=b.dataset.ci;desenhaForm();if($('fIt'))$('fIt').focus();});};
+  ci.onfocus=listaCat;ci.onclick=listaCat;ci.oninput=()=>{F.cat='';listaCat();};
+  /* a flechinha abre a lista inteira, como um drop-down comum; clicar de novo fecha */
+  $('fCatSeta').onmousedown=ev=>{ev.preventDefault();if(sc.innerHTML){sc.innerHTML='';ci.blur();return;}const v=ci.value;ci.value='';ci.focus();listaCat();ci.value=v;};
+  ci.onblur=()=>setTimeout(()=>{if(sc)sc.innerHTML='';const c=RQ.cats.find(x=>String(x.id)===String(F.cat));if($('fCatI')&&!c)$('fCatI').value='';},180);
+  /* o que precisa: texto livre; se bater com um item do cadastro, a pessoa pode ligar */
   const inp=$('fIt'),sug=$('sug');
-  inp.oninput=()=>{F.sku='';F.nome=inp.value;$('fOc').innerHTML='';const q=semAc(inp.value);
-    if(q.length<2){sug.innerHTML='';return;}
-    const l=(N.insumos()||[]).filter(x=>semAc(x.nome+' '+x.sku).includes(q)).slice(0,8);
-    sug.innerHTML=`<div class="rq-sug">${l.map((x,i)=>`<button type="button" data-si="${i}">${esc(x.nome)}<small>${esc(x.sku)} · ${esc(x.tipo||'')}${ocsDo(x.sku).some(o=>o.sit==='env')?' · OC a caminho':''}</small></button>`).join('')}<button type="button" data-livre="1">Usar “${esc(inp.value.trim())}”<small>item fora do cadastro</small></button></div>`;
-    sug.querySelectorAll('[data-si]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();guardaF();const x=l[+b.dataset.si];F.sku=x.sku;F.nome=x.nome;F.un=unDe(x);desenhaForm();});
-    const lv=sug.querySelector('[data-livre]');if(lv)lv.onmousedown=ev=>{ev.preventDefault();sug.innerHTML='';$('fTem').focus();};};
+  inp.oninput=()=>{if(F.sku){F.sku='';$('fOc').innerHTML='';}F.nome=inp.value;const q=semAc(inp.value);
+    if(q.length<3){sug.innerHTML='';return;}
+    const l=(N.insumos()||[]).filter(x=>semAc(x.nome+' '+x.sku).includes(q)).slice(0,6);
+    sug.innerHTML=l.length?`<div class="rq-sug">${l.map((x,i)=>`<button type="button" data-si="${i}">${esc(x.nome)}<small>item do cadastro · ${esc(x.sku)}${ocsDo(x.sku).some(o=>o.sit==='env')?' · OC a caminho':''}</small></button>`).join('')}</div>`:'';
+    sug.querySelectorAll('[data-si]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();guardaF();const x=l[+b.dataset.si];F.sku=x.sku;F.nome=x.nome;desenhaForm();});};
   inp.onblur=()=>setTimeout(()=>{if(sug)sug.innerHTML='';},180);
   $('fFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{guardaF();F.foto=await comprime(f);F.fotoUrl=URL.createObjectURL(F.foto);desenhaForm();}catch(x){toast(x.message,true);}};
   $('bEnv').onclick=enviar;
 }
 function guardaF(){const g=id=>$(id)?$(id).value:undefined;
-  if(g('fTem')!==undefined)F.tem=g('fTem');if(g('fUn'))F.un=g('fUn');if(g('fMot')!==undefined)F.mot=g('fMot');
+  if(g('fTem')!==undefined)F.tem=g('fTem');if(g('fMot')!==undefined)F.mot=g('fMot');
   if(g('fSet')!==undefined)F.setor=g('fSet');if(g('fObs')!==undefined)F.obs=g('fObs');if(!F.sku&&g('fIt')!==undefined)F.nome=g('fIt');}
 function comprime(file){return new Promise((ok,erro)=>{const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const M=1280,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
@@ -1199,117 +1276,72 @@ function comprime(file){return new Promise((ok,erro)=>{const u=URL.createObjectU
 let ENVIANDO=false;
 async function enviar(){
   if(ENVIANDO)return;guardaF();
-  const ins=F.sku?(N.insumos()||[]).find(x=>x.sku===F.sku):null,nome=(ins?ins.nome:F.nome).trim(),tem=num(F.tem);
+  const ins=F.sku?(N.insumos()||[]).find(x=>x.sku===F.sku):null,nome=(ins?ins.nome:F.nome).trim().replace(/\s+/g,' ');
+  if(!F.cat)return toast('Escolhe a categoria.',true);
   if(!nome)return toast('Diz o que precisa comprar.',true);
-  if(String(F.tem).trim()==='')return toast('Diz quanto tem hoje. Se acabou, coloca 0.',true);
-  if(tem<0)return toast('Quanto tem hoje não pode ser negativo.',true);
-  if(tem===0&&!F.mot)return toast('Zerou: escolhe o motivo.',true);
+  if(!String(F.tem).trim())return toast('Diz o que tem hoje. Se não tem nada, marca "Acabou".',true);
+  if(F.acabou&&!F.mot)return toast('Acabou: escolhe o motivo.',true);
   if(!F.setor)return toast('Escolhe o setor.',true);
-  ENVIANDO=true;const b=$('bEnv');b.disabled=true;b.textContent='Enviando…';
+  ENVIANDO=true;const b=$('bEnv');b.disabled=true;b.textContent=F.id?'Salvando…':'Enviando…';
   try{
-    let foto=null;
+    let foto=F.fotoAntiga||null;
     if(F.foto){if(!N.sbUp)throw new Error('Atualize o ERP (Ctrl+Shift+R) para enviar fotos.');foto=`${hojeY().slice(0,7)}/${uid()}.jpg`;await N.sbUp('requisicoes',foto,F.foto,'image/jpeg');}
-    const x=await sb('requisicoes',{method:'POST',prefer:'return=representation',body:{solicitante:eu(),setor_id:+F.setor,item_sku:ins?ins.sku:null,item_nome:nome,tem,unidade:ins?unDe(ins):F.un,
-      motivo_zero:tem===0?F.mot:null,urgencia:F.urg,observacao:F.obs.trim()||null,foto,atualizado_por:eu()}});
-    const r=x&&x[0];if(!r)throw new Error('o banco não devolveu a requisição');
-    await hist(r.id,'Aberta por '+eu());
-    gaveta(null);RQ.lista=null;toast('Requisição '+n4(r.numero)+' enviada para Compras.');
-    RQ.fMin.st='todas';telaMinhas();
-  }catch(e){toast('Não enviou: '+e.message,true);b.disabled=false;b.textContent='Enviar';}
+    const corpo={categoria_id:+F.cat,item_sku:ins?ins.sku:null,item_nome:nome,tem_txt:String(F.tem).trim(),tem:null,unidade:ins?unDe(ins):'un',acabou:F.acabou,
+      motivo_zero:F.acabou?F.mot:null,setor_id:+F.setor,urgencia:F.urg,observacao:String(F.obs).trim()||null,foto,atualizado_por:eu()};
+    if(F.id){
+      const x=await sb(`requisicoes?id=eq.${F.id}`,{method:'PATCH',prefer:'return=representation',body:corpo});
+      if(!x||!x[0])throw new Error('o banco não devolveu a requisição');
+      /* no histórico, o que mudou e de quanto para quanto */
+      const a=F.antes,m=[];const cn=id=>(RQ.cats.find(c=>c.id===id)||{}).nome||'—',sn=id=>(RQ.setores.find(s=>s.id===id)||{}).nome||'—';
+      if(a.categoria_id!==corpo.categoria_id)m.push('categoria '+cn(a.categoria_id)+' → '+cn(corpo.categoria_id));
+      if(a.item_nome!==corpo.item_nome)m.push('produto "'+a.item_nome+'" → "'+corpo.item_nome+'"');
+      if((a.tem_txt||temTxt(a))!==corpo.tem_txt)m.push('tem "'+(a.tem_txt||temTxt(a))+'" → "'+corpo.tem_txt+'"');
+      if(!!a.acabou!==corpo.acabou)m.push(corpo.acabou?'marcou que acabou ('+corpo.motivo_zero+')':'desmarcou que acabou');
+      if(a.setor_id!==corpo.setor_id)m.push('setor '+sn(a.setor_id)+' → '+sn(corpo.setor_id));
+      if(a.urgencia!==corpo.urgencia)m.push('prioridade '+URG[a.urgencia]+' → '+URG[corpo.urgencia]);
+      if((a.observacao||null)!==corpo.observacao)m.push('observação');if(F.foto)m.push('foto');
+      await hist(F.id,'Editada por '+eu()+(m.length?' · '+m.join(' · '):''));
+      gaveta(null);toast('Requisição '+n4(F.num)+' salva.');
+    }else{
+      const x=await sb('requisicoes',{method:'POST',prefer:'return=representation',body:{...corpo,solicitante:eu()}});
+      const r=x&&x[0];if(!r)throw new Error('o banco não devolveu a requisição');
+      await hist(r.id,'Aberta por '+eu());
+      gaveta(null);toast('Requisição '+n4(r.numero)+' enviada para Compras.');RQ.f.st='pendente';
+    }
+    telaLista();
+  }catch(e){toast('Não gravou: '+e.message,true);b.disabled=false;b.textContent=F.id?'Salvar':'Enviar';}
   ENVIANDO=false;
-}
-
-/* =====================================================================
-   COMPRAS · Requisições de compra
-   ===================================================================== */
-async function telaLista(arg){
-  carregando();
-  try{await Promise.all([carregaSetores(),carregaLista(true),carregaOcs()]);}catch(e){$('app').innerHTML=avisoErro(e.message);return;}
-  desenhaLista();
-  if(arg){const r=RQ.lista.find(x=>String(x.numero)===String(arg));if(r)verReq(r);}
-}
-const podeSel=r=>r.status==='pendente'||r.status==='andamento';
-function desenhaLista(soLista){
-  const f=RQ.fCom,base=RQ.lista.filter(r=>passa(r,f)),l=ordena(base.filter(r=>f.st==='todas'||r.status===f.st)),{nP,ls}=pagina(l);
-  const vis=ls.filter(podeSel);[...RQ.sel].forEach(id=>{if(!l.some(r=>r.id===id&&podeSel(r)))RQ.sel.delete(id);});
-  const ed=pode('compras.req','editar');
-  const g=`34px ${ed?'24px ':''}58px 88px minmax(100px,1fr) minmax(160px,2fr) 140px 124px`;
-  const tudo=vis.length&&vis.every(r=>RQ.sel.has(r.id));
-  const pc=`<div class="rq-rol rq-pc"><div class="rq-l" style="min-width:760px">${ls.length?`<div class="h" style="grid-template-columns:${g}"><span></span>${ed?`<span class="rq-ck ${tudo?'on':''}" id="ckAll" title="Marcar todas desta página"></span>`:''}<span>Número</span><span>Data</span><span>Setor</span><span>Produto</span><span>Status</span><span>Situação</span></div>
-   ${ls.map(r=>`<div class="r ${RQ.sel.has(r.id)?'sel':''}" data-r="${r.id}" style="grid-template-columns:${g}"><span><button class="dots" data-menu="${r.id}" type="button">${IC_PTS}</button></span>
-    ${ed?`<span>${podeSel(r)?`<span class="rq-ck ${RQ.sel.has(r.id)?'on':''}" data-ck="${r.id}"></span>`:''}</span>`:''}
-    <span class="num">${n4(r.numero)}</span><span class="dt">${br(dIso(r.criado_em))}<small>${hm(r.criado_em)}</small></span>
-    <span>${esc(setorNome(r))}<small>${esc(r.solicitante)}</small></span>
-    <span class="it"><b>${esc(r.item_nome)}</b><small>tinha ${esc(qtdTxt(r))}${r.motivo_zero?' · '+esc(r.motivo_zero):''}</small>${ocLinha(r)}</span>
-    <span>${stPill(r.status)}${stSub(r)}</span><span>${uTag(r.urgencia)}</span></div>`).join('')}`:'<div class="vazio">Nenhuma requisição com esses filtros.</div>'}</div></div>`;
-  const cel=`<div class="rq-cel">${ls.map(r=>`<div class="rq-mc" data-r="${r.id}"><div class="l1"><b>${esc(r.item_nome)}</b>${stPill(r.status)}</div>
-   <div class="l2">Nº ${n4(r.numero)} · ${dh(r.criado_em)} · <b style="color:var(--ink2)">${esc(r.solicitante)}</b> · ${esc(setorNome(r))}</div>
-   <div class="l2" style="margin-top:6px">${uTag(r.urgencia)} · tinha ${esc(qtdTxt(r))}</div>
-   <div class="l3 ${venc(r)?'rq-venc':''}">${esc(resposta(r))}${ocLinha(r)}</div></div>`).join('')||'<div class="vazio">Nenhuma requisição com esses filtros.</div>'}</div>`;
-  const bl=ed?`<div class="rq-bl rq-pc"><span class="cont">${RQ.sel.size?nf(RQ.sel.size)+(RQ.sel.size>1?' requisições marcadas':' requisição marcada'):'Marque as requisições para dar baixa em várias de uma vez'}</span><span style="flex:1"></span>
-    <button class="btn ${RQ.sel.size?'':'des'}" id="bLProg" type="button">Compra programada</button><button class="btn pri ${RQ.sel.size?'':'des'}" id="bLAt" type="button">✓ Marcar como atendida</button></div>`:'';
-  const rod=`<div class="rodfix">${barraPag(l.length,RQ.pag,nP)}<div><b>${nf(l.length)}</b><span>requisições</span></div><div><b>${nf(l.filter(r=>r.urgencia==='parada'&&podeSel(r)).length)}</b><span>produção parada</span></div><div><b>${nf(l.filter(venc).length)}</b><span>data vencida</span></div></div>`;
-  if(soLista&&$('rqLista')){$('rqLista').innerHTML=bl+pc+cel;$('rqRod').innerHTML=rod;ligaLista();return;}
-  const ex=`<select id="fSet" style="width:auto"><option value="">Todos os setores</option>${RQ.setores.map(s=>`<option value="${s.id}" ${String(f.setor)===String(s.id)?'selected':''}>${esc(s.nome)}</option>`).join('')}</select>
-    <select id="fUrg" style="width:auto"><option value="">Toda urgência</option>${Object.entries(URG).map(([k,v])=>`<option value="${k}" ${f.urg===k?'selected':''}>${v}</option>`).join('')}</select>`;
-  $('app').innerHTML=`<div class="migalha">Suprimentos › Requisições de compra</div>
-  <div class="topo"><h1>Requisições de compra</h1><span class="salvo"></span><button class="btn" data-ir="relatorio" type="button">Relatório</button></div>
-  ${barraFiltro(f,ex,'Pesquise por produto, número, quem pediu ou setor')}
-  ${abas(base,f.st,'data-sit')}
-  <div id="rqLista">${bl}${pc}${cel}</div><div id="rqRod">${rod}</div>`;
-  ligaFiltro(f,desenhaLista,CAMPOS_PER);
-  document.querySelectorAll('[data-sit]').forEach(b=>b.onclick=()=>{f.st=b.dataset.sit;RQ.pag=1;desenhaLista();});
-  document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
-  ligaLista();
-}
-function ligaLista(){
-  const achou=id=>RQ.lista.find(x=>String(x.id)===String(id));
-  document.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>{const r=achou(e.dataset.r);if(r)verReq(r);});
-  document.querySelectorAll('[data-ck]').forEach(c=>c.onclick=ev=>{ev.stopPropagation();const id=+c.dataset.ck;RQ.sel.has(id)?RQ.sel.delete(id):RQ.sel.add(id);desenhaLista(true);});
-  if($('ckAll'))$('ckAll').onclick=()=>{const f=RQ.fCom,l=ordena(RQ.lista.filter(r=>passa(r,f)&&(f.st==='todas'||r.status===f.st))),{ls}=pagina(l),vis=ls.filter(podeSel),tudo=vis.every(r=>RQ.sel.has(r.id));
-    vis.forEach(r=>tudo?RQ.sel.delete(r.id):RQ.sel.add(r.id));desenhaLista(true);};
-  document.querySelectorAll('[data-menu]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const r=achou(b.dataset.menu);if(r)menuReq(b,r);});
-  if($('bLAt'))$('bLAt').onclick=()=>{if(RQ.sel.size)atenderLote([...RQ.sel]);};
-  if($('bLProg'))$('bLProg').onclick=()=>{if(RQ.sel.size)programar([...RQ.sel]);};
-  ligaPag(()=>desenhaLista(true));
-}
-
-/* ---------- menu dos três pontinhos ---------- */
-function fechaMenu(){const m=document.getElementById('rqMenu');if(m)m.remove();}
-document.addEventListener('click',e=>{if(!e.target.closest('#rqMenu'))fechaMenu();});
-function menuReq(bt,r){
-  fechaMenu();const ed=pode('compras.req','editar');
-  const op=[['Ver requisição',()=>verReq(r)]];
-  if(ed&&podeSel(r)){op.push(['-'],['Compra programada',()=>programar([r.id])],['Marcar como atendida',()=>atenderLote([r.id])]);
-    if(r.status==='pendente')op.push(['-'],['Não atendida',()=>naoAtender(r),'del']);}
-  const m=document.createElement('div');m.id='rqMenu';m.className='mact';
-  m.innerHTML=`<div class="mh"><i>${IC_PTS}</i><span>${esc(n4(r.numero))} · ${esc(r.item_nome)}</span></div>`+op.map((o,i)=>o[0]==='-'?'<div class="sep"></div>':`<button type="button" data-o="${i}" class="${o[2]||''}">${o[0]}</button>`).join('');
-  document.body.appendChild(m);const b=bt.getBoundingClientRect();m.style.top=(window.scrollY+b.bottom+4)+'px';m.style.left=Math.max(8,Math.min(window.innerWidth-290,b.left))+'px';
-  m.querySelectorAll('[data-o]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();fechaMenu();op[+x.dataset.o][1]();});
 }
 
 /* ---------- a requisição aberta ---------- */
 async function verReq(r){
-  const com=PAG==='lista',ed=com&&pode('compras.req','editar')&&podeSel(r);
+  const com=ehCompras();
   const sal=(()=>{try{return r.item_sku?N.saldos()[r.item_sku]:null;}catch(e){return null;}})();
   const res=(()=>{try{if(!com||!r.item_sku)return null;const x=N.reservado()[r.item_sku];return x?x.qtd:0;}catch(e){return null;}})();
-  gaveta(`<div class="gt"><h2>Requisição ${n4(r.numero)}</h2>${stPill(r.status)}<button class="btn sm" id="gX" style="margin-left:auto" type="button">Fechar ✕</button></div>
+  const op=opcoesReq(r).filter(o=>o[0]!=='Ver requisição'&&o[0]!=='-');
+  /* ações de Compras embaixo; editar, cancelar e excluir ficam nos três pontinhos do título */
+  const princ=op.filter(o=>['Compra programada','Marcar como atendida','Não atendida'].includes(o[0]));
+  const outras=op.filter(o=>!princ.includes(o));
+  gaveta(`<div class="gt"><h2>Requisição ${n4(r.numero)}</h2>${stPill(r.status)}${outras.length?`<button class="dots" id="gMais" type="button" style="margin-left:8px">${IC_PTS}</button>`:''}<button class="btn sm" id="gX" style="margin-left:auto" type="button">Fechar ✕</button></div>
   <div class="gc">
-   <dl class="rq-dl"><dt>Produto</dt><dd><b>${esc(r.item_nome)}</b>${r.item_sku?' <span style="color:var(--ink3)">'+esc(r.item_sku)+'</span>':' <span style="color:var(--ink3)">· fora do cadastro</span>'}</dd>
+   <dl class="rq-dl">${catNome(r)?`<dt>Categoria</dt><dd>${esc(catNome(r))}</dd>`:''}
+    <dt>Produto</dt><dd><b>${esc(r.item_nome)}</b>${r.item_sku?' <span style="color:var(--ink3)">'+esc(r.item_sku)+'</span>':''}</dd>
     <dt>Quem pediu</dt><dd><b>${esc(r.solicitante)}</b> · ${esc(setorNome(r))} · ${dh(r.criado_em)}</dd>
-    <dt>Tinha</dt><dd>${esc(qtdTxt(r))}${r.motivo_zero?' · '+esc(r.motivo_zero):''}</dd>
-    <dt>Urgência</dt><dd>${uTag(r.urgencia)}</dd>
+    <dt>Tem hoje</dt><dd>${esc(temTxt(r))}${r.acabou?' · <b>acabou</b>'+(r.motivo_zero?': '+esc(r.motivo_zero):''):''}</dd>
+    <dt>Prioridade</dt><dd>${uTag(r.urgencia)}</dd>
     ${r.observacao?`<dt>Observação</dt><dd>${esc(r.observacao)}</dd>`:''}
     <dt>Situação</dt><dd class="${venc(r)?'rq-venc':''}"><b>${esc(resposta(r))}</b>${venc(r)?' · data vencida':''}</dd></dl>
    <div id="gFoto"></div>
-   ${podeSel(r)?avisoOc(r.item_sku,com?'com':'sol'):''}
-   ${com&&r.item_sku&&(sal!=null||res)?`<div class="rq-cx4"><div>No sistema<b>${sal!=null?nq(sal)+' '+esc(r.unidade):'—'}</b></div><div>OPs abertas vão usar<b>${res!=null?nq(res)+' '+esc(r.unidade):'—'}</b></div><div>A caminho<b>${nq(ocsDo(r.item_sku).filter(o=>o.sit==='env').reduce((s,o)=>s+(+o.qtd||0),0))} ${esc(r.unidade)}</b></div></div>`:''}
+   ${aberta(r)?avisoOc(r.item_sku,com?'com':'sol'):''}
+   ${com&&r.item_sku&&aberta(r)&&(sal!=null||res)?`<div class="rq-cx4"><div>No sistema<b>${sal!=null?nq(sal)+' '+esc(r.unidade):'—'}</b></div><div>OPs abertas vão usar<b>${res!=null?nq(res)+' '+esc(r.unidade):'—'}</b></div><div>A caminho<b>${nq(ocsDo(r.item_sku).filter(o=>o.sit==='env').reduce((s,o)=>s+(+o.qtd||0),0))} ${esc(r.unidade)}</b></div></div>`:''}
    <div class="rq-sec">Histórico</div><div class="rq-hist" id="gHist">carregando…</div>
   </div>
-  <div class="gr">${ed?`${r.status==='pendente'?'<button class="btn del" id="gNa" type="button">Não atendida</button>':''}<button class="btn" id="gProg" type="button">${r.status==='andamento'?'Mudar data programada':'Compra programada'}</button><button class="btn pri" id="gAt" type="button">✓ Marcar como atendida</button>`
-    :'<button class="btn" id="gC" type="button">Fechar</button>'}</div>`);
+  <div class="gr">${princ.length?princ.map((o,i)=>`<button class="btn ${o[0]==='Marcar como atendida'?'pri':o[0]==='Não atendida'?'del':''}" data-gp="${i}" type="button">${o[0]==='Marcar como atendida'?'✓ ':''}${o[0]==='Compra programada'&&r.status==='andamento'?'Mudar data programada':o[0]}</button>`).join('')
+    :outras.some(o=>o[0]==='Editar')?'<button class="btn" id="gEd" type="button">Editar</button><button class="btn" id="gC" type="button">Fechar</button>':'<button class="btn" id="gC" type="button">Fechar</button>'}</div>`);
   $('gX').onclick=()=>gaveta(null);if($('gC'))$('gC').onclick=()=>gaveta(null);
-  if($('gNa'))$('gNa').onclick=()=>naoAtender(r);if($('gProg'))$('gProg').onclick=()=>programar([r.id]);if($('gAt'))$('gAt').onclick=()=>atenderLote([r.id]);
+  if($('gEd'))$('gEd').onclick=()=>formReq(r);
+  document.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>princ[+b.dataset.gp][1]());
+  if($('gMais'))$('gMais').onclick=ev=>{ev.stopPropagation();abreMenu($('gMais'),n4(r.numero)+' · '+r.item_nome,outras);};
   if(r.foto&&N.sbAssina){try{const u=await N.sbAssina('requisicoes',r.foto);if(u&&$('gFoto')){$('gFoto').innerHTML=`<img class="rq-foto" src="${esc(u)}" alt="Foto da requisição">`;
     $('gFoto').querySelector('img').onclick=()=>{const z=document.createElement('div');z.className='rq-zoom';z.innerHTML=`<img src="${esc(u)}" alt="">`;z.onclick=()=>z.remove();document.body.appendChild(z);};}}catch(e){}}
   try{const h=await sb(`requisicoes_hist?requisicao_id=eq.${r.id}&select=*&order=em.asc`)||[];
@@ -1317,15 +1349,15 @@ async function verReq(r){
   catch(e){if($('gHist'))$('gHist').textContent='não consegui ler o histórico: '+e.message;}
 }
 
-/* ---------- baixas (uma ou várias) ---------- */
+/* ---------- baixas (uma ou várias), cancelar e excluir ---------- */
 const lst=()=>RQ.lista||[];
-async function muda(ids,campos,oque){
+async function muda(ids,campos,oque,aviso){
   try{
     const x=await sb(`requisicoes?id=in.(${ids.join(',')})`,{method:'PATCH',prefer:'return=representation',body:{...campos,atualizado_por:eu()}})||[];
-    x.forEach(n=>{const i=lst().findIndex(r=>r.id===n.id);if(i>=0)lst()[i]={...lst()[i],...n};});
     await hist(ids,oque);
+    x.forEach(n=>{const i=lst().findIndex(r=>r.id===n.id);if(i>=0){if(n.status==='excluida')lst().splice(i,1);else lst()[i]={...lst()[i],...n};}});
     ids.forEach(id=>RQ.sel.delete(id));gaveta(null);fechaMod();desenhaLista();
-    toast((ids.length>1?nf(ids.length)+' requisições: ':'Requisição: ')+(ST[campos.status]||'').toLowerCase()+'. Quem pediu já vê.');
+    toast(aviso||((ids.length>1?nf(ids.length)+' requisições: ':'Requisição: ')+(ST[campos.status]||'').toLowerCase()+'. Quem pediu já vê.'));
   }catch(e){toast('Não gravou: '+e.message,true);}
 }
 function atenderLote(ids){muda(ids,{status:'atendida',resolvida_em:hojeY()},'Atendida por '+eu());}
@@ -1341,13 +1373,24 @@ function programar(ids){
   $('pOk').onclick=()=>{const d=deBR($('pData').value),o=$('pObs').value.trim();if(!d)return toast('Coloca a data da compra programada.',true);
     muda(ids,{status:'andamento',compra_programada:d,andamento:o||null},'Em andamento · compra programada para '+br(d)+(o?' · '+o:''));};
 }
-function naoAtender(r){
-  abreMod(`<h3>Não atendida · ${n4(r.numero)}<button class="x" data-fx type="button">×</button></h3>
-  <div class="cp"><div class="rq-cmp"><label>Por que não vai ser atendida?<span class="req">*</span></label><select id="nMot"><option value="">Escolha</option>${MOT_NAO.map(m=>`<option>${m}</option>`).join('')}</select></div></div>
-  <div class="gr"><button class="btn" data-fx type="button">Cancelar</button><button class="btn del" id="nOk" type="button">Não atendida</button></div>`);
+function comMotivo(titulo,rotulo,lista,botao,cls,feito){
+  abreMod(`<h3>${titulo}<button class="x" data-fx type="button">×</button></h3>
+  <div class="cp"><div class="rq-cmp"><label>${rotulo}<span class="req">*</span></label><select id="mMot"><option value="">Escolha</option>${lista.map(m=>`<option>${m}</option>`).join('')}</select></div></div>
+  <div class="gr"><button class="btn" data-fx type="button">Voltar</button><button class="btn ${cls}" id="mOk" type="button">${botao}</button></div>`);
   document.querySelectorAll('#lpMod [data-fx]').forEach(b=>b.onclick=fechaMod);
-  $('nOk').onclick=()=>{const m=$('nMot').value;if(!m)return toast('Escolhe o motivo.',true);
-    muda([r.id],{status:'nao_atendida',motivo_nao:m,resolvida_em:hojeY()},'Não atendida por '+eu()+' · '+m);};
+  $('mOk').onclick=()=>{const m=$('mMot').value;if(!m)return toast('Escolhe o motivo.',true);feito(m);};
+}
+function naoAtender(r){comMotivo('Não atendida · '+n4(r.numero),'Por que não vai ser atendida?',MOT_NAO,'Não atendida','del',
+  m=>muda([r.id],{status:'nao_atendida',motivo_nao:m,resolvida_em:hojeY()},'Não atendida por '+eu()+' · '+m));}
+function cancelar(r){comMotivo('Cancelar requisição '+n4(r.numero),'Por que cancelar?',MOT_CANC,'Cancelar requisição','del',
+  m=>muda([r.id],{status:'cancelada',motivo_cancel:m,resolvida_em:hojeY()},'Cancelada por '+eu()+' · '+m));}
+/* excluir: some das telas, mas não sai do banco (o histórico guarda quem e quando) */
+function excluir(r){
+  abreMod(`<h3>Excluir requisição ${n4(r.numero)}<button class="x" data-fx type="button">×</button></h3>
+  <div class="cp">Excluir <b>${esc(r.item_nome)}</b>, pedida por ${esc(r.solicitante)} em ${dh(r.criado_em)}? Ela some da lista e dos relatórios.</div>
+  <div class="gr"><button class="btn" data-fx type="button">Voltar</button><button class="btn del" id="xOk" type="button">Excluir</button></div>`);
+  document.querySelectorAll('#lpMod [data-fx]').forEach(b=>b.onclick=fechaMod);
+  $('xOk').onclick=()=>muda([r.id],{status:'excluida'},'Excluída por '+eu(),'Requisição '+n4(r.numero)+' excluída.');
 }
 
 /* ---------- modal pequeno ---------- */
@@ -1356,122 +1399,53 @@ function abreMod(html){fechaMod();const v=document.createElement('div');v.id='lp
 function fechaMod(){['lpVeu','lpMod'].forEach(i=>{const x=document.getElementById(i);if(x)x.remove();});}
 
 /* =====================================================================
-   CADASTROS · Setores
-   O Funcionário escolhe o setor desta lista (cadastros.html). Setor com
-   requisição não se apaga (trava no banco); com funcionário, também não.
+   CADASTROS · Setores e Categorias de compra (a mesma tela para os dois)
+   Com vínculo, não se exclui: inativa (trava no banco para requisições).
    ===================================================================== */
-async function telaSetores(){
+const CAD={
+  setores:{tab:'setores',col:'setor_id',titulo:'Setores',um:'setor',ex:'Ex.: Laboratório',
+    vinc:s=>(RQ.func||[]).filter(f=>String(f.setor_id)===String(s.id)||(!f.setor_id&&mesmo(f.setor,s.nome))).length,vincRot:'Funcionários',
+    carrega:async()=>{await Promise.all([carregaSetores(),carregaFunc()]);return RQ.setores;},
+    aviso:()=>{const n=(RQ.func||[]).filter(f=>!f.setor_id&&!RQ.setores.some(s=>mesmo(s.nome,f.setor))).length;
+      return n?`<div class="aviso">⚠ <div><b>${nf(n)} ${n>1?'funcionários ativos estão':'funcionário ativo está'} sem setor.</b> Abra Cadastros › Funcionários e escolha o setor de cada um: é ele que abre a requisição com o setor certo e entra no relatório de quem não pede.</div></div>`:'';}},
+  categorias:{tab:'req_categorias',col:'categoria_id',titulo:'Categorias de compra',um:'categoria',ex:'Ex.: Material de escritório',
+    vinc:null,carrega:async()=>carregaCats(),aviso:()=>''}
+};
+async function telaCad(C){
   carregando();
-  let cont={};
-  try{await Promise.all([carregaSetores(),carregaFunc()]);const l=await sb('requisicoes?select=setor_id&limit=20000')||[];l.forEach(x=>cont[x.setor_id]=(cont[x.setor_id]||0)+1);}
+  let cont={},lista=[];
+  try{lista=await C.carrega();const l=await sb(`requisicoes?select=${C.col}&status=neq.excluida&limit=20000`)||[];l.forEach(x=>cont[x[C.col]]=(cont[x[C.col]]||0)+1);}
   catch(e){$('app').innerHTML=avisoErro(e.message);return;}
-  const nF=s=>(RQ.func||[]).filter(f=>String(f.setor_id)===String(s.id)||(!f.setor_id&&mesmo(f.setor,s.nome))).length;
-  const ed=pode('cad.setores','editar');const g='40px minmax(180px,1fr) 130px 130px 110px';
-  const semSetor=(RQ.func||[]).filter(f=>!f.setor_id&&!RQ.setores.some(s=>mesmo(s.nome,f.setor))).length;
-  $('app').innerHTML=`<div class="migalha">Cadastros › Setores</div>
-  <div class="topo"><h1>Setores</h1><span class="salvo"></span>${ed?'<button class="btn pri" id="bNs" type="button">＋ Novo setor</button>':''}</div>
-  ${semSetor?`<div class="aviso">⚠ <div><b>${nf(semSetor)} ${semSetor>1?'funcionários ativos estão':'funcionário ativo está'} sem setor.</b> Abra Cadastros › Funcionários e escolha o setor de cada um: é ele que abre a requisição com o setor certo e entra no relatório de quem não pede.</div></div>`:''}
-  <div class="rq-rol"><div class="rq-l" style="min-width:560px"><div class="h" style="grid-template-columns:${g}"><span></span><span>Setor</span><span>Funcionários</span><span>Requisições</span><span>Situação</span></div>
-  ${RQ.setores.map(s=>`<div class="r" data-ed="${s.id}" style="grid-template-columns:${g};${s.ativo?'':'color:var(--ink3)'}"><span>${ed?`<button class="dots" data-ms="${s.id}" type="button">${IC_PTS}</button>`:''}</span><b>${esc(s.nome)}</b><span>${nf(nF(s))}</span><span>${nf(cont[s.id]||0)}</span><span>${s.ativo?'<span class="rq-st st-atendida">Ativo</span>':'<span class="rq-st st-pendente">Inativo</span>'}</span></div>`).join('')||'<div class="vazio">Nenhum setor ainda.</div>'}</div></div>`;
-  if($('bNs'))$('bNs').onclick=()=>edSetor(null);
-  if(ed)document.querySelectorAll('[data-ed]').forEach(e=>e.onclick=()=>edSetor(RQ.setores.find(s=>String(s.id)===e.dataset.ed)));
-  document.querySelectorAll('[data-ms]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const s=RQ.setores.find(x=>String(x.id)===b.dataset.ms);fechaMenu();
-    const op=[['Editar',()=>edSetor(s)],[s.ativo?'Inativar':'Reativar',()=>ativaSetor(s)],['-'],['Excluir',()=>excluiSetor(s,nF(s),cont[s.id]||0),'del']];
-    const m=document.createElement('div');m.id='rqMenu';m.className='mact';m.innerHTML=`<div class="mh"><i>${IC_PTS}</i><span>${esc(s.nome)}</span></div>`+op.map((o,i)=>o[0]==='-'?'<div class="sep"></div>':`<button type="button" data-o="${i}" class="${o[2]||''}">${o[0]}</button>`).join('');
-    document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.top=(window.scrollY+r.bottom+4)+'px';m.style.left=Math.max(8,Math.min(window.innerWidth-290,r.left))+'px';
-    m.querySelectorAll('[data-o]').forEach(x=>x.onclick=e2=>{e2.stopPropagation();fechaMenu();op[+x.dataset.o][1]();});});
+  const ed=pode('cad.setores','editar');const g=`40px minmax(180px,1fr) ${C.vinc?'130px ':''}130px 110px`;
+  $('app').innerHTML=`<div class="migalha">Cadastros › ${C.titulo}</div>
+  <div class="topo"><h1>${C.titulo}</h1><span class="salvo"></span>${ed?`<button class="btn pri" id="bNs" type="button">＋ ${C.um==='setor'?'Novo setor':'Nova categoria'}</button>`:''}</div>
+  ${C.aviso()}
+  <div class="rq-rol"><div class="rq-l" style="min-width:${C.vinc?560:430}px"><div class="h" style="grid-template-columns:${g}"><span></span><span>${C.um==='setor'?'Setor':'Categoria'}</span>${C.vinc?`<span>${C.vincRot}</span>`:''}<span>Requisições</span><span>Situação</span></div>
+  ${lista.map(s=>`<div class="r" data-ed="${s.id}" style="grid-template-columns:${g};${s.ativo?'':'color:var(--ink3)'}"><span>${ed?`<button class="dots" data-ms="${s.id}" type="button">${IC_PTS}</button>`:''}</span><b>${esc(s.nome)}</b>${C.vinc?`<span>${nf(C.vinc(s))}</span>`:''}<span>${nf(cont[s.id]||0)}</span><span>${s.ativo?'<span class="rq-st st-atendida">Ativo</span>':'<span class="rq-st st-pendente">Inativo</span>'}</span></div>`).join('')||'<div class="vazio">Nada cadastrado ainda.</div>'}</div></div>`;
+  if($('bNs'))$('bNs').onclick=()=>edCad(C,null,lista);
+  if(ed)document.querySelectorAll('[data-ed]').forEach(e=>e.onclick=()=>edCad(C,lista.find(s=>String(s.id)===e.dataset.ed),lista));
+  document.querySelectorAll('[data-ms]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const s=lista.find(x=>String(x.id)===b.dataset.ms),nv=C.vinc?C.vinc(s):0,nr=cont[s.id]||0;
+    abreMenu(b,s.nome,[['Editar',()=>edCad(C,s,lista)],[s.ativo?'Inativar':'Reativar',()=>ativaCad(C,s)],['-'],['Excluir',()=>excluiCad(C,s,nv,nr),'del']]);});
 }
-function edSetor(s){
-  abreMod(`<h3>${s?'Editar setor':'Novo setor'}<button class="x" data-fx type="button">×</button></h3>
-  <div class="cp"><div class="rq-cmp"><label>Nome do setor<span class="req">*</span></label><input id="sNome" value="${esc(s?s.nome:'')}" placeholder="Ex.: Laboratório"></div>
-  ${s?'<div class="rq-sec">O nome novo vale na hora para todas as requisições. Na ficha do funcionário, ele aparece ao abrir e salvar a ficha.</div>':''}</div>
+function edCad(C,s,lista){
+  abreMod(`<h3>${s?'Editar '+C.um:(C.um==='setor'?'Novo setor':'Nova categoria')}<button class="x" data-fx type="button">×</button></h3>
+  <div class="cp"><div class="rq-cmp"><label>Nome<span class="req">*</span></label><input id="sNome" value="${esc(s?s.nome:'')}" placeholder="${C.ex}"></div>
+  ${s?`<div class="rq-sec">O nome novo vale na hora para todas as requisições${C.um==='setor'?'. Na ficha do funcionário, ele aparece ao abrir e salvar a ficha':''}.</div>`:''}</div>
   <div class="gr"><button class="btn" data-fx type="button">Cancelar</button><button class="btn pri" id="sOk" type="button">Salvar</button></div>`);
   document.querySelectorAll('#lpMod [data-fx]').forEach(b=>b.onclick=fechaMod);$('sNome').focus();
   $('sOk').onclick=async()=>{const v=$('sNome').value.trim().replace(/\s+/g,' ');if(!v)return toast('Digita o nome.',true);
-    if(RQ.setores.some(x=>x!==s&&mesmo(x.nome,v)))return toast('Já existe o setor '+v+'.',true);
-    try{if(s)await sb(`setores?id=eq.${s.id}`,{method:'PATCH',body:{nome:v}});else await sb('setores',{method:'POST',body:{nome:v,criado_por:eu()}});
-      fechaMod();toast('Setor '+v+' salvo.');telaSetores();}catch(e){toast('Não gravou: '+(/23505|duplicate/.test(e.message)?'esse nome já existe':e.message),true);}};
+    if(lista.some(x=>x!==s&&mesmo(x.nome,v)))return toast('Já existe '+v+'.',true);
+    try{if(s)await sb(`${C.tab}?id=eq.${s.id}`,{method:'PATCH',body:{nome:v}});else await sb(C.tab,{method:'POST',body:{nome:v,criado_por:eu()}});
+      fechaMod();toast(v+' salvo.');telaCad(C);}catch(e){toast('Não gravou: '+(/23505|duplicate/.test(e.message)?'esse nome já existe':e.message),true);}};
 }
-async function ativaSetor(s){try{await sb(`setores?id=eq.${s.id}`,{method:'PATCH',body:{ativo:!s.ativo}});toast(s.nome+(s.ativo?' inativado: some da lista de quem pede.':' reativado.'));telaSetores();}catch(e){toast('Não gravou: '+e.message,true);}}
-async function excluiSetor(s,nf_,nr){
-  if(nf_||nr)return toast(`Não dá para excluir ${s.nome}: tem ${nf_?nf(nf_)+' funcionário(s)':''}${nf_&&nr?' e ':''}${nr?nf(nr)+' requisição(ões)':''}. Use Inativar.`,true);
-  abreMod(`<h3>Excluir setor<button class="x" data-fx type="button">×</button></h3><div class="cp">Excluir o setor <b>${esc(s.nome)}</b>? Ele não tem funcionário nem requisição.</div>
-  <div class="gr"><button class="btn" data-fx type="button">Cancelar</button><button class="btn del" id="sDel" type="button">Excluir</button></div>`);
+async function ativaCad(C,s){try{await sb(`${C.tab}?id=eq.${s.id}`,{method:'PATCH',body:{ativo:!s.ativo}});toast(s.nome+(s.ativo?' inativado: some da lista da requisição.':' reativado.'));telaCad(C);}catch(e){toast('Não gravou: '+e.message,true);}}
+async function excluiCad(C,s,nv,nr){
+  if(nv||nr)return toast(`Não dá para excluir ${s.nome}: tem ${nv?nf(nv)+' '+C.vincRot.toLowerCase():''}${nv&&nr?' e ':''}${nr?nf(nr)+' requisição(ões)':''}. Use Inativar.`,true);
+  abreMod(`<h3>Excluir ${C.um}<button class="x" data-fx type="button">×</button></h3><div class="cp">Excluir <b>${esc(s.nome)}</b>? Não tem nada ligado.</div>
+  <div class="gr"><button class="btn" data-fx type="button">Voltar</button><button class="btn del" id="sDel" type="button">Excluir</button></div>`);
   document.querySelectorAll('#lpMod [data-fx]').forEach(b=>b.onclick=fechaMod);
-  $('sDel').onclick=async()=>{try{await sb(`setores?id=eq.${s.id}`,{method:'DELETE'});fechaMod();toast(s.nome+' excluído.');telaSetores();}
-    catch(e){toast('Não excluiu: '+(/23503|foreign/.test(e.message)?'o setor tem requisição. Use Inativar.':e.message),true);}};
-}
-
-/* =====================================================================
-   COMPRAS · Relatório de requisições
-   ===================================================================== */
-async function telaRel(){
-  carregando();
-  try{await Promise.all([carregaSetores(),carregaLista(true),carregaFunc()]);}catch(e){$('app').innerHTML=avisoErro(e.message);return;}
-  desenhaRel();
-}
-function dadosRel(){
-  const f=RQ.fRel,{de,ate}=perFaixa(f.per);
-  const L=RQ.lista.filter(r=>{const d=dIso(r.criado_em);return (!de||d>=de)&&(!ate||d<=ate)&&(!f.setor||String(r.setor_id)===String(f.setor));});
-  const at=L.filter(r=>r.status==='atendida'),na=L.filter(r=>r.status==='nao_atendida'),pe=L.filter(r=>r.status==='pendente'),an=L.filter(r=>r.status==='andamento');
-  const tm=at.length?at.reduce((s,r)=>s+Math.max(0,Math.round((new Date(r.resolvida_em+'T12:00')-new Date(dIso(r.criado_em)+'T12:00'))/864e5)),0)/at.length:0;
-  const grp=k=>{const m=new Map();L.forEach(r=>{const c=k(r);if(!m.has(c))m.set(c,[]);m.get(c).push(r);});return [...m.entries()].sort((a,b)=>b[1].length-a[1].length||String(a[0]).localeCompare(String(b[0])));};
-  const itens=grp(r=>r.item_nome),sols=grp(r=>r.solicitante),sets=grp(r=>setorNome(r));
-  const fsel=(RQ.func||[]).filter(fu=>!f.setor||String(fu.setor_id)===String(f.setor)||(!fu.setor_id&&mesmo(fu.setor,(RQ.setores.find(s=>String(s.id)===String(f.setor))||{}).nome)));
-  const sem=fsel.filter(fu=>!L.some(r=>mesmo(r.solicitante,fu.nome))).map(fu=>({nome:fu.nome,setor:fu.setor_id?((RQ.setores.find(s=>s.id===fu.setor_id)||{}).nome||''):(fu.setor||'')}));
-  return {L,at,na,pe,an,tm,itens,sols,sets,sem};
-}
-const pc_=(a,b)=>b?Math.round(a/b*100)+'%':'—';
-function desenhaRel(){
-  const f=RQ.fRel,D=dadosRel(),mx=Math.max(1,...D.itens.map(x=>x[1].length));
-  $('app').innerHTML=`<div class="migalha">Suprimentos › Relatórios › Requisições</div>
-  <div class="topo"><h1>Relatório de requisições</h1><span class="salvo"></span><button class="btn" id="bPdf" type="button">⎙ Imprimir / PDF</button></div>
-  <div class="barra">${perBotao('bPer',f.per)}<select id="rSet" style="width:auto"><option value="">Todos os setores</option>${RQ.setores.map(s=>`<option value="${s.id}" ${String(f.setor)===String(s.id)?'selected':''}>${esc(s.nome)}</option>`).join('')}</select></div>
-  <div class="rq-kp"><div>Requisições<b>${nf(D.L.length)}</b></div><div>Atendidas<b>${pc_(D.at.length,D.L.length)}</b><small>${nf(D.at.length)} de ${nf(D.L.length)}</small></div>
-   <div>Tempo médio até atender<b>${nf(D.tm,1)} ${D.tm>=1.95||D.tm<.95?'dias':'dia'}</b></div>
-   <div>Pendentes<b>${nf(D.pe.length)}</b><small>${nf(D.pe.filter(r=>dIso(r.criado_em)<addDias(hojeY(),-2)).length)} há mais de 2 dias</small></div>
-   <div>Em andamento<b>${nf(D.an.length)}</b><small>${nf(D.an.filter(venc).length)} com data vencida</small></div><div>Não atendidas<b>${nf(D.na.length)}</b></div></div>
-  <div class="rq-rg">
-   <div class="caixa"><h3>Itens mais pedidos</h3>${D.itens.length?`<table><thead><tr><th>Produto</th><th class="n">Vezes</th><th></th></tr></thead><tbody>${D.itens.slice(0,15).map(([n,l])=>`<tr><td>${esc(n)}<small>${[...new Set(l.map(setorNome))].map(esc).join(', ')}</small></td><td class="n"><b>${nf(l.length)}</b></td><td style="width:120px"><div class="rq-bar" style="width:${l.length/mx*100}%"></div></td></tr>`).join('')}</tbody></table>`:'<div class="vazio">Nada no período.</div>'}</div>
-   <div class="caixa"><h3>Quem mais pede</h3>${D.sols.length?`<table><thead><tr><th>Pessoa</th><th>Setor</th><th class="n">Pedidos</th><th class="n">Atendidas</th></tr></thead><tbody>${D.sols.map(([n,l])=>`<tr><td>${esc(n)}</td><td>${esc(setorNome(l[0]))}</td><td class="n"><b>${nf(l.length)}</b></td><td class="n">${pc_(l.filter(r=>r.status==='atendida').length,l.length)}</td></tr>`).join('')}</tbody></table>`:'<div class="vazio">Nada no período.</div>'}</div>
-   <div class="caixa"><h3>Por setor</h3>${D.sets.length?`<table><thead><tr><th>Setor</th><th class="n">Pedidos</th><th class="n">Pendentes</th><th class="n">Atendidas</th></tr></thead><tbody>${D.sets.map(([n,l])=>`<tr><td>${esc(n)}</td><td class="n"><b>${nf(l.length)}</b></td><td class="n">${nf(l.filter(r=>r.status==='pendente').length)}</td><td class="n">${pc_(l.filter(r=>r.status==='atendida').length,l.length)}</td></tr>`).join('')}</tbody></table>`:'<div class="vazio">Nada no período.</div>'}</div>
-   <div class="caixa"><h3>Quem não pediu nada no período</h3>${D.sem.length?`<table><thead><tr><th>Pessoa</th><th>Setor</th></tr></thead><tbody>${D.sem.map(x=>`<tr><td>${esc(x.nome)}</td><td>${esc(x.setor||'sem setor')}</td></tr>`).join('')}</tbody></table>`:`<div class="vazio">${(RQ.func||[]).length?'Todos pediram.':'Sem funcionários cadastrados.'}</div>`}</div>
-  </div>
-  <div class="leg">Conta pela data em que a requisição foi aberta. "Quem não pediu" usa os funcionários ativos de Cadastros › Funcionários.</div>`;
-  $('bPer').onclick=()=>abrirPeriodo($('bPer'),f.per,{},p=>{f.per=p;desenhaRel();});
-  $('rSet').onchange=e=>{f.setor=e.target.value;desenhaRel();};
-  $('bPdf').onclick=pdfRel;
-}
-/* PDF: escolhe as partes que saem (regra dos relatórios) e abre no modal padrão do ERP */
-const REL_PARTES=[['res','Resumo',1],['itens','Itens mais pedidos',1],['sols','Quem mais pede',1],['sets','Por setor',1],['sem','Quem não pediu',1],['lista','Lista das requisições',0]];
-function pdfRel(){
-  let s=null;try{s=JSON.parse(localStorage.getItem('erp.req.relpartes')||'null');}catch(e){}
-  abreMod(`<h3>O que sai no PDF<button class="x" data-fx type="button">×</button></h3><div class="cp">${REL_PARTES.map(([k,n,d])=>`<label class="rq-chk"><input type="checkbox" data-pt="${k}" ${(s&&k in s?s[k]:d)?'checked':''} style="width:auto;height:auto"> ${n}</label>`).join('')}</div>
-  <div class="gr"><button class="btn" data-fx type="button">Cancelar</button><button class="btn pri" id="pdOk" type="button">Abrir folha</button></div>`);
-  document.querySelectorAll('#lpMod [data-fx]').forEach(b=>b.onclick=fechaMod);
-  $('pdOk').onclick=()=>{const P={};document.querySelectorAll('[data-pt]').forEach(c=>P[c.dataset.pt]=c.checked);try{localStorage.setItem('erp.req.relpartes',JSON.stringify(P));}catch(e){}fechaMod();folhaRel(P);};
-}
-const CSSREL=`.rk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}.rk div{border:1px solid #1A1D23;border-radius:6px;padding:6px 8px}.rk span{display:block;font-size:6.6pt;text-transform:uppercase;letter-spacing:.06em;color:#8B93A1}.rk b{font-size:12pt}
-.rt{width:100%;border-collapse:collapse;font-size:8.2pt;margin:4px 0 10px}.rt th{text-align:left;font-size:6.8pt;text-transform:uppercase;letter-spacing:.04em;color:#545C69;border-bottom:1.2px solid #1A1D23;padding:4px 5px}.rt td{padding:4px 5px;border-bottom:1px solid #EFEEE9}.rt .n{text-align:right;white-space:nowrap}
-.rh{font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin:12px 0 2px}.r2c{display:grid;grid-template-columns:1fr 1fr;gap:14px}`;
-function folhaRel(P){
-  const f=RQ.fRel,D=dadosRel(),sn=f.setor?(RQ.setores.find(s=>String(s.id)===String(f.setor))||{}).nome:'todos os setores';
-  const tab=(cab,lin)=>`<table class="rt"><thead><tr>${cab.map(c=>`<th class="${c[1]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${lin||`<tr><td colspan="${cab.length}">—</td></tr>`}</tbody></table>`;
-  const corpo=`<div class="folha f2"><div class="c1">${N.logo?`<img src="${N.logo()}" alt="Atrius">`:''}<div class="empd"><b>Relatório de requisições de compra</b>${esc(perRotulo(f.per))} · ${esc(sn)}<br>emitido por ${esc(eu())} em ${agora()}</div></div>
-  ${P.res?`<div class="rk"><div><span>Requisições</span><b>${nf(D.L.length)}</b></div><div><span>Atendidas</span><b>${pc_(D.at.length,D.L.length)}</b></div><div><span>Tempo médio</span><b>${nf(D.tm,1)} d</b></div><div><span>Pendentes</span><b>${nf(D.pe.length)}</b></div><div><span>Em andamento</span><b>${nf(D.an.length)}</b></div><div><span>Não atendidas</span><b>${nf(D.na.length)}</b></div></div>`:''}
-  <div class="r2c">${P.itens?`<div><div class="rh">Itens mais pedidos</div>${tab([['Produto'],['Vezes','n']],D.itens.slice(0,20).map(([n,l])=>`<tr><td>${esc(n)}</td><td class="n">${nf(l.length)}</td></tr>`).join(''))}</div>`:''}
-   ${P.sols?`<div><div class="rh">Quem mais pede</div>${tab([['Pessoa'],['Setor'],['Pedidos','n'],['Atendidas','n']],D.sols.map(([n,l])=>`<tr><td>${esc(n)}</td><td>${esc(setorNome(l[0]))}</td><td class="n">${nf(l.length)}</td><td class="n">${pc_(l.filter(r=>r.status==='atendida').length,l.length)}</td></tr>`).join(''))}</div>`:''}
-   ${P.sets?`<div><div class="rh">Por setor</div>${tab([['Setor'],['Pedidos','n'],['Pendentes','n'],['Atendidas','n']],D.sets.map(([n,l])=>`<tr><td>${esc(n)}</td><td class="n">${nf(l.length)}</td><td class="n">${nf(l.filter(r=>r.status==='pendente').length)}</td><td class="n">${pc_(l.filter(r=>r.status==='atendida').length,l.length)}</td></tr>`).join(''))}</div>`:''}
-   ${P.sem?`<div><div class="rh">Quem não pediu nada no período</div>${tab([['Pessoa'],['Setor']],D.sem.map(x=>`<tr><td>${esc(x.nome)}</td><td>${esc(x.setor||'sem setor')}</td></tr>`).join(''))}</div>`:''}</div>
-  ${P.lista?`<div class="rh">Requisições</div>${tab([['Nº'],['Data'],['Setor'],['Quem pediu'],['Produto'],['Status'],['Urgência']],ordena(D.L.slice()).map(r=>`<tr><td>${n4(r.numero)}</td><td>${br(dIso(r.criado_em))}</td><td>${esc(setorNome(r))}</td><td>${esc(r.solicitante)}</td><td>${esc(r.item_nome)}</td><td>${ST[r.status]}${r.status==='andamento'?' · '+br(r.compra_programada):''}</td><td>${URG[r.urgencia]}</td></tr>`).join(''))}`:''}
-  </div>`;
-  folhaModal('Relatório de requisições',perRotulo(f.per)+' · '+sn,'Relatório de requisições '+hojeY(),corpo,CSSREL);
-}
-function folhaModal(titulo,sub,arquivo,corpo,css){
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(arquivo)}</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${$('cssFolha').textContent}${css||''}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.folha{box-shadow:none!important;margin:0!important}@page{size:A4;margin:0}</style></head><body>${corpo}</body></html>`;
-  const P=(()=>{try{return window.parent!==window&&typeof window.parent.csFolhaModal==='function'?window.parent:null;}catch(e){return null;}})();
-  if(P){try{P.csFolhaModal({titulo,sub,arquivo,html});return;}catch(e){}}
-  const w=window.open('','_blank');if(w){w.document.write(html);w.document.close();}
+  $('sDel').onclick=async()=>{try{await sb(`${C.tab}?id=eq.${s.id}`,{method:'DELETE'});fechaMod();toast(s.nome+' excluído.');telaCad(C);}
+    catch(e){toast('Não excluiu: '+(/23503|foreign/.test(e.message)?'tem requisição ligada. Use Inativar.':e.message),true);}};
 }
 
 render();
