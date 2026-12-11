@@ -1,14 +1,12 @@
 {
- "v": "v641",
- "versao": "6.4.1",
+ "v": "v642",
+ "versao": "6.4.2",
  "data": "11/12/2026",
- "titulo": "Requisição de compra em página única",
+ "titulo": "Requisição: formulário da primeira versão",
  "notas": [
-  "Requisições de compra virou uma página só: a lista de todas as requisições e o botão Nova requisição, no computador e no celular.",
-  "A requisição começa pela categoria (Material de escritório, Rótulos e etiquetas...), que dá para escolher ou digitar para achar; embaixo vai o que precisa e o que tem hoje.",
-  "Editar, cancelar (com motivo) e excluir a requisição; aba Cancelada.",
-  "Cadastros › Categorias de compra: novo cadastro, com editar, inativar e excluir.",
-  "O relatório de requisições agora fica em Compras › Relatórios.",
+  "A Nova requisição volta ao formulário da primeira versão: o que precisa, quanto tem hoje e o setor (sem categoria).",
+  "Na lista de requisições, filtro por solicitante no lugar do botão Só as minhas.",
+  "Continua tudo numa página só, com prioridade Baixa, Média e Alta.",
   "Nada mudou nas outras telas do sistema."
  ]
 }

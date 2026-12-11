@@ -574,6 +574,10 @@ input.sel4{width:120px;font-family:'Inter',monospace}
 .lpMod{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:14px;width:min(520px,94vw);max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);z-index:61}
 .lpMod h3{font-size:15px;font-weight:600;padding:16px 20px;border-bottom:1px solid var(--line2);display:flex;align-items:center}.lpMod h3 .x{margin-left:auto;font-size:22px;color:var(--ink3);background:none;border:0;cursor:pointer}
 .lpMod .cp{padding:16px 20px}.lpMod .gr{padding:12px 20px;border-top:1px solid var(--line2);display:flex;gap:8px;justify-content:flex-end}
+.rq-ct{display:flex;align-items:center;gap:12px;padding:9px 16px;border-top:1px solid var(--line2)}.rq-ct>span{flex:1;min-width:0}.rq-ct small{display:block;font-size:11px;color:var(--ink3)}
+.rq-sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--ink2);white-space:nowrap}.rq-sw input{display:none}
+.rq-sw i{width:36px;height:20px;border-radius:999px;background:#D5D3CC;position:relative;transition:background .15s}.rq-sw i::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.rq-sw input:checked+i{background:#15803D}.rq-sw input:checked+i::after{left:18px}.rq-sw em{font-style:normal;min-width:112px}.rq-sw input:disabled+i{opacity:.5}
 .rq-chk{display:flex;gap:9px;align-items:center;font-size:13px;padding:7px 0;cursor:pointer}
 .rq-zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:80;display:flex;align-items:center;justify-content:center;cursor:zoom-out}.rq-zoom img{max-width:94vw;max-height:94vh;border-radius:8px}
 </style>
@@ -978,12 +982,13 @@ function abreCalendario(inp){
 body.imprimindo{}</style>
 <script>
 /* =====================================================================
-   SUPRIMENTOS · v6.4.1 · REQUISIÇÃO DE COMPRA · página única (11/12/2026)
+   SUPRIMENTOS · v6.4.2 · REQUISIÇÃO DE COMPRA · página única (11/12/2026)
    #lista          Compras › Requisições de compra: todas as requisições e o
                    botão "Nova requisição". Quem tem compras.req dá baixa.
    #lista/<nº>     a requisição aberta na gaveta
    #setores        Cadastros › Setores (o Funcionário escolhe o setor desta lista)
-   #categorias     Cadastros › Categorias de compra (Material de escritório, Rótulos...)
+   (v6.4.2: sem categoria na requisição, a pedido do Junior; o formulário voltou
+    ao da primeira versão e #categorias cai na lista)
    O relatório mora em Compras › Relatórios (compras.html), não aqui.
    Tabelas dos supabase-v6.4.0 e v6.4.1, pelo núcleo do ERP (N.sb), com o
    login de quem usa. Requisição não se apaga: excluir marca "excluida" e ela
@@ -1015,7 +1020,7 @@ const stPill=s=>`<span class="rq-st st-${s}">${ST[s]||s}</span>`;
 const uTag=u=>`<span class="rq-u u-${u}">${URG[u]||u}</span>`;
 const venc=r=>r.status==='andamento'&&r.compra_programada&&r.compra_programada<hojeY();
 const idade=r=>{const d=Math.round((new Date(hojeY()+'T12:00')-new Date(dIso(r.criado_em)+'T12:00'))/864e5);return d>0?'há '+d+(d>1?' dias':' dia'):'hoje';};
-const temTxt=r=>r.tem_txt||(r.tem!=null?nq(r.tem)+' '+(r.unidade||''):'—');
+const temTxt=r=>r.tem!=null?nq(r.tem)+' '+(r.unidade||''):(r.tem_txt||'—');
 const setorNome=r=>(r.setor&&r.setor.nome)||(RQ.setores.find(s=>s.id===r.setor_id)||{}).nome||'—';
 const catNome=r=>(r.categoria&&r.categoria.nome)||(RQ.cats.find(c=>c.id===r.categoria_id)||{}).nome||'';
 const meu=r=>mesmo(r.solicitante,eu());
@@ -1035,7 +1040,7 @@ const podeExcluir=r=>r.status==='pendente'&&(ehCompras()||(meu(r)&&podeAbrir()))
 
 /* ---------- estado ---------- */
 const RQ={setores:[],cats:[],lista:null,ocs:null,func:null,sel:new Set(),pag:1,
-  f:{q:'',per:perNovo('sem'),aberto:false,st:'pendente',setor:'',cat:'',urg:'',minhas:false}};
+  f:{q:'',per:perNovo('sem'),aberto:false,st:'pendente',setor:'',cat:'',urg:'',sol:''}};
 const POR_PAG=50;
 
 /* ---------- banco ---------- */
@@ -1077,10 +1082,10 @@ function render(){
   if(pag==='relatorio'){try{window.parent.csIr({mod:'compras',fin:'relatorios'});}catch(e){}pag='lista';}
   PAG=pag;
   if(!N){$('app').innerHTML='<div class="vazio"><b>Abra esta página pelo ERP.</b></div>';return;}
-  fechaMod();fechaMenu();
+  fechaMod();fechaMenu();try{gaveta(null);}catch(e){}
   if(N.teste){$('app').innerHTML='<div class="vazio">A requisição de compra precisa do banco online: na versão de teste não abre.</div>';return;}
   if(pag==='setores'){if(!pode('cad.setores'))return semAcesso('Cadastros');return telaCad(CAD.setores);}
-  if(pag==='categorias'){if(!pode('cad.setores'))return semAcesso('Cadastros');return telaCad(CAD.categorias);}
+  if(pag==='categorias'){pag='lista';PAG=pag;}
   if(!pode('compras.req.pedir')&&!pode('compras.req'))return semAcesso('Compras');
   telaLista(arg);
 }
@@ -1090,14 +1095,14 @@ const carregando=t=>{$('app').innerHTML=`<div class="vazio">${t||'Carregando…'
 
 /* ---------- filtro: busca que abre e recolhe + Período ---------- */
 const CAMPOS_PER=[['pedido','Data do pedido'],['prog','Compra programada']];
-function nFiltros(f){return (f.q?1:0)+(f.per&&f.per.m!=='sem'?1:0)+(f.setor?1:0)+(f.cat?1:0)+(f.urg?1:0)+(f.minhas?1:0);}
+function nFiltros(f){return (f.q?1:0)+(f.per&&f.per.m!=='sem'?1:0)+(f.setor?1:0)+(f.cat?1:0)+(f.urg?1:0)+(f.sol?1:0);}
 function passa(r,f){
   const q=semAc(f.q);
-  if(q&&!semAc([n4(r.numero),r.item_nome,r.item_sku,catNome(r),r.solicitante,setorNome(r),r.observacao,r.andamento,r.tem_txt].join(' ')).includes(q))return false;
+  if(q&&!semAc([n4(r.numero),r.item_nome,r.item_sku,r.solicitante,setorNome(r),r.observacao,r.andamento,r.tem_txt].join(' ')).includes(q))return false;
   if(f.setor&&String(r.setor_id)!==String(f.setor))return false;
   if(f.cat&&String(r.categoria_id)!==String(f.cat))return false;
   if(f.urg&&r.urgencia!==f.urg)return false;
-  if(f.minhas&&!meu(r))return false;
+  if(f.sol&&!mesmo(r.solicitante,f.sol))return false;
   if(f.per&&f.per.m!=='sem'){const {de,ate}=perFaixa(f.per);const d=(f.per.campo==='prog')?r.compra_programada:dIso(r.criado_em);if(!d||(de&&d<de)||(ate&&d>ate))return false;}
   return true;
 }
@@ -1118,7 +1123,7 @@ function barraPag(total,pag,nPag){
    ===================================================================== */
 async function telaLista(arg){
   carregando();
-  try{await Promise.all([carregaSetores(),carregaCats(),carregaLista(),carregaOcs()]);}catch(e){$('app').innerHTML=avisoErro(e.message);return;}
+  try{await Promise.all([carregaSetores(),carregaLista(),carregaOcs()]);}catch(e){$('app').innerHTML=avisoErro(e.message);return;}
   desenhaLista();
   if(arg){const r=RQ.lista.find(x=>String(x.numero)===String(arg));if(r)verReq(r);}
 }
@@ -1133,11 +1138,11 @@ function desenhaLista(soLista){
     ${ed?`<span>${podeSel(r)?`<span class="rq-ck ${RQ.sel.has(r.id)?'on':''}" data-ck="${r.id}"></span>`:''}</span>`:''}
     <span class="num">${n4(r.numero)}</span><span class="dt">${br(dIso(r.criado_em))}<small>${hm(r.criado_em)}</small></span>
     <span>${esc(setorNome(r))}<small>${esc(r.solicitante)}</small></span>
-    <span class="it">${catNome(r)?`<small class="rq-cat">${esc(catNome(r))}</small>`:''}<b>${esc(r.item_nome)}</b><small>tem ${esc(temTxt(r))}${r.acabou?' · acabou'+(r.motivo_zero?': '+esc(r.motivo_zero):''):''}</small>${ocLinha(r)}</span>
+    <span class="it"><b>${esc(r.item_nome)}</b><small>tinha ${esc(temTxt(r))}${r.motivo_zero?' · '+esc(r.motivo_zero):''}</small>${ocLinha(r)}</span>
     <span>${stPill(r.status)}${stSub(r)}</span><span>${uTag(r.urgencia)}</span></div>`).join('')}`:'<div class="vazio">Nenhuma requisição com esses filtros.</div>'}</div></div>`;
   const cel=`<div class="rq-cel">${ls.map(r=>`<div class="rq-mc" data-r="${r.id}"><div class="l1"><b>${esc(r.item_nome)}</b>${stPill(r.status)}</div>
-   <div class="l2">${catNome(r)?esc(catNome(r))+' · ':''}Nº ${n4(r.numero)} · ${dh(r.criado_em)}</div>
-   <div class="l2"><b style="color:var(--ink2)">${esc(r.solicitante)}</b> · ${esc(setorNome(r))} · tem ${esc(temTxt(r))}</div>
+   <div class="l2">Nº ${n4(r.numero)} · ${dh(r.criado_em)}</div>
+   <div class="l2"><b style="color:var(--ink2)">${esc(r.solicitante)}</b> · ${esc(setorNome(r))} · tinha ${esc(temTxt(r))}</div>
    <div class="l2" style="margin-top:6px">${uTag(r.urgencia)}</div>
    <div class="l3 ${venc(r)?'rq-venc':''}">${esc(resposta(r))}${ocLinha(r)}</div></div>`).join('')||'<div class="vazio">Nenhuma requisição com esses filtros.</div>'}</div>`;
   const bl=ed?`<div class="rq-bl rq-pc"><span class="cont">${RQ.sel.size?nf(RQ.sel.size)+(RQ.sel.size>1?' requisições marcadas':' requisição marcada'):'Marque as requisições para dar baixa em várias de uma vez'}</span><span style="flex:1"></span>
@@ -1149,21 +1154,20 @@ function desenhaLista(soLista){
   <div class="topo"><h1>Requisições de compra</h1><span class="salvo"></span>${podeAbrir()?'<button class="btn azul rq-pc" id="bNovo" type="button">＋ Nova requisição</button>':''}</div>
   ${podeAbrir()?'<button class="btn azul rq-novo rq-so-cel" id="bNovo2" type="button">＋ Nova requisição</button>':''}
   <div class="rq-fb"><button class="rq-tg ${f.aberto?'on':''}" id="bTg" type="button">⌕ Buscar e filtrar${n?` <i>${n}</i>`:''}</button>
-   <button class="rq-tg ${f.minhas?'on':''}" id="bMinhas" type="button">Só as minhas</button>${n?'<button class="btn lk" id="bLimpa" type="button">⊖ limpar filtros</button>':''}</div>
-  ${f.aberto?`<div class="barra"><div class="busca">⌕<input id="q" placeholder="Pesquise por produto, categoria, número, quem pediu ou setor" value="${esc(f.q)}" autocomplete="off"></div>${perBotao('bPer',f.per)}
-   <select id="fCat" style="width:auto"><option value="">Todas as categorias</option>${RQ.cats.map(c=>`<option value="${c.id}" ${String(f.cat)===String(c.id)?'selected':''}>${esc(c.nome)}</option>`).join('')}</select>
+   ${n?'<button class="btn lk" id="bLimpa" type="button">⊖ limpar filtros</button>':''}</div>
+  ${f.aberto?`<div class="barra"><div class="busca">⌕<input id="q" placeholder="Pesquise por produto, número, quem pediu ou setor" value="${esc(f.q)}" autocomplete="off"></div>${perBotao('bPer',f.per)}
+   <select id="fSol" style="width:auto"><option value="">Todos os solicitantes</option>${[...new Set(RQ.lista.map(r=>r.solicitante))].sort((a,b)=>a.localeCompare(b)).map(n=>`<option ${mesmo(f.sol,n)?'selected':''}>${esc(n)}</option>`).join('')}</select>
    <select id="fSet" style="width:auto"><option value="">Todos os setores</option>${RQ.setores.map(s=>`<option value="${s.id}" ${String(f.setor)===String(s.id)?'selected':''}>${esc(s.nome)}</option>`).join('')}</select>
    <select id="fUrg" style="width:auto"><option value="">Toda prioridade</option>${Object.entries(URG).map(([k,v])=>`<option value="${k}" ${f.urg===k?'selected':''}>${v}</option>`).join('')}</select></div>`:''}
   <div class="sts">${[...Object.keys(ST),'todas'].map(k=>`<button type="button" data-sit="${k}" class="${f.st===k?'on':''}" style="--cor:${ST_COR[k]||'#1A1D23'}">${k==='todas'?'Todas':ST[k]}<b>${nf(k==='todas'?base.length:base.filter(r=>r.status===k).length)}</b></button>`).join('')}</div>
   <div id="rqLista">${bl}${pc}${cel}</div><div id="rqRod">${rod}</div>`;
   if($('bNovo'))$('bNovo').onclick=()=>formReq(null);if($('bNovo2'))$('bNovo2').onclick=()=>formReq(null);
   $('bTg').onclick=()=>{f.aberto=!f.aberto;desenhaLista();if(f.aberto&&$('q'))$('q').focus();};
-  $('bMinhas').onclick=()=>{f.minhas=!f.minhas;RQ.pag=1;desenhaLista();};
-  if($('bLimpa'))$('bLimpa').onclick=()=>{Object.assign(f,{q:'',per:perNovo('sem'),setor:'',cat:'',urg:'',minhas:false});RQ.pag=1;desenhaLista();};
+  if($('bLimpa'))$('bLimpa').onclick=()=>{Object.assign(f,{q:'',per:perNovo('sem'),setor:'',cat:'',urg:'',sol:''});RQ.pag=1;desenhaLista();};
   /* digitar mexe só na lista, não redesenha a barra (regra de busca do sistema) */
   if($('q'))$('q').oninput=e=>{f.q=e.target.value;RQ.pag=1;desenhaLista(true);atualizaAbas();};
   if($('bPer'))$('bPer').onclick=()=>abrirPeriodo($('bPer'),f.per,{campos:CAMPOS_PER},p=>{f.per=p;RQ.pag=1;desenhaLista();});
-  [['fCat','cat'],['fSet','setor'],['fUrg','urg']].forEach(([id,k])=>{if($(id))$(id).onchange=e=>{f[k]=e.target.value;RQ.pag=1;desenhaLista();};});
+  [['fSol','sol'],['fSet','setor'],['fUrg','urg']].forEach(([id,k])=>{if($(id))$(id).onchange=e=>{f[k]=e.target.value;RQ.pag=1;desenhaLista();};});
   document.querySelectorAll('[data-sit]').forEach(b=>b.onclick=()=>{f.st=b.dataset.sit;RQ.pag=1;desenhaLista();});
   ligaLista();
 }
@@ -1207,67 +1211,56 @@ function menuReq(bt,r){abreMenu(bt,n4(r.numero)+' · '+r.item_nome,opcoesReq(r))
    Categoria (lista com busca) → o que precisa (texto livre; se for um item
    do cadastro, liga o código e mostra a OC a caminho) → o que tem hoje.
    ===================================================================== */
+const UNS=['un','cx','pct','rl','pç','kg','L','m'];
 let F={};
+/* v6.4.2: volta o formulário da primeira versão (pedido do Junior em 11/12):
+   o que precisa (do cadastro ou digitado) → quanto tem hoje → setor. Sem motivo quando zera. */
 async function formReq(r){
   await carregaFunc();
-  if(r){F={id:r.id,num:r.numero,cat:r.categoria_id||'',sku:r.item_sku||'',nome:r.item_nome||'',tem:r.tem_txt||temTxt(r),acabou:!!r.acabou,mot:r.motivo_zero||'',
-    setor:r.setor_id||'',urg:r.urgencia,obs:r.observacao||'',foto:null,fotoUrl:'',fotoAntiga:r.foto||null,antes:r};}
+  if(r){const t=r.tem!=null?r.tem:(parseFloat(String(r.tem_txt||'').replace(',','.'))||'');
+    F={id:r.id,num:r.numero,sku:r.item_sku||'',nome:r.item_nome||'',tem:t===''?'':String(t).replace('.',','),un:r.unidade||'un',mot:r.motivo_zero||'',
+      setor:r.setor_id||'',urg:r.urgencia,obs:r.observacao||'',foto:null,fotoUrl:'',fotoAntiga:r.foto||null,antes:r};}
   else{
     /* abre com o setor da ficha do funcionário (Cadastros › Funcionários); sem ficha, com o último setor que a pessoa usou */
     const fu=(RQ.func||[]).find(x=>mesmo(x.nome,eu()));const ult=RQ.lista.find(meu);
     const st=fu&&fu.setor_id?fu.setor_id:fu&&fu.setor?((RQ.setores.find(s=>mesmo(s.nome,fu.setor))||{}).id||''):ult?ult.setor_id:'';
-    F={id:null,cat:'',sku:'',nome:'',tem:'',acabou:false,mot:'',setor:st||'',urg:'normal',obs:'',foto:null,fotoUrl:''};
+    F={id:null,sku:'',nome:'',tem:'',un:'un',mot:'',setor:st||'',urg:'normal',obs:'',foto:null,fotoUrl:''};
   }
   desenhaForm();
 }
 function desenhaForm(){
-  const ins=F.sku?(N.insumos()||[]).find(x=>x.sku===F.sku):null,cat=RQ.cats.find(c=>String(c.id)===String(F.cat));
+  const ins=F.sku?(N.insumos()||[]).find(x=>x.sku===F.sku):null,zero=String(F.tem).trim()!==''&&num(F.tem)===0;
   const ativos=RQ.setores.filter(s=>s.ativo||String(s.id)===String(F.setor));
   gaveta(`<div class="gt"><h2>${F.id?'Editar requisição '+n4(F.num):'Nova requisição'}</h2><button class="btn sm" id="gX" style="margin-left:auto" type="button">Fechar ✕</button></div>
   <div class="gc">
-   <div class="rq-cmp rel"><label>Categoria<span class="req">*</span></label>
-     <div class="rq-combo"><input id="fCatI" autocomplete="off" placeholder="Escolha ou digite para buscar" value="${esc(cat?cat.nome:'')}"><button type="button" id="fCatSeta" class="rq-seta" aria-label="Abrir categorias" tabindex="-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></div><div id="sugCat"></div></div>
-   <div class="rq-cmp rel"><label>${cat?'Qual '+esc(semAc(cat.nome)==='outros'?'material':cat.nome.toLowerCase())+' precisa?':'O que precisa?'}<span class="req">*</span></label>
-     <input id="fIt" autocomplete="off" placeholder="Ex.: tesoura, clipe, caneta" value="${esc(ins?ins.nome:F.nome)}"><div id="sug"></div>
-     ${ins?`<div class="rq-sec" style="margin:5px 0 0">Item do cadastro: ${esc(ins.sku)} · <button class="btn lk" id="bSolta" type="button" style="height:auto;padding:0">não é este</button></div>`:''}</div>
+   <div class="rq-cmp rel"><label>O que precisa comprar?<span class="req">*</span></label>
+     <input id="fIt" autocomplete="off" placeholder="Ex.: papel higiênico, fragrância, stretch, peça" value="${esc(ins?ins.nome:F.nome)}"><div id="sug"></div></div>
    <div id="fOc">${ins?avisoOc(ins.sku,'sol'):''}</div>
-   <div class="rq-cmp"><label>O que tem hoje?<span class="req">*</span></label><input id="fTem" placeholder="Ex.: 2 canetas, nenhum clipe · meio rolo" value="${esc(F.tem)}"></div>
-   <div class="rq-cmp"><label>Já acabou?</label><div class="rq-seg"><button type="button" data-ac="0" class="${F.acabou?'':'on'}">Ainda tem</button><button type="button" data-ac="1" class="${F.acabou?'on p':''}">Acabou</button></div></div>
-   <div class="rq-cmp" id="cMot" ${F.acabou?'':'hidden'}><label>Por que acabou?<span class="req">*</span></label><select id="fMot"><option value="">Escolha</option>${MOT_ZERO.map(m=>`<option ${F.mot===m?'selected':''}>${m}</option>`).join('')}</select></div>
-   <div class="rq-g2"><div class="rq-cmp"><label>Setor<span class="req">*</span></label><select id="fSet"><option value="">Escolha</option>${ativos.map(s=>`<option value="${s.id}" ${String(F.setor)===String(s.id)?'selected':''}>${esc(s.nome)}</option>`).join('')}</select></div>
-     <div class="rq-cmp"><label>Foto</label><input type="file" id="fFoto" accept="image/*" style="padding-top:7px;height:auto;min-height:38px"></div></div>
-   ${F.fotoUrl?`<img class="rq-foto" src="${F.fotoUrl}" alt="Foto">`:F.fotoAntiga?'<div class="rq-sec">Já tem uma foto. Escolha outra só se quiser trocar.</div>':''}
+   <div class="rq-g2"><div class="rq-cmp"><label>Quanto tem hoje?<span class="req">*</span></label><div class="rq-qx"><input id="fTem" inputmode="decimal" placeholder="0" value="${esc(F.tem)}">
+       ${ins?`<span>${esc(unDe(ins))}</span>`:`<select id="fUn">${UNS.map(u=>`<option ${F.un===u?'selected':''}>${u}</option>`).join('')}</select>`}</div></div>
+     <div class="rq-cmp"><label>Setor<span class="req">*</span></label><select id="fSet"><option value="">Escolha</option>${ativos.map(s=>`<option value="${s.id}" ${String(F.setor)===String(s.id)?'selected':''}>${esc(s.nome)}</option>`).join('')}</select></div></div>
    <div class="rq-cmp"><label>Prioridade</label><div class="rq-seg">${Object.entries(URG).map(([k,v])=>`<button type="button" data-ug="${k}" class="${F.urg===k?'on':''} ${k==='parada'?'p':''}">${v}</button>`).join('')}</div></div>
    <div class="rq-cmp"><label>Observação</label><textarea id="fObs" placeholder="Opcional">${esc(F.obs)}</textarea></div>
+   <div class="rq-cmp"><label>Foto</label><input type="file" id="fFoto" accept="image/*" style="padding-top:7px;height:auto;min-height:38px"></div>
+   ${F.fotoUrl?`<img class="rq-foto" src="${F.fotoUrl}" alt="Foto">`:F.fotoAntiga?'<div class="rq-sec">Já tem uma foto. Escolha outra só se quiser trocar.</div>':''}
    <div class="rq-sec">${F.id?'Pedido por <b>'+esc(F.antes.solicitante)+'</b> em '+dh(F.antes.criado_em):'Pedido por <b>'+esc(eu())+'</b> · '+br(hojeY())}</div>
   </div>
   <div class="gr"><button class="btn" id="gC" type="button">Cancelar</button><button class="btn azul" id="bEnv" type="button">${F.id?'Salvar':'Enviar'}</button></div>`);
   $('gX').onclick=$('gC').onclick=()=>gaveta(null);
   document.querySelectorAll('[data-ug]').forEach(b=>b.onclick=()=>{guardaF();F.urg=b.dataset.ug;desenhaForm();});
-  document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{guardaF();F.acabou=b.dataset.ac==='1';desenhaForm();});
-  if($('bSolta'))$('bSolta').onclick=()=>{guardaF();F.sku='';desenhaForm();};
-  /* categoria: lista que se filtra ao digitar; só vale o que está no cadastro */
-  const ci=$('fCatI'),sc=$('sugCat');
-  const listaCat=()=>{const q=semAc(ci.value),l=RQ.cats.filter(c=>c.ativo&&(!q||semAc(c.nome).includes(q)));
-    sc.innerHTML=`<div class="rq-sug">${l.map(c=>`<button type="button" data-ci="${c.id}">${esc(c.nome)}</button>`).join('')||'<div class="vazio" style="padding:12px">Nenhuma categoria com esse nome. Peça para cadastrar em Cadastros › Categorias de compra.</div>'}</div>`;
-    sc.querySelectorAll('[data-ci]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();guardaF();F.cat=b.dataset.ci;desenhaForm();if($('fIt'))$('fIt').focus();});};
-  ci.onfocus=listaCat;ci.onclick=listaCat;ci.oninput=()=>{F.cat='';listaCat();};
-  /* a flechinha abre a lista inteira, como um drop-down comum; clicar de novo fecha */
-  $('fCatSeta').onmousedown=ev=>{ev.preventDefault();if(sc.innerHTML){sc.innerHTML='';ci.blur();return;}const v=ci.value;ci.value='';ci.focus();listaCat();ci.value=v;};
-  ci.onblur=()=>setTimeout(()=>{if(sc)sc.innerHTML='';const c=RQ.cats.find(x=>String(x.id)===String(F.cat));if($('fCatI')&&!c)$('fCatI').value='';},180);
-  /* o que precisa: texto livre; se bater com um item do cadastro, a pessoa pode ligar */
   const inp=$('fIt'),sug=$('sug');
   inp.oninput=()=>{if(F.sku){F.sku='';$('fOc').innerHTML='';}F.nome=inp.value;const q=semAc(inp.value);
-    if(q.length<3){sug.innerHTML='';return;}
-    const l=(N.insumos()||[]).filter(x=>semAc(x.nome+' '+x.sku).includes(q)).slice(0,6);
-    sug.innerHTML=l.length?`<div class="rq-sug">${l.map((x,i)=>`<button type="button" data-si="${i}">${esc(x.nome)}<small>item do cadastro · ${esc(x.sku)}${ocsDo(x.sku).some(o=>o.sit==='env')?' · OC a caminho':''}</small></button>`).join('')}</div>`:'';
-    sug.querySelectorAll('[data-si]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();guardaF();const x=l[+b.dataset.si];F.sku=x.sku;F.nome=x.nome;desenhaForm();});};
+    if(q.length<2){sug.innerHTML='';return;}
+    const l=(N.insumos()||[]).filter(x=>semAc(x.nome+' '+x.sku).includes(q)).slice(0,8);
+    sug.innerHTML=`<div class="rq-sug">${l.map((x,i)=>`<button type="button" data-si="${i}">${esc(x.nome)}<small>${esc(x.sku)} · ${esc(x.tipo||'')}${ocsDo(x.sku).some(o=>o.sit==='env')?' · OC a caminho':''}</small></button>`).join('')}<button type="button" data-livre="1">Usar “${esc(inp.value.trim())}”<small>item fora do cadastro</small></button></div>`;
+    sug.querySelectorAll('[data-si]').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();guardaF();const x=l[+b.dataset.si];F.sku=x.sku;F.nome=x.nome;F.un=unDe(x);desenhaForm();});
+    const lv=sug.querySelector('[data-livre]');if(lv)lv.onmousedown=ev=>{ev.preventDefault();sug.innerHTML='';$('fTem').focus();};};
   inp.onblur=()=>setTimeout(()=>{if(sug)sug.innerHTML='';},180);
   $('fFoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{guardaF();F.foto=await comprime(f);F.fotoUrl=URL.createObjectURL(F.foto);desenhaForm();}catch(x){toast(x.message,true);}};
   $('bEnv').onclick=enviar;
 }
 function guardaF(){const g=id=>$(id)?$(id).value:undefined;
-  if(g('fTem')!==undefined)F.tem=g('fTem');if(g('fMot')!==undefined)F.mot=g('fMot');
+  if(g('fTem')!==undefined)F.tem=g('fTem');if(g('fUn'))F.un=g('fUn');if(g('fMot')!==undefined)F.mot=g('fMot');
   if(g('fSet')!==undefined)F.setor=g('fSet');if(g('fObs')!==undefined)F.obs=g('fObs');if(!F.sku&&g('fIt')!==undefined)F.nome=g('fIt');}
 function comprime(file){return new Promise((ok,erro)=>{const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const M=1280,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
@@ -1276,27 +1269,26 @@ function comprime(file){return new Promise((ok,erro)=>{const u=URL.createObjectU
 let ENVIANDO=false;
 async function enviar(){
   if(ENVIANDO)return;guardaF();
-  const ins=F.sku?(N.insumos()||[]).find(x=>x.sku===F.sku):null,nome=(ins?ins.nome:F.nome).trim().replace(/\s+/g,' ');
-  if(!F.cat)return toast('Escolhe a categoria.',true);
+  const ins=F.sku?(N.insumos()||[]).find(x=>x.sku===F.sku):null,nome=(ins?ins.nome:F.nome).trim().replace(/\s+/g,' '),tem=num(F.tem);
   if(!nome)return toast('Diz o que precisa comprar.',true);
-  if(!String(F.tem).trim())return toast('Diz o que tem hoje. Se não tem nada, marca "Acabou".',true);
-  if(F.acabou&&!F.mot)return toast('Acabou: escolhe o motivo.',true);
+  if(String(F.tem).trim()==='')return toast('Diz quanto tem hoje. Se acabou, coloca 0.',true);
+  if(tem<0)return toast('Quanto tem hoje não pode ser negativo.',true);
   if(!F.setor)return toast('Escolhe o setor.',true);
   ENVIANDO=true;const b=$('bEnv');b.disabled=true;b.textContent=F.id?'Salvando…':'Enviando…';
   try{
     let foto=F.fotoAntiga||null;
     if(F.foto){if(!N.sbUp)throw new Error('Atualize o ERP (Ctrl+Shift+R) para enviar fotos.');foto=`${hojeY().slice(0,7)}/${uid()}.jpg`;await N.sbUp('requisicoes',foto,F.foto,'image/jpeg');}
-    const corpo={categoria_id:+F.cat,item_sku:ins?ins.sku:null,item_nome:nome,tem_txt:String(F.tem).trim(),tem:null,unidade:ins?unDe(ins):'un',acabou:F.acabou,
-      motivo_zero:F.acabou?F.mot:null,setor_id:+F.setor,urgencia:F.urg,observacao:String(F.obs).trim()||null,foto,atualizado_por:eu()};
+    const un=ins?unDe(ins):F.un;
+    /* sem motivo quando zera (pedido do Junior em 11/12); "acabou" fica falso para a regra do banco não pedir motivo */
+    const corpo={item_sku:ins?ins.sku:null,item_nome:nome,tem,unidade:un,tem_txt:null,acabou:false,motivo_zero:null,
+      setor_id:+F.setor,urgencia:F.urg,observacao:String(F.obs).trim()||null,foto,atualizado_por:eu()};
     if(F.id){
       const x=await sb(`requisicoes?id=eq.${F.id}`,{method:'PATCH',prefer:'return=representation',body:corpo});
       if(!x||!x[0])throw new Error('o banco não devolveu a requisição');
       /* no histórico, o que mudou e de quanto para quanto */
-      const a=F.antes,m=[];const cn=id=>(RQ.cats.find(c=>c.id===id)||{}).nome||'—',sn=id=>(RQ.setores.find(s=>s.id===id)||{}).nome||'—';
-      if(a.categoria_id!==corpo.categoria_id)m.push('categoria '+cn(a.categoria_id)+' → '+cn(corpo.categoria_id));
+      const a=F.antes,m=[];const sn=id=>(RQ.setores.find(s=>s.id===id)||{}).nome||'—';
       if(a.item_nome!==corpo.item_nome)m.push('produto "'+a.item_nome+'" → "'+corpo.item_nome+'"');
-      if((a.tem_txt||temTxt(a))!==corpo.tem_txt)m.push('tem "'+(a.tem_txt||temTxt(a))+'" → "'+corpo.tem_txt+'"');
-      if(!!a.acabou!==corpo.acabou)m.push(corpo.acabou?'marcou que acabou ('+corpo.motivo_zero+')':'desmarcou que acabou');
+      if(temTxt(a)!==nq(tem)+' '+un)m.push('tinha '+temTxt(a)+' → '+nq(tem)+' '+un);
       if(a.setor_id!==corpo.setor_id)m.push('setor '+sn(a.setor_id)+' → '+sn(corpo.setor_id));
       if(a.urgencia!==corpo.urgencia)m.push('prioridade '+URG[a.urgencia]+' → '+URG[corpo.urgencia]);
       if((a.observacao||null)!==corpo.observacao)m.push('observação');if(F.foto)m.push('foto');
@@ -1324,10 +1316,10 @@ async function verReq(r){
   const outras=op.filter(o=>!princ.includes(o));
   gaveta(`<div class="gt"><h2>Requisição ${n4(r.numero)}</h2>${stPill(r.status)}${outras.length?`<button class="dots" id="gMais" type="button" style="margin-left:8px">${IC_PTS}</button>`:''}<button class="btn sm" id="gX" style="margin-left:auto" type="button">Fechar ✕</button></div>
   <div class="gc">
-   <dl class="rq-dl">${catNome(r)?`<dt>Categoria</dt><dd>${esc(catNome(r))}</dd>`:''}
+   <dl class="rq-dl">
     <dt>Produto</dt><dd><b>${esc(r.item_nome)}</b>${r.item_sku?' <span style="color:var(--ink3)">'+esc(r.item_sku)+'</span>':''}</dd>
     <dt>Quem pediu</dt><dd><b>${esc(r.solicitante)}</b> · ${esc(setorNome(r))} · ${dh(r.criado_em)}</dd>
-    <dt>Tem hoje</dt><dd>${esc(temTxt(r))}${r.acabou?' · <b>acabou</b>'+(r.motivo_zero?': '+esc(r.motivo_zero):''):''}</dd>
+    <dt>Tinha</dt><dd>${esc(temTxt(r))}${r.motivo_zero?' · '+esc(r.motivo_zero):''}</dd>
     <dt>Prioridade</dt><dd>${uTag(r.urgencia)}</dd>
     ${r.observacao?`<dt>Observação</dt><dd>${esc(r.observacao)}</dd>`:''}
     <dt>Situação</dt><dd class="${venc(r)?'rq-venc':''}"><b>${esc(resposta(r))}</b>${venc(r)?' · data vencida':''}</dd></dl>
@@ -1407,9 +1399,7 @@ const CAD={
     vinc:s=>(RQ.func||[]).filter(f=>String(f.setor_id)===String(s.id)||(!f.setor_id&&mesmo(f.setor,s.nome))).length,vincRot:'Funcionários',
     carrega:async()=>{await Promise.all([carregaSetores(),carregaFunc()]);return RQ.setores;},
     aviso:()=>{const n=(RQ.func||[]).filter(f=>!f.setor_id&&!RQ.setores.some(s=>mesmo(s.nome,f.setor))).length;
-      return n?`<div class="aviso">⚠ <div><b>${nf(n)} ${n>1?'funcionários ativos estão':'funcionário ativo está'} sem setor.</b> Abra Cadastros › Funcionários e escolha o setor de cada um: é ele que abre a requisição com o setor certo e entra no relatório de quem não pede.</div></div>`:'';}},
-  categorias:{tab:'req_categorias',col:'categoria_id',titulo:'Categorias de compra',um:'categoria',ex:'Ex.: Material de escritório',
-    vinc:null,carrega:async()=>carregaCats(),aviso:()=>''}
+      return n?`<div class="aviso">⚠ <div><b>${nf(n)} ${n>1?'funcionários ativos estão':'funcionário ativo está'} sem setor.</b> Abra Cadastros › Funcionários e escolha o setor de cada um: é ele que abre a requisição com o setor certo e entra no relatório de quem não pede.</div></div>`:'';}}
 };
 async function telaCad(C){
   carregando();

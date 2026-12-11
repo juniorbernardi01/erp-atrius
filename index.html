@@ -5595,7 +5595,7 @@ function faltaNoFrasco(oc){
 const M=id=>document.getElementById(id);
 /* Sem isto não há como saber, olhando a tela, se o que está no ar é o arquivo
    novo ou o cache antigo do navegador. Subiu versão: mude esta linha. */
-const VERSAO_APP='v641';const VERSAO_DATA='11/12/2026';
+const VERSAO_APP='v642';const VERSAO_DATA='11/12/2026';
 /* número que aparece na tela: v438 → v4.3.8 (por dentro continua v438, que é o que as versões comparam) */
 const csRotVer=v=>{const d=String(v||'').replace(/\D/g,'');return d.length>=3?'v'+d.slice(0,-2)+'.'+d.slice(-2,-1)+'.'+d.slice(-1):String(v||'');};
 const VERSAO_ROTULO=csRotVer(VERSAO_APP)+' · '+VERSAO_DATA;
@@ -18871,7 +18871,7 @@ const PERM_MODS=[
     {k:'cad.clientes',n:'Clientes e fornecedores',acoes:true},
     {k:'cad.vend',n:'Vendedores',acoes:true},
     {k:'cad.func',n:'Funcionários',acoes:true},
-    {k:'cad.setores',n:'Setores e categorias de compra',acoes:true},
+    {k:'cad.setores',n:'Setores',acoes:true},
     {k:'cad.bancos',n:'Bancos e FIDCs',acoes:true}]},
   {id:'financeiro',nome:'Financeiro',grupos:[
     {n:'Contas a receber',itens:FIN_COB_PAGINAS.map(p=>({k:'fin.cob.'+p.id,n:p.n})).concat([{k:'vendas.cob',n:'Inadimplência dos clientes (o vendedor vê só os clientes dele)'}])}]}
@@ -19168,7 +19168,7 @@ function csUsuAbaPerm(){
 function csGradeModulos(){
   const el=M('csModPub');if(!el)return;
   const pode=(typeof souMestreAqui==='function'&&souMestreAqui())||!temNuvem();
-  const nomes={financeiro:'Financeiro · Gestão de Cobranças',compras:'Compras',estoque:'Estoque · saldos e inventário',transportadores:'Cadastros › Transportadores',vendas:'Vendas · pedidos lidos do Tiny',cadastros:'Cadastros · clientes, vendedores, funcionários e bancos',requisicoes:'Compras › Requisições de compra · Cadastros › Setores e Categorias de compra'};
+  const nomes={financeiro:'Financeiro · Gestão de Cobranças',compras:'Compras',estoque:'Estoque · saldos e inventário',transportadores:'Cadastros › Transportadores',vendas:'Vendas · pedidos lidos do Tiny',cadastros:'Cadastros · clientes, vendedores, funcionários e bancos',requisicoes:'Compras › Requisições de compra · Cadastros › Setores'};
   el.innerHTML=`<div class="espg">${Object.keys(MODULOS_ERP).map(id=>{
     const m=MODULOS_ERP[id],on=m.estado==='ativo';
     return `<div class="espl"><span class="r">${escP(nomes[id]||id)}</span>
@@ -20178,8 +20178,7 @@ const CS_MOD=[
    {n:'Clientes e fornecedores',mod:'cadastros',fin:'clientes',perm:'cad.clientes',ic:'pes'},
    {n:'Vendedores',mod:'cadastros',fin:'vendedores',perm:'cad.vend',ic:'pes'},
    {n:'Funcionários',mod:'cadastros',fin:'funcionarios',perm:'cad.func',ic:'pes'},
-   {n:'Setores',mod:'requisicoes',fin:'setores',perm:'cad.setores',ic:'pes'},
-   {n:'Categorias de compra',mod:'requisicoes',fin:'categorias',perm:'cad.setores',ic:'cad'}]},  /* v381: Bancos e FIDCs mora em Financeiro › Gestão de Cobranças › Carteira */
+   {n:'Setores',mod:'requisicoes',fin:'setores',perm:'cad.setores',ic:'pes'}]},  /* v381: Bancos e FIDCs mora em Financeiro › Gestão de Cobranças › Carteira */
  {id:'estoque',nome:'Estoque',ic:'est',pgs:[
    {n:'Estoque',mod:'estoque',fin:'saldos',perm:'estoque.saldos',ic:'est'}]},
  {id:'compras',nome:'Compras',ic:'car',pgs:[
@@ -44430,6 +44429,12 @@ try{
    "Nova requisição"; sai "Minhas requisições" e o "Relatório de requisições" do menu
    (o relatório vai para Compras › Relatórios, dentro do compras.html). Cadastros ganha
    "Categorias de compra". Só mudaram o menu, os rótulos das permissões e a versão. */
+</script>
+<script>
+/* ============ v6.4.2 · REQUISIÇÃO: FORMULÁRIO DA PRIMEIRA VERSÃO · 11/12 ============
+   Pedido do Junior: a requisição volta ao formulário da v6.4.0 (o que precisa, quanto tem hoje,
+   setor; tem 0 pede motivo), sem categoria. Fica a página única, a prioridade Baixa/Média/Alta
+   e entra o filtro por solicitante. Sai do menu Cadastros › Categorias de compra. */
 </script>
 </body>
 </html>

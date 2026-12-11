@@ -3664,7 +3664,7 @@ function rl5Imprimir(l,fNome,perTxt,grupo){
     ['precos','pre','Preço por item','Último preço pago, o anterior, a variação, a média, o mínimo e o máximo de cada item.'],
     ['consumo','pre','Consumo e venda','Quanto cada item foi consumido nas OPs e vendido, por mês: base para a necessidade de compra.'],
     ['saldos','pre','Saldos do fim do mês','Inventário: o saldo de todos os itens no último dia do mês, com custo e valor. Por grupo, com ou sem créditos. Excel e PDF.'],
-    ['requisicoes','car','Requisições de compra','Itens mais pedidos, quem mais pede, por setor e categoria, tempo até atender e quem não pediu nada.']];
+    ['requisicoes','car','Requisições de compra','Itens mais pedidos, quem mais pede, por setor, tempo até atender e quem não pediu nada.']];
   let QH='';
   function hub(){
     const q=semAc(QH);const l=REL.filter(r=>!q||semAc(r[2]+' '+r[3]).includes(q));
@@ -5010,13 +5010,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const pc=(a,b)=>b?Math.round(a/b*100)+'%':'—';
   const dI=iso=>iso?ymd(new Date(iso)):'';
   async function carrega(){
-    const [S,C,F]=await Promise.all([N.sb('setores?select=id,nome&order=nome.asc'),N.sb('req_categorias?select=id,nome&order=nome.asc'),
+    const [S,F]=await Promise.all([N.sb('setores?select=id,nome&order=nome.asc'),
       N.sb('rpc/req_funcionarios',{method:'POST',body:{}}).catch(()=>[])]);
-    return {S:S||[],C:C||[],F:F||[]};
+    return {S:S||[],C:[],F:F||[]};
   }
   function dados(){
     const {de,ate}=perFaixa(RR.g.per),sn=id=>(RR.d.S.find(s=>s.id===id)||{}).nome||'—',cn=id=>(RR.d.C.find(c=>c.id===id)||{}).nome||'Sem categoria';
-    const L=RR.d.L.filter(r=>{const d=dI(r.criado_em);return (!de||d>=de)&&(!ate||d<=ate)&&(!RR.g.setor||String(r.setor_id)===RR.g.setor)&&(!RR.g.cat||String(r.categoria_id)===RR.g.cat);});
+    const L=RR.d.L.filter(r=>{const d=dI(r.criado_em);return (!de||d>=de)&&(!ate||d<=ate)&&(!RR.g.setor||String(r.setor_id)===RR.g.setor);});
     const at=L.filter(r=>r.status==='atendida');
     const tm=at.length?at.reduce((s,r)=>s+Math.max(0,Math.round((new Date(r.resolvida_em+'T12:00')-new Date(dI(r.criado_em)+'T12:00'))/864e5)),0)/at.length:0;
     const grp=k=>{const m=new Map();L.forEach(r=>{const c=k(r);if(!m.has(c))m.set(c,[]);m.get(c).push(r);});return [...m.entries()].sort((a,b)=>b[1].length-a[1].length||String(a[0]).localeCompare(String(b[0])));};
@@ -5029,12 +5029,12 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const tb=(cab,lin)=>`<div class="p8t" style="margin-bottom:12px"><table><thead><tr>${cab.map(c=>`<th class="${c[1]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${lin||`<tr><td colspan="${cab.length}" style="color:var(--ink3)">Nada no período.</td></tr>`}</tbody></table></div>`;
   function partes(D){
     return {
-      itens:['Itens mais pedidos',[['Produto'],['Categoria'],['Vezes','n']],D.itens.slice(0,30).map(([n,l])=>`<tr><td>${esc(n)}</td><td>${esc([...new Set(l.map(r=>D.cn(r.categoria_id)))].join(', '))}</td><td class="n"><b>${nf(l.length)}</b></td></tr>`).join('')],
+      itens:['Itens mais pedidos',[['Produto'],['Setores'],['Vezes','n']],D.itens.slice(0,30).map(([n,l])=>`<tr><td>${esc(n)}</td><td>${esc([...new Set(l.map(r=>D.sn(r.setor_id)))].join(', '))}</td><td class="n"><b>${nf(l.length)}</b></td></tr>`).join('')],
       sols:['Quem mais pede',[['Pessoa'],['Setor'],['Pedidos','n'],['Atendidas','n']],D.sols.map(([n,l])=>`<tr><td>${esc(n)}</td><td>${esc(D.sn(l[0].setor_id))}</td><td class="n"><b>${nf(l.length)}</b></td><td class="n">${pc(l.filter(r=>r.status==='atendida').length,l.length)}</td></tr>`).join('')],
       sets:['Por setor',[['Setor'],['Pedidos','n'],['Pendentes','n'],['Atendidas','n']],D.sets.map(([n,l])=>`<tr><td>${esc(n)}</td><td class="n"><b>${nf(l.length)}</b></td><td class="n">${nf(l.filter(r=>r.status==='pendente').length)}</td><td class="n">${pc(l.filter(r=>r.status==='atendida').length,l.length)}</td></tr>`).join('')],
       cats:['Por categoria',[['Categoria'],['Pedidos','n'],['Atendidas','n']],D.cats.map(([n,l])=>`<tr><td>${esc(n)}</td><td class="n"><b>${nf(l.length)}</b></td><td class="n">${pc(l.filter(r=>r.status==='atendida').length,l.length)}</td></tr>`).join('')],
       sem:['Quem não pediu nada no período',[['Pessoa'],['Setor']],D.sem.map(x=>`<tr><td>${esc(x.nome)}</td><td>${esc(x.setor)}</td></tr>`).join('')],
-      lista:['Requisições',[['Nº'],['Data'],['Setor'],['Quem pediu'],['Categoria'],['Produto'],['Status']],D.L.slice().sort((a,b)=>b.numero-a.numero).map(r=>`<tr><td>${String(r.numero).padStart(4,'0')}</td><td>${brD(dI(r.criado_em))}</td><td>${esc(D.sn(r.setor_id))}</td><td>${esc(r.solicitante)}</td><td>${esc(D.cn(r.categoria_id))}</td><td>${esc(r.item_nome)}</td><td>${ST[r.status]||r.status}${r.status==='andamento'&&r.compra_programada?' · '+brD(r.compra_programada):''}</td></tr>`).join('')]};
+      lista:['Requisições',[['Nº'],['Data'],['Setor'],['Quem pediu'],['Produto'],['Status']],D.L.slice().sort((a,b)=>b.numero-a.numero).map(r=>`<tr><td>${String(r.numero).padStart(4,'0')}</td><td>${brD(dI(r.criado_em))}</td><td>${esc(D.sn(r.setor_id))}</td><td>${esc(r.solicitante)}</td><td>${esc(r.item_nome)}</td><td>${ST[r.status]||r.status}${r.status==='andamento'&&r.compra_programada?' · '+brD(r.compra_programada):''}</td></tr>`).join('')]};
   }
   function mostra(){
     const D=dados(),P=partes(D);
@@ -5046,19 +5046,19 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
       <div class="p8kp"><span>Em andamento</span><b>${nf(D.an.length)}</b><small>${nf(D.an.filter(r=>r.compra_programada&&r.compra_programada<hojeY()).length)} com data vencida</small></div>
       <div class="p8kp"><span>Não atendidas e canceladas</span><b>${nf(D.na.length+D.ca.length)}</b><small>${nf(D.na.length)} não atendidas · ${nf(D.ca.length)} canceladas</small></div></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 12px">
-      ${['itens','sols','sets','cats','sem'].map(k=>`<div><div style="font-weight:600;margin:6px 0 8px">${P[k][0]}</div>${tb(P[k][1],P[k][2])}</div>`).join('')}</div>`;
+      ${['itens','sols','sets','sem'].map(k=>`<div><div style="font-weight:600;margin:6px 0 8px">${P[k][0]}</div>${tb(P[k][1],P[k][2])}</div>`).join('')}</div>`;
   }
   function pdf(){
     if(!RR.g)return toast('Clique em Gerar primeiro.',true);
     let sel=null;try{sel=JSON.parse(localStorage.getItem('erp.req.relpartes')||'null');}catch(e){}
-    const OPS=[['itens','Itens mais pedidos',1],['sols','Quem mais pede',1],['sets','Por setor',1],['cats','Por categoria',1],['sem','Quem não pediu',1],['lista','Lista das requisições',0]];
+    const OPS=[['itens','Itens mais pedidos',1],['sols','Quem mais pede',1],['sets','Por setor',1],['sem','Quem não pediu',1],['lista','Lista das requisições',0]];
     const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;background:rgba(14,27,51,.45);z-index:60;display:flex;align-items:center;justify-content:center';
     v.innerHTML=`<div style="background:#fff;border-radius:14px;width:min(420px,94vw);padding:18px 20px"><div style="font-weight:600;font-size:15px;margin-bottom:10px">O que sai no PDF</div>
       ${OPS.map(([k,n,d])=>`<label style="display:flex;gap:9px;align-items:center;padding:7px 0;font-size:13px"><input type="checkbox" data-pt="${k}" ${(sel&&k in sel?sel[k]:d)?'checked':''}> ${n}</label>`).join('')}
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" data-x type="button">Cancelar</button><button class="btn pri" data-ok type="button">Abrir folha</button></div></div>`;
     document.body.appendChild(v);v.onclick=e=>{if(e.target===v||e.target.closest('[data-x]'))v.remove();};
     v.querySelector('[data-ok]').onclick=()=>{const S={};v.querySelectorAll('[data-pt]').forEach(c=>S[c.dataset.pt]=c.checked);try{localStorage.setItem('erp.req.relpartes',JSON.stringify(S));}catch(e){}v.remove();
-      const D=dados(),P=partes(D),sub=perRotulo(RR.g.per)+(RR.g.setor?' · '+D.sn(+RR.g.setor):'')+(RR.g.cat?' · '+D.cn(+RR.g.cat):'');
+      const D=dados(),P=partes(D),sub=perRotulo(RR.g.per)+(RR.g.setor?' · '+D.sn(+RR.g.setor):'');
       const res=`<table style="margin-bottom:10px"><tr>${[['Requisições',nf(D.L.length)],['Atendidas',pc(D.at.length,D.L.length)],['Tempo médio',nf(D.tm,1)+' d'],['Pendentes',nf(D.pe.length)],['Em andamento',nf(D.an.length)],['Não atend. e canc.',nf(D.na.length+D.ca.length)]].map(x=>`<td style="border:1px solid #12151A;padding:5px 7px"><div style="font-size:8px;text-transform:uppercase;color:#6B7280">${x[0]}</div><b style="font-size:13px">${x[1]}</b></td>`).join('')}</tr></table>`;
       const corpo=res+OPS.filter(([k])=>S[k]).map(([k])=>`<div style="font-weight:700;font-size:10px;text-transform:uppercase;margin:10px 0 3px">${P[k][0]}</div><table><thead><tr>${P[k][1].map(c=>`<th class="${c[1]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${P[k][2]||'<tr><td>—</td></tr>'}</tbody></table>`).join('');
       folhaPdf('Requisições de compra',sub,corpo);};
@@ -5068,18 +5068,18 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
     if(!RR.per)RR.per=Object.assign(perNovo('int'),{de:addDias(hojeY(),-89)});
     $('app').innerHTML=`<div class="migalha">Suprimentos › Relatórios › Requisições de compra</div><div class="q1top"><h1>Requisições de compra</h1><span style="flex:1"></span><button class="btn" id="rqPdf" type="button">Imprimir / PDF</button></div>
       <div class="q1f"><div><label>Período</label>${perBotao('rqPer',RR.per)}</div><div><label>Setor</label><select id="rqSet"><option value="">Todos os setores</option></select></div>
-      <div><label>Categoria</label><select id="rqCat"><option value="">Todas as categorias</option></select></div><div class="q1g" style="grid-column:auto"><button id="rqGerar" type="button">Gerar</button></div></div>
+<div class="q1g" style="grid-column:auto"><button id="rqGerar" type="button">Gerar</button></div></div>
       <div id="rqRes">${vazioGerar()}</div>`;
     const lp=()=>{const b=$('rqPer');b.onclick=()=>abrirPeriodo(b,RR.per,{},p=>{RR.per=p;b.outerHTML=perBotao('rqPer',p);lp();$('rqGerar').classList.add('mud');});};lp();
     $('rqPdf').onclick=pdf;
     try{const d=await carrega();RR.d=Object.assign(RR.d||{},d);
       $('rqSet').innerHTML='<option value="">Todos os setores</option>'+d.S.map(s=>`<option value="${s.id}" ${String(RR.setor)===String(s.id)?'selected':''}>${esc(s.nome)}</option>`).join('');
-      $('rqCat').innerHTML='<option value="">Todas as categorias</option>'+d.C.map(c=>`<option value="${c.id}" ${String(RR.cat)===String(c.id)?'selected':''}>${esc(c.nome)}</option>`).join('');}
+}
     catch(e){$('rqRes').innerHTML=`<div class="aviso erro">⚠ <div>${esc(/does not exist|42P01|PGRST/.test(e.message)?'falta rodar o SQL das requisições no Supabase':e.message)}</div></div>`;return;}
-    $('rqSet').onchange=e=>{RR.setor=e.target.value;$('rqGerar').classList.add('mud');};$('rqCat').onchange=e=>{RR.cat=e.target.value;$('rqGerar').classList.add('mud');};
+    $('rqSet').onchange=e=>{RR.setor=e.target.value;$('rqGerar').classList.add('mud');};
     $('rqGerar').onclick=async()=>{$('rqGerar').classList.remove('mud');$('rqRes').innerHTML='<div class="vazio">Carregando…</div>';
       try{RR.d.L=await N.sb('requisicoes?select=numero,criado_em,solicitante,setor_id,categoria_id,item_nome,status,compra_programada,resolvida_em&status=neq.excluida&order=criado_em.desc&limit=20000')||[];
-        RR.g={per:JSON.parse(JSON.stringify(RR.per)),setor:RR.setor,cat:RR.cat};mostra();}
+        RR.g={per:JSON.parse(JSON.stringify(RR.per)),setor:RR.setor};mostra();}
       catch(e){$('rqRes').innerHTML=`<div class="aviso erro">⚠ <div>${esc(e.message)}</div></div>`;}};
     if(RR.g&&RR.d&&RR.d.L)mostra();
   }
