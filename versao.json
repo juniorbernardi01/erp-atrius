@@ -1,13 +1,11 @@
 {
- "v": "v643",
- "versao": "6.4.3",
- "data": "11/12/2026",
- "titulo": "Link direto da requisição",
+ "v": "v644",
+ "versao": "6.4.4",
+ "data": "15/12/2026",
+ "titulo": "Botão de enviar da requisição no celular",
  "notas": [
-  "O endereço erp.atrius.ind.br/requisicoes abre direto a página de Requisições de compra (pede o login, se precisar).",
-  "A Nova requisição volta ao formulário da primeira versão: o que precisa, quanto tem hoje e o setor (sem categoria).",
-  "Na lista de requisições, filtro por solicitante no lugar do botão Só as minhas.",
-  "Continua tudo numa página só, com prioridade Baixa, Média e Alta.",
-  "Nada mudou nas outras telas do sistema."
+  "No celular, o botão Enviar/Salvar da Nova requisição aparece no pé da tela (ficava escondido atrás da barra do navegador).",
+  "A tela de todos os módulos passa a usar só a altura visível do celular, então nenhum rodapé fica por baixo da barra do navegador.",
+  "Nada mudou no computador nem nas outras regras do sistema."
  ]
 }
